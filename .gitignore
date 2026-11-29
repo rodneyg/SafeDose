@@ -79,3 +79,6 @@ safedose-vision-private/
 /ATTEMPTS.md
 /CHECKPOINT.md
 /VERIFIED.md
+
+# Agent task evidence is private and must not be published from this repository
+/evidence/
