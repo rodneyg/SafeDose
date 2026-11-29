@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-760",
+    "date": "2026-11-29",
+    "title": "Fix failing check on SafeDose PR 667",
+    "status": "published",
+    "prs": [
+      760
+    ],
+    "sections": {
+      "Improved": [
+        "Fix failing check on SafeDose PR 667"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-759",
     "date": "2026-11-29",
     "title": "Review and mark SafeDose PR 664 ready",
