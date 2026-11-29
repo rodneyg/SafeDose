@@ -1,4 +1,7 @@
 const { execFileSync } = require('node:child_process');
+const { test } = require('node:test');
+
+test('no agent task artifacts are tracked under evidence/', () => {
 const trackedFiles = execFileSync('git', ['ls-files', '-z'], { encoding: 'buffer' })
   .toString('utf8')
   .split('\0')
@@ -11,3 +14,4 @@ if (trackedEvidence.length > 0) {
 }
 
 console.log('No files are tracked under evidence/.');
+});
