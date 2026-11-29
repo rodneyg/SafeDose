@@ -12,6 +12,22 @@
   ],
   "routes": [
     {
+      "src": "/__/auth/(.*)",
+      "dest": "https://safedose-e320d.firebaseapp.com/__/auth/$1",
+      "headers": {
+        "X-Frame-Options": "SAMEORIGIN",
+        "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+      }
+    },
+    {
+      "src": "/__/firebase/(.*)",
+      "dest": "https://safedose-e320d.firebaseapp.com/__/firebase/$1",
+      "headers": {
+        "X-Frame-Options": "SAMEORIGIN",
+        "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+      }
+    },
+    {
       "src": "/(.*)",
       "headers": {
         "Strict-Transport-Security": "max-age=31536000",
