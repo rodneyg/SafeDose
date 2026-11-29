@@ -14,6 +14,20 @@
     }
   },
   {
+    "id": "2026-11-29-pr-765",
+    "date": "2026-11-29",
+    "title": "docs: correct onboarding guide claims",
+    "status": "published",
+    "prs": [
+      765
+    ],
+    "sections": {
+      "Fixed": [
+        "Corrected onboarding guidance about Performance and Recovery availability and analytics collection."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-763",
     "date": "2026-11-29",
     "title": "Keep root task folders out of public SafeDose",
