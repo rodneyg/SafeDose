@@ -14,48 +14,6 @@
     }
   },
   {
-    "id": "2026-11-29-pr-761",
-    "date": "2026-11-29",
-    "title": "Review and prepare PR 670 for merging",
-    "status": "published",
-    "prs": [
-      761
-    ],
-    "sections": {
-      "Improved": [
-        "Review and prepare PR 670 for merging"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-29-pr-760",
-    "date": "2026-11-29",
-    "title": "Fix failing check on SafeDose PR 667",
-    "status": "published",
-    "prs": [
-      760
-    ],
-    "sections": {
-      "Improved": [
-        "Fix failing check on SafeDose PR 667"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-29-pr-759",
-    "date": "2026-11-29",
-    "title": "Review and mark SafeDose PR 664 ready",
-    "status": "published",
-    "prs": [
-      759
-    ],
-    "sections": {
-      "Improved": [
-        "Review and mark SafeDose PR 664 ready"
-      ]
-    }
-  },
-  {
     "id": "2026-11-29-pr-758",
     "date": "2026-11-29",
     "title": "Keep agent task artifacts out of public SafeDose repo",
@@ -98,34 +56,6 @@
     }
   },
   {
-    "id": "2026-11-29-pr-755",
-    "date": "2026-11-29",
-    "title": "Review SafeDose draft PR 671",
-    "status": "published",
-    "prs": [
-      755
-    ],
-    "sections": {
-      "Improved": [
-        "Review SafeDose draft PR 671"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-29-pr-754",
-    "date": "2026-11-29",
-    "title": "Review and prepare PR 654 for merging",
-    "status": "published",
-    "prs": [
-      754
-    ],
-    "sections": {
-      "Improved": [
-        "Review and prepare PR 654 for merging"
-      ]
-    }
-  },
-  {
     "id": "2026-11-29-pr-753",
     "date": "2026-11-29",
     "title": "T-994841232299592121520848: Proxy Firebase redirect helpers",
@@ -150,20 +80,6 @@
     "sections": {
       "Improved": [
         "Fix signed-out SafeDose success page"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-28-pr-748",
-    "date": "2026-11-28",
-    "title": "T-994841232299592121514054: require health probe in smoke fixture",
-    "status": "published",
-    "prs": [
-      748
-    ],
-    "sections": {
-      "Improved": [
-        "T-994841232299592121514054: require health probe in smoke fixture"
       ]
     }
   },
@@ -220,20 +136,6 @@
     "sections": {
       "Improved": [
         "T-994841232299592121513844: Exclude store screenshots from offline precache"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-743",
-    "date": "2026-11-27",
-    "title": "Test dose history deletion retry after Firestore failure",
-    "status": "published",
-    "prs": [
-      743
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose history deletion retry after Firestore failure"
       ]
     }
   },
@@ -304,76 +206,6 @@
     "sections": {
       "Improved": [
         "Fix private SafeDose page titles"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-737",
-    "date": "2026-11-27",
-    "title": "Review and prepare SafeDose PR 668",
-    "status": "published",
-    "prs": [
-      737
-    ],
-    "sections": {
-      "Improved": [
-        "Review and prepare SafeDose PR 668"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-736",
-    "date": "2026-11-27",
-    "title": "Review SafeDose draft PR 654",
-    "status": "published",
-    "prs": [
-      736
-    ],
-    "sections": {
-      "Improved": [
-        "Review SafeDose draft PR 654"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-735",
-    "date": "2026-11-27",
-    "title": "Review SafeDose draft PR 671",
-    "status": "published",
-    "prs": [
-      735
-    ],
-    "sections": {
-      "Improved": [
-        "Review SafeDose draft PR 671"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-734",
-    "date": "2026-11-27",
-    "title": "Review and ready SafeDose PR 666",
-    "status": "published",
-    "prs": [
-      734
-    ],
-    "sections": {
-      "Improved": [
-        "Review and ready SafeDose PR 666"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-733",
-    "date": "2026-11-27",
-    "title": "Review SafeDose draft PR 669",
-    "status": "published",
-    "prs": [
-      733
-    ],
-    "sections": {
-      "Improved": [
-        "Review SafeDose draft PR 669"
       ]
     }
   },
@@ -486,34 +318,6 @@
     "sections": {
       "Improved": [
         "fix: expose web date and sign out names"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-724",
-    "date": "2026-11-27",
-    "title": "test: cover scan and checkout origin guards",
-    "status": "published",
-    "prs": [
-      724
-    ],
-    "sections": {
-      "Improved": [
-        "test: cover scan and checkout origin guards"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-723",
-    "date": "2026-11-27",
-    "title": "docs: correct SafeDose Google sign-in callback",
-    "status": "published",
-    "prs": [
-      723
-    ],
-    "sections": {
-      "Improved": [
-        "docs: correct SafeDose Google sign-in callback"
       ]
     }
   },
@@ -640,20 +444,6 @@
     "sections": {
       "Improved": [
         "Fix web sign out confirmation in Settings"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-27-pr-713",
-    "date": "2026-11-27",
-    "title": "Fix scan storage growth and dose save reporting",
-    "status": "published",
-    "prs": [
-      713
-    ],
-    "sections": {
-      "Improved": [
-        "Fix scan storage growth and dose save reporting"
       ]
     }
   },
@@ -854,48 +644,6 @@
     }
   },
   {
-    "id": "2026-11-26-pr-698",
-    "date": "2026-11-26",
-    "title": "Test Stripe webhook when Firebase initialization fails",
-    "status": "published",
-    "prs": [
-      698
-    ],
-    "sections": {
-      "Improved": [
-        "Test Stripe webhook when Firebase initialization fails"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-697",
-    "date": "2026-11-26",
-    "title": "Reject missing operands in exact fractions",
-    "status": "published",
-    "prs": [
-      697
-    ],
-    "sections": {
-      "Improved": [
-        "Reject missing operands in exact fractions"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-696",
-    "date": "2026-11-26",
-    "title": "Test concentration unit accessibility state",
-    "status": "published",
-    "prs": [
-      696
-    ],
-    "sections": {
-      "Improved": [
-        "Test concentration unit accessibility state"
-      ]
-    }
-  },
-  {
     "id": "2026-11-26-pr-695",
     "date": "2026-11-26",
     "title": "Clarify guest scan and dose log limits",
@@ -910,20 +658,6 @@
     }
   },
   {
-    "id": "2026-11-26-pr-693",
-    "date": "2026-11-26",
-    "title": "Prepare SafeDose PWA assets for Microsoft Store",
-    "status": "published",
-    "prs": [
-      693
-    ],
-    "sections": {
-      "Improved": [
-        "Prepare SafeDose PWA assets for Microsoft Store"
-      ]
-    }
-  },
-  {
     "id": "2026-11-26-pr-692",
     "date": "2026-11-26",
     "title": "Reject invalid syringe labels in dose calculations",
@@ -934,20 +668,6 @@
     "sections": {
       "Improved": [
         "Reject invalid syringe labels in dose calculations"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-691",
-    "date": "2026-11-26",
-    "title": "Test dose history recovery after a Firestore outage",
-    "status": "published",
-    "prs": [
-      691
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose history recovery after a Firestore outage"
       ]
     }
   },
@@ -1008,104 +728,6 @@
     }
   },
   {
-    "id": "2026-11-26-pr-686",
-    "date": "2026-11-26",
-    "title": "Review and prepare SafeDose PR 668",
-    "status": "published",
-    "prs": [
-      686
-    ],
-    "sections": {
-      "Improved": [
-        "Review and prepare SafeDose PR 668"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-685",
-    "date": "2026-11-26",
-    "title": "Review SafeDose PR 663 draft",
-    "status": "published",
-    "prs": [
-      685
-    ],
-    "sections": {
-      "Improved": [
-        "Review SafeDose PR 663 draft"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-679",
-    "date": "2026-11-26",
-    "title": "Keep SafeDose changelog publishing after the Actions policy change",
-    "status": "published",
-    "prs": [
-      679
-    ],
-    "sections": {
-      "Improved": [
-        "Keep SafeDose changelog publishing after the Actions policy change"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-678",
-    "date": "2026-11-26",
-    "title": "Test saved calculation isolation (T-18489)",
-    "status": "published",
-    "prs": [
-      678
-    ],
-    "sections": {
-      "Improved": [
-        "Test saved calculation isolation (T-18489)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-677",
-    "date": "2026-11-26",
-    "title": "Test service worker cache-miss recovery (T-17427)",
-    "status": "published",
-    "prs": [
-      677
-    ],
-    "sections": {
-      "Improved": [
-        "Test service worker cache-miss recovery (T-17427)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-673",
-    "date": "2026-11-26",
-    "title": "test: billing endpoint failure-path tests (T-15460)",
-    "status": "published",
-    "prs": [
-      673
-    ],
-    "sections": {
-      "Improved": [
-        "test: billing endpoint failure-path tests (T-15460)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-669",
-    "date": "2026-11-26",
-    "title": "test: cover large vials and quarter mg doses",
-    "status": "published",
-    "prs": [
-      669
-    ],
-    "sections": {
-      "Improved": [
-        "test: cover large vials and quarter mg doses"
-      ]
-    }
-  },
-  {
     "id": "2026-11-26-pr-668",
     "date": "2026-11-26",
     "title": "Log a dose for an earlier date or time",
@@ -1144,62 +766,6 @@
     "sections": {
       "New": [
         "Logs estimates doses left when the latest dose includes a vial total. The estimate uses entries with matching labels and cannot distinguish separate vials with identical labels."
-      ]
-    }
-  },
-  {
-    "id": "2026-11-26-pr-654",
-    "date": "2026-11-26",
-    "title": "Cover remaining billing endpoint failure paths (T-12217)",
-    "status": "published",
-    "prs": [
-      654
-    ],
-    "sections": {
-      "Improved": [
-        "Cover remaining billing endpoint failure paths (T-12217)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-25-pr-676",
-    "date": "2026-11-25",
-    "title": "test: cover Stripe client and server config key rules (T-17085)",
-    "status": "published",
-    "prs": [
-      676
-    ],
-    "sections": {
-      "Improved": [
-        "test: cover Stripe client and server config key rules (T-17085)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-25-pr-675",
-    "date": "2026-11-25",
-    "title": "Test recovery after a failed preset write",
-    "status": "published",
-    "prs": [
-      675
-    ],
-    "sections": {
-      "Improved": [
-        "Test recovery after a failed preset write"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-25-pr-671",
-    "date": "2026-11-25",
-    "title": "Test dose logging local read and Firestore failure fallbacks",
-    "status": "published",
-    "prs": [
-      671
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose logging local read and Firestore failure fallbacks"
       ]
     }
   },
@@ -1246,132 +812,6 @@
     }
   },
   {
-    "id": "2026-11-24-pr-662",
-    "date": "2026-11-24",
-    "title": "Fix stale SafeDose production smoke checks",
-    "status": "published",
-    "prs": [
-      662
-    ],
-    "sections": {
-      "Improved": [
-        "Fix stale SafeDose production smoke checks"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-661",
-    "date": "2026-11-24",
-    "title": "Extract shared Stripe mode helper for client and server configs",
-    "status": "published",
-    "prs": [
-      661
-    ],
-    "sections": {
-      "Improved": [
-        "Extract shared Stripe mode helper for client and server configs"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-660",
-    "date": "2026-11-24",
-    "title": "test: cover normalizeUpgradeEmail and getManualProgress",
-    "status": "published",
-    "prs": [
-      660
-    ],
-    "sections": {
-      "Improved": [
-        "test: cover normalizeUpgradeEmail and getManualProgress"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-659",
-    "date": "2026-11-24",
-    "title": "Fix billing return URL test lint (T-12013)",
-    "status": "published",
-    "prs": [
-      659
-    ],
-    "sections": {
-      "Improved": [
-        "Fix billing return URL test lint (T-12013)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-658",
-    "date": "2026-11-24",
-    "title": "Add unit tests for stripeFulfillment.server.js",
-    "status": "published",
-    "prs": [
-      658
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for stripeFulfillment.server.js"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-657",
-    "date": "2026-11-24",
-    "title": "Add unit tests for subscriptionStatus.ts",
-    "status": "published",
-    "prs": [
-      657
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for subscriptionStatus.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-656",
-    "date": "2026-11-24",
-    "title": "Add unit tests for lib/billing.server.js",
-    "status": "published",
-    "prs": [
-      656
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for lib/billing.server.js"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-655",
-    "date": "2026-11-24",
-    "title": "Test dose history recovery during Firestore outages",
-    "status": "published",
-    "prs": [
-      655
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose history recovery during Firestore outages"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-653",
-    "date": "2026-11-24",
-    "title": "Document SafeDose production build filtering",
-    "status": "published",
-    "prs": [
-      653
-    ],
-    "sections": {
-      "Improved": [
-        "Document SafeDose production build filtering"
-      ]
-    }
-  },
-  {
     "id": "2026-11-24-pr-652",
     "date": "2026-11-24",
     "title": "Fix post-dose feedback saves without a note (T-11925)",
@@ -1386,62 +826,6 @@
     }
   },
   {
-    "id": "2026-11-24-pr-644",
-    "date": "2026-11-24",
-    "title": "Fix lint for the SafeDose repository report test",
-    "status": "published",
-    "prs": [
-      644
-    ],
-    "sections": {
-      "Improved": [
-        "Fix lint for the SafeDose repository report test"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-642",
-    "date": "2026-11-24",
-    "title": "Fix the SafeDose web preview smoke selector",
-    "status": "published",
-    "prs": [
-      642
-    ],
-    "sections": {
-      "Improved": [
-        "Fix the SafeDose web preview smoke selector"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-639",
-    "date": "2026-11-24",
-    "title": "Add scanner regression tests for vials and syringes",
-    "status": "published",
-    "prs": [
-      639
-    ],
-    "sections": {
-      "Improved": [
-        "Add scanner regression tests for vials and syringes"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-24-pr-636",
-    "date": "2026-11-24",
-    "title": "Add unit tests for lib/analytics.ts",
-    "status": "published",
-    "prs": [
-      636
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for lib/analytics.ts"
-      ]
-    }
-  },
-  {
     "id": "2026-11-24-pr-479",
     "date": "2026-11-24",
     "title": "Bind SafeDose checkout to verified Stripe fulfillment",
@@ -1452,62 +836,6 @@
     "sections": {
       "Improved": [
         "Bind SafeDose checkout to verified Stripe fulfillment"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-23-pr-647",
-    "date": "2026-11-23",
-    "title": "Add JSDoc to useAuth hook",
-    "status": "published",
-    "prs": [
-      647
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc to useAuth hook"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-23-pr-646",
-    "date": "2026-11-23",
-    "title": "Add JSDoc to scan hook",
-    "status": "published",
-    "prs": [
-      646
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc to scan hook"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-23-pr-645",
-    "date": "2026-11-23",
-    "title": "Keep onboarding tests out of the SafeDose web export",
-    "status": "published",
-    "prs": [
-      645
-    ],
-    "sections": {
-      "Improved": [
-        "Keep onboarding tests out of the SafeDose web export"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-638",
-    "date": "2026-11-21",
-    "title": "Ignore agent task artifacts at the repository root (T-10158)",
-    "status": "published",
-    "prs": [
-      638
-    ],
-    "sections": {
-      "Improved": [
-        "Ignore agent task artifacts at the repository root (T-10158)"
       ]
     }
   },
@@ -1540,20 +868,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-634",
-    "date": "2026-11-21",
-    "title": "Remove tracked agent queue artifacts",
-    "status": "published",
-    "prs": [
-      634
-    ],
-    "sections": {
-      "Improved": [
-        "Remove tracked agent queue artifacts"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-633",
     "date": "2026-11-21",
     "title": "Use saved history for injection-site suggestions (T-10130)",
@@ -1582,34 +896,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-631",
-    "date": "2026-11-21",
-    "title": "Document SafeDose release evidence and remaining checks",
-    "status": "published",
-    "prs": [
-      631
-    ],
-    "sections": {
-      "Improved": [
-        "Document SafeDose release evidence and remaining checks"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-630",
-    "date": "2026-11-21",
-    "title": "Complete the SafeDose pipeline and guardrails report",
-    "status": "published",
-    "prs": [
-      630
-    ],
-    "sections": {
-      "Improved": [
-        "Complete the SafeDose pipeline and guardrails report"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-629",
     "date": "2026-11-21",
     "title": "Show prescribed protocol schedules and dose history",
@@ -1624,48 +910,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-628",
-    "date": "2026-11-21",
-    "title": "Match protocol review to the logged compound",
-    "status": "published",
-    "prs": [
-      628
-    ],
-    "sections": {
-      "Improved": [
-        "Match protocol review to the logged compound"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-627",
-    "date": "2026-11-21",
-    "title": "Expand dose calculator hook JSDoc",
-    "status": "published",
-    "prs": [
-      627
-    ],
-    "sections": {
-      "Improved": [
-        "Expand dose calculator hook JSDoc"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-626",
-    "date": "2026-11-21",
-    "title": "Fix main full-suite PhotoScan wait helper",
-    "status": "published",
-    "prs": [
-      626
-    ],
-    "sections": {
-      "Improved": [
-        "Fix main full-suite PhotoScan wait helper"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-623",
     "date": "2026-11-21",
     "title": "Harden checkout session validation",
@@ -1676,20 +920,6 @@
     "sections": {
       "Improved": [
         "Harden checkout session validation"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-616",
-    "date": "2026-11-21",
-    "title": "Guard Expo SDK 52 updates and pin checkout workflow refs",
-    "status": "published",
-    "prs": [
-      616
-    ],
-    "sections": {
-      "Improved": [
-        "Guard Expo SDK 52 updates and pin checkout workflow refs"
       ]
     }
   },
@@ -1736,48 +966,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-602",
-    "date": "2026-11-21",
-    "title": "Add JSDoc to useAuth hook",
-    "status": "published",
-    "prs": [
-      602
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc to useAuth hook"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-601",
-    "date": "2026-11-21",
-    "title": "Add JSDoc documentation to scan hook",
-    "status": "published",
-    "prs": [
-      601
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc documentation to scan hook"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-600",
-    "date": "2026-11-21",
-    "title": "Add JSDoc documentation to subscription hook",
-    "status": "published",
-    "prs": [
-      600
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc documentation to subscription hook"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-599",
     "date": "2026-11-21",
     "title": "Add unit tests for readPhotoMetrics.web.ts",
@@ -1788,314 +976,6 @@
     "sections": {
       "Improved": [
         "Add unit tests for readPhotoMetrics.web.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-598",
-    "date": "2026-11-21",
-    "title": "Add unit tests for imageQualityMetrics",
-    "status": "published",
-    "prs": [
-      598
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for imageQualityMetrics"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-597",
-    "date": "2026-11-21",
-    "title": "Add unit tests for lib/pricingDefault.ts",
-    "status": "published",
-    "prs": [
-      597
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for lib/pricingDefault.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-596",
-    "date": "2026-11-21",
-    "title": "Tag the tested SHA, not the checkout HEAD",
-    "status": "published",
-    "prs": [
-      596
-    ],
-    "sections": {
-      "Improved": [
-        "Tag the tested SHA, not the checkout HEAD"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-595",
-    "date": "2026-11-21",
-    "title": "Gate SafeDose release tags on green CI",
-    "status": "published",
-    "prs": [
-      595
-    ],
-    "sections": {
-      "Improved": [
-        "Gate SafeDose release tags on green CI"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-594",
-    "date": "2026-11-21",
-    "title": "Add unit tests for apiRateLimit.js",
-    "status": "published",
-    "prs": [
-      594
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for apiRateLimit.js"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-593",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useWebOffline.ts",
-    "status": "published",
-    "prs": [
-      593
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useWebOffline.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-592",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useEvaluationDataCapture",
-    "status": "published",
-    "prs": [
-      592
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useEvaluationDataCapture"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-591",
-    "date": "2026-11-21",
-    "title": "Test Firestore environment write wrappers (T-9127)",
-    "status": "published",
-    "prs": [
-      591
-    ],
-    "sections": {
-      "Improved": [
-        "Test Firestore environment write wrappers (T-9127)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-590",
-    "date": "2026-11-21",
-    "title": "T-9126: Test syringe marking guidance",
-    "status": "published",
-    "prs": [
-      590
-    ],
-    "sections": {
-      "Improved": [
-        "T-9126: Test syringe marking guidance"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-589",
-    "date": "2026-11-21",
-    "title": "T-9128: Test SafeDose syringe markings",
-    "status": "published",
-    "prs": [
-      589
-    ],
-    "sections": {
-      "Improved": [
-        "T-9128: Test SafeDose syringe markings"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-587",
-    "date": "2026-11-21",
-    "title": "T-9123: Test exact dosing arithmetic",
-    "status": "published",
-    "prs": [
-      587
-    ],
-    "sections": {
-      "Improved": [
-        "T-9123: Test exact dosing arithmetic"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-586",
-    "date": "2026-11-21",
-    "title": "Add unit tests for inputs.ts",
-    "status": "published",
-    "prs": [
-      586
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for inputs.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-585",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useReconstitutionPlanner",
-    "status": "published",
-    "prs": [
-      585
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useReconstitutionPlanner"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-584",
-    "date": "2026-11-21",
-    "title": "Test scan retake guidance (T-9124)",
-    "status": "published",
-    "prs": [
-      584
-    ],
-    "sections": {
-      "Improved": [
-        "Test scan retake guidance (T-9124)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-583",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useFeedbackStorage",
-    "status": "published",
-    "prs": [
-      583
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useFeedbackStorage"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-582",
-    "date": "2026-11-21",
-    "title": "Test the shared scan request builder",
-    "status": "published",
-    "prs": [
-      582
-    ],
-    "sections": {
-      "Improved": [
-        "Test the shared scan request builder"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-581",
-    "date": "2026-11-21",
-    "title": "Add unit tests for hooks/use-toast.ts",
-    "status": "published",
-    "prs": [
-      581
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for hooks/use-toast.ts"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-574",
-    "date": "2026-11-21",
-    "title": "Add unit tests for DoseInputStep, ConcentrationInputStep, and PreDoseConfirmationStep",
-    "status": "published",
-    "prs": [
-      574
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for DoseInputStep, ConcentrationInputStep, and PreDoseConfirmationStep"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-573",
-    "date": "2026-11-21",
-    "title": "T-1641: Test reconstitution planner validation and exact handoff",
-    "status": "published",
-    "prs": [
-      573
-    ],
-    "sections": {
-      "Improved": [
-        "T-1641: Test reconstitution planner validation and exact handoff"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-572",
-    "date": "2026-11-21",
-    "title": "Add unit tests for InjectionSiteSelector",
-    "status": "published",
-    "prs": [
-      572
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for InjectionSiteSelector"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-571",
-    "date": "2026-11-21",
-    "title": "Add unit tests for Stripe webhook handler",
-    "status": "published",
-    "prs": [
-      571
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for Stripe webhook handler"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-570",
-    "date": "2026-11-21",
-    "title": "Add unit tests for ReconstitutionPlanner",
-    "status": "published",
-    "prs": [
-      570
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for ReconstitutionPlanner"
       ]
     }
   },
@@ -2142,132 +1022,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-566",
-    "date": "2026-11-21",
-    "title": "Test SafeDose billing endpoint failures (T-2294)",
-    "status": "published",
-    "prs": [
-      566
-    ],
-    "sections": {
-      "Improved": [
-        "Test SafeDose billing endpoint failures (T-2294)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-565",
-    "date": "2026-11-21",
-    "title": "Clear stale dates when a protocol start is removed",
-    "status": "published",
-    "prs": [
-      565
-    ],
-    "sections": {
-      "Improved": [
-        "Clear stale dates when a protocol start is removed"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-564",
-    "date": "2026-11-21",
-    "title": "Add Vercel Web Analytics to SafeDose web",
-    "status": "published",
-    "prs": [
-      564
-    ],
-    "sections": {
-      "Improved": [
-        "Add Vercel Web Analytics to SafeDose web"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-563",
-    "date": "2026-11-21",
-    "title": "Remove the lapsed SafeDose domain from scan API references",
-    "status": "published",
-    "prs": [
-      563
-    ],
-    "sections": {
-      "Improved": [
-        "Remove the lapsed SafeDose domain from scan API references"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-562",
-    "date": "2026-11-21",
-    "title": "Cover AuthContext recovery and empty sessions",
-    "status": "published",
-    "prs": [
-      562
-    ],
-    "sections": {
-      "Improved": [
-        "Cover AuthContext recovery and empty sessions"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-561",
-    "date": "2026-11-21",
-    "title": "Keep protocol dates within the four-digit calendar range",
-    "status": "published",
-    "prs": [
-      561
-    ],
-    "sections": {
-      "Improved": [
-        "Keep protocol dates within the four-digit calendar range"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-560",
-    "date": "2026-11-21",
-    "title": "Test web scan and injection-site recovery (T-2120)",
-    "status": "published",
-    "prs": [
-      560
-    ],
-    "sections": {
-      "Improved": [
-        "Test web scan and injection-site recovery (T-2120)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-559",
-    "date": "2026-11-21",
-    "title": "Test SafeDose billing endpoint failures",
-    "status": "published",
-    "prs": [
-      559
-    ],
-    "sections": {
-      "Improved": [
-        "Test SafeDose billing endpoint failures"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-558",
-    "date": "2026-11-21",
-    "title": "Test dose logging recovery from Firestore failures",
-    "status": "published",
-    "prs": [
-      558
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose logging recovery from Firestore failures"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-557",
     "date": "2026-11-21",
     "title": "Keep keyboard focus in the web date picker (T-2048)",
@@ -2278,20 +1032,6 @@
     "sections": {
       "Improved": [
         "Keep keyboard focus in the web date picker (T-2048)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-555",
-    "date": "2026-11-21",
-    "title": "Restore the standalone evaluation validator (T-1729)",
-    "status": "published",
-    "prs": [
-      555
-    ],
-    "sections": {
-      "Improved": [
-        "Restore the standalone evaluation validator (T-1729)"
       ]
     }
   },
@@ -2324,34 +1064,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-550",
-    "date": "2026-11-21",
-    "title": "Add tests for scheduling helpers",
-    "status": "published",
-    "prs": [
-      550
-    ],
-    "sections": {
-      "Improved": [
-        "Add tests for scheduling helpers"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-549",
-    "date": "2026-11-21",
-    "title": "Add tests for offline queue or sync helpers",
-    "status": "published",
-    "prs": [
-      549
-    ],
-    "sections": {
-      "Improved": [
-        "Add tests for offline queue or sync helpers"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-548",
     "date": "2026-11-21",
     "title": "Fix and test dose history date display",
@@ -2366,132 +1078,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-547",
-    "date": "2026-11-21",
-    "title": "Add unit tests for manual dose entry",
-    "status": "published",
-    "prs": [
-      547
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for manual dose entry"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-546",
-    "date": "2026-11-21",
-    "title": "Add unit tests for protocol list rendering",
-    "status": "published",
-    "prs": [
-      546
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for protocol list rendering"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-544",
-    "date": "2026-11-21",
-    "title": "Add unit tests for protocol start-day translator",
-    "status": "published",
-    "prs": [
-      544
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for protocol start-day translator"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-543",
-    "date": "2026-11-21",
-    "title": "Add timezone and DST tests for dose logs",
-    "status": "published",
-    "prs": [
-      543
-    ],
-    "sections": {
-      "Improved": [
-        "Add timezone and DST tests for dose logs"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-542",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useAuth",
-    "status": "published",
-    "prs": [
-      542
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useAuth"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-541",
-    "date": "2026-11-21",
-    "title": "Add SafeDose dosing page to the sitemap",
-    "status": "published",
-    "prs": [
-      541
-    ],
-    "sections": {
-      "Improved": [
-        "Add SafeDose dosing page to the sitemap"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-540",
-    "date": "2026-11-21",
-    "title": "Add unit tests for subscription hook",
-    "status": "published",
-    "prs": [
-      540
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for subscription hook"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-539",
-    "date": "2026-11-21",
-    "title": "Add an internal SafeDose protocol review suggestion",
-    "status": "published",
-    "prs": [
-      539
-    ],
-    "sections": {
-      "Improved": [
-        "Add an internal SafeDose protocol review suggestion"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-538",
-    "date": "2026-11-21",
-    "title": "Document the first SafeDose roadmap slice",
-    "status": "published",
-    "prs": [
-      538
-    ],
-    "sections": {
-      "Improved": [
-        "Document the first SafeDose roadmap slice"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-537",
     "date": "2026-11-21",
     "title": "Test mobile web Scan button placement (T-1228)",
@@ -2502,20 +1088,6 @@
     "sections": {
       "Improved": [
         "Test mobile web Scan button placement (T-1228)"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-536",
-    "date": "2026-11-21",
-    "title": "Create initial SAFE_DOSE_REPORT.md documentation",
-    "status": "published",
-    "prs": [
-      536
-    ],
-    "sections": {
-      "Improved": [
-        "Create initial SAFE_DOSE_REPORT.md documentation"
       ]
     }
   },
@@ -2548,34 +1120,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-533",
-    "date": "2026-11-21",
-    "title": "Add JSDoc to hooks in SafeDose",
-    "status": "published",
-    "prs": [
-      533
-    ],
-    "sections": {
-      "Improved": [
-        "Add JSDoc to hooks in SafeDose"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-532",
-    "date": "2026-11-21",
-    "title": "Test useAuth provider requirement",
-    "status": "published",
-    "prs": [
-      532
-    ],
-    "sections": {
-      "Improved": [
-        "Test useAuth provider requirement"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-530",
     "date": "2026-11-21",
     "title": "Test SafeDose landing CTA wording (T-1219)",
@@ -2600,48 +1144,6 @@
     "sections": {
       "Improved": [
         "Tests cover setup and skipping without changing the onboarding app."
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-528",
-    "date": "2026-11-21",
-    "title": "Document and test the SafeDose /api/ping probe",
-    "status": "published",
-    "prs": [
-      528
-    ],
-    "sections": {
-      "Improved": [
-        "Document and test the SafeDose /api/ping probe"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-527",
-    "date": "2026-11-21",
-    "title": "Stabilize PhotoScan integration tests",
-    "status": "published",
-    "prs": [
-      527
-    ],
-    "sections": {
-      "Improved": [
-        "Stabilize PhotoScan integration tests"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-526",
-    "date": "2026-11-21",
-    "title": "Add focused unit tests for five SafeDose modules",
-    "status": "published",
-    "prs": [
-      526
-    ],
-    "sections": {
-      "Improved": [
-        "Add focused unit tests for five SafeDose modules"
       ]
     }
   },
@@ -2772,20 +1274,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-516",
-    "date": "2026-11-21",
-    "title": "Add a CI smoke check for SafeDose web previews",
-    "status": "published",
-    "prs": [
-      516
-    ],
-    "sections": {
-      "Improved": [
-        "Add a CI smoke check for SafeDose web previews"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-515",
     "date": "2026-11-21",
     "title": "Harden web responses and limit client API requests",
@@ -2800,20 +1288,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-514",
-    "date": "2026-11-21",
-    "title": "Test dose conversions at syringe ticks and capacity",
-    "status": "published",
-    "prs": [
-      514
-    ],
-    "sections": {
-      "Improved": [
-        "Test dose conversions at syringe ticks and capacity"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-513",
     "date": "2026-11-21",
     "title": "T-1210: Show errors in web dose entry",
@@ -2824,20 +1298,6 @@
     "sections": {
       "Improved": [
         "T-1210: Show errors in web dose entry"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-512",
-    "date": "2026-11-21",
-    "title": "Add vial and syringe scanner regression tests",
-    "status": "published",
-    "prs": [
-      512
-    ],
-    "sections": {
-      "Improved": [
-        "Add vial and syringe scanner regression tests"
       ]
     }
   },
@@ -2870,20 +1330,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-508",
-    "date": "2026-11-21",
-    "title": "Gate wrong numbers in offline vision replays",
-    "status": "published",
-    "prs": [
-      508
-    ],
-    "sections": {
-      "Improved": [
-        "Gate wrong numbers in offline vision replays"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-507",
     "date": "2026-11-21",
     "title": "Require confirmation of scanned vial substance",
@@ -2912,20 +1358,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-505",
-    "date": "2026-11-21",
-    "title": "T-1293: Compare retake tips after refused scans",
-    "status": "published",
-    "prs": [
-      505
-    ],
-    "sections": {
-      "Improved": [
-        "T-1293: Compare retake tips after refused scans"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-501",
     "date": "2026-11-21",
     "title": "T-1141 Fix SafeDose web startup and extend production smoke",
@@ -2940,20 +1372,6 @@
     }
   },
   {
-    "id": "2026-11-21-pr-500",
-    "date": "2026-11-21",
-    "title": "Fix compatible npm audit findings",
-    "status": "published",
-    "prs": [
-      500
-    ],
-    "sections": {
-      "Improved": [
-        "Fix compatible npm audit findings"
-      ]
-    }
-  },
-  {
     "id": "2026-11-21-pr-498",
     "date": "2026-11-21",
     "title": "Add top-level error boundary with fallback",
@@ -2964,76 +1382,6 @@
     "sections": {
       "Improved": [
         "Add top-level error boundary with fallback"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-497",
-    "date": "2026-11-21",
-    "title": "Add render tests for 4 components",
-    "status": "published",
-    "prs": [
-      497
-    ],
-    "sections": {
-      "Improved": [
-        "Add render tests for 4 components"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-496",
-    "date": "2026-11-21",
-    "title": "Add SAFE_DOSE_REPORT.md documentation",
-    "status": "published",
-    "prs": [
-      496
-    ],
-    "sections": {
-      "Improved": [
-        "Add SAFE_DOSE_REPORT.md documentation"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-495",
-    "date": "2026-11-21",
-    "title": "Add TypeScript noEmit check in CI",
-    "status": "published",
-    "prs": [
-      495
-    ],
-    "sections": {
-      "Improved": [
-        "Add TypeScript noEmit check in CI"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-494",
-    "date": "2026-11-21",
-    "title": "Add Dependabot config for npm and actions",
-    "status": "published",
-    "prs": [
-      494
-    ],
-    "sections": {
-      "Improved": [
-        "Add Dependabot config for npm and actions"
-      ]
-    }
-  },
-  {
-    "id": "2026-11-21-pr-490",
-    "date": "2026-11-21",
-    "title": "Add unit tests for useBeforeFirstScanPrompt",
-    "status": "published",
-    "prs": [
-      490
-    ],
-    "sections": {
-      "Improved": [
-        "Add unit tests for useBeforeFirstScanPrompt"
       ]
     }
   },

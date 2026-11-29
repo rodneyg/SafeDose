@@ -44,9 +44,22 @@ function build() {
 function clean(text) {
   return text.replace(/\u2014/g, ',').replace(/[\r\n]+/g, ' ').trim();
 }
+function changelogSection(body) {
+  const match = (body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m);
+  return (match?.[1] || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+}
+function shouldPublish(pr, root = path.resolve(__dirname, '..')) {
+  const section = changelogSection(pr.body);
+  if (/^Not applicable\b/i.test(section)) return false;
+  const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { cwd: root, encoding: 'utf8' }).trim();
+  const names = execFileSync('gh', ['api', '--paginate', '--jq', '.[].filename', `repos/${repo}/pulls/${pr.number}/files?per_page=100`], { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  const artifact = /^(?:T-\d+\/|evidence\/|RESULT\.md$|ATTEMPTS\.md$|CHECKPOINT\.md$|pending-[^/]+\.tsv$)/;
+  if (names.length && names.every(name => artifact.test(name))) return false;
+  return /^(?:#{2,3} (?:New|Improved|Fixed)\s*$|[-*] )/m.test(section);
+}
 function draft(pr) {
   const date = pr.merged_at.slice(0, 10);
-  const section = (pr.body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m)?.[1];
+  const section = changelogSection(pr.body);
   let current = 'Improved';
   const bullets = {};
   for (const line of (section || '').split(/\r?\n/)) {
@@ -73,6 +86,7 @@ function add() {
   for (const pr of prs) {
     if (!pr?.merged_at || pr.base.ref !== 'main' || pr.merged_at.slice(0, 10) < latest ||
         seen.has(pr.number) || pr.head.ref.startsWith('changelog/')) continue;
+    if (!shouldPublish(pr, root)) continue;
     const filename = path.join(root, 'changelog', `${pr.merged_at.slice(0, 10)}-pr-${pr.number}.md`);
     fs.writeFileSync(filename, draft(pr), { flag: 'wx' });
     seen.add(pr.number);
@@ -85,4 +99,4 @@ if (require.main === module) {
   else if (process.argv[2] === 'add') add();
   else throw new Error('Use build or add');
 }
-module.exports = { parseEntry, draft, build, add };
+module.exports = { parseEntry, draft, build, add, shouldPublish };
