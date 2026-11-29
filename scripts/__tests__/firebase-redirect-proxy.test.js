@@ -25,7 +25,12 @@ describe('Firebase redirect proxy routes', () => {
       expect(routes[index].headers['Content-Security-Policy']).toContain("frame-ancestors 'self'");
       expect(routes[index].headers['X-Frame-Options']).toBe('SAMEORIGIN');
     }
-    const siteHeaders = routes.find((route) => route.src === '/(.*)' && route.continue).headers;
+    const siteRoute = routes.find((route) => route.src === '/(.*)' && route.continue);
+    const siteHeaders = siteRoute.headers;
+    expect(siteRoute).toBeDefined();
+    expect(siteHeaders['Strict-Transport-Security']).toBe('max-age=31536000');
+    expect(siteHeaders['X-Content-Type-Options']).toBe('nosniff');
+    expect(siteHeaders['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
     expect(siteHeaders['X-Frame-Options']).toBe('DENY');
     expect(siteHeaders['Content-Security-Policy']).toContain("frame-ancestors 'none'");
   });
