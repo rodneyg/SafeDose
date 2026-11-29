@@ -18,6 +18,7 @@ jest.mock('react-native-reanimated', () => {
 const mockRouter = { navigate: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ setItem: jest.fn(async () => {}) }));
+jest.mock('../lib/guestDoseLogTransfer', () => ({ rememberGuestDoseLogs: jest.fn(), transferGuestDoseLogs: jest.fn() }));
 jest.mock('../lib/utils', () => ({ isMobileWeb: false }));
 jest.mock('../lib/analytics', () => ({ logAnalyticsEvent: jest.fn(), ANALYTICS_EVENTS: {} }));
 jest.mock('./ui/DatePickerSelect', () => 'DatePickerSelect');

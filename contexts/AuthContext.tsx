@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuthInstance } from '@/lib/firebase';
 import { completeGoogleRedirect } from '@/lib/googleAuth';
+import { transferGuestDoseLogs } from '@/lib/guestDoseLogTransfer';
 import { logAnalyticsEvent, setAnalyticsUserProperties, ANALYTICS_EVENTS, USER_PROPERTIES } from '@/lib/analytics';
 
 interface AuthContextType {
