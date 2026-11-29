@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-761",
+    "date": "2026-11-29",
+    "title": "Review and prepare PR 670 for merging",
+    "status": "published",
+    "prs": [
+      761
+    ],
+    "sections": {
+      "Improved": [
+        "Review and prepare PR 670 for merging"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-760",
     "date": "2026-11-29",
     "title": "Fix failing check on SafeDose PR 667",
