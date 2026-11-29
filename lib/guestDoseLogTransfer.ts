@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { User } from 'firebase/auth';
+import { getAuth, type User } from 'firebase/auth';
 import type { DoseLog } from '../types/doseLog';
 import { sortLogsNewestFirst } from './doseLogTimestamp';
 
@@ -18,7 +18,8 @@ export async function transferGuestDoseLogs(user: User | null | undefined): Prom
   if (!guestUid || guestUid === user.uid) return;
   // Firebase replaces currentUser before the popup promise resolves. Refuse a
   // stale marker if auth currently belongs to a different signed-in account.
-  if (user.auth.currentUser && user.auth.currentUser.uid !== user.uid) return;
+  const currentUser = getAuth().currentUser;
+  if (currentUser && currentUser.uid !== user.uid) return;
   const guestKey = `dose_logs_${guestUid}`;
   const accountKey = `dose_logs_${user.uid}`;
   const [guestData, accountData] = await Promise.all([AsyncStorage.getItem(guestKey), AsyncStorage.getItem(accountKey)]);

@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAuth } from 'firebase/auth';
 import { rememberGuestDoseLogs, transferGuestDoseLogs, PENDING_GUEST_DOSE_UID_KEY } from './guestDoseLogTransfer';
+
+jest.mock('firebase/auth', () => ({ getAuth: jest.fn() }));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn(),
@@ -8,10 +11,14 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 const storage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 const guest = { uid: 'guest-uid', isAnonymous: true } as any;
 const account = { uid: 'account-uid', isAnonymous: false } as any;
+const mockGetAuth = getAuth as jest.Mock;
 const dose = (id: string, timestamp: string, userId?: string) => ({ id, timestamp, userId });
 
 describe('guest dose log transfer', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetAuth.mockReturnValue({ currentUser: account });
+  });
 
   it('merges guest and account logs newest first, dedupes, and preserves the guest copy', async () => {
     storage.getItem.mockImplementation(async key => key === PENDING_GUEST_DOSE_UID_KEY ? 'guest-uid' : key === 'dose_logs_guest-uid'
@@ -35,6 +42,15 @@ describe('guest dose log transfer', () => {
     storage.getItem.mockImplementation(async key => key === PENDING_GUEST_DOSE_UID_KEY ? 'guest-uid' : key === 'dose_logs_guest-uid' ? JSON.stringify([dose('guest', '2026-01-01T00:00:00Z')]) : null);
     await transferGuestDoseLogs(account);
     expect(storage.setItem).toHaveBeenLastCalledWith('dose_logs_account-uid', JSON.stringify([dose('guest', '2026-01-01T00:00:00Z', 'account-uid')]));
+  });
+
+  it('does not transfer when Firebase auth belongs to a different account', async () => {
+    mockGetAuth.mockReturnValue({ currentUser: { uid: 'other-account' } });
+    storage.getItem.mockResolvedValue('guest-uid');
+    await transferGuestDoseLogs(account);
+    expect(storage.getItem).toHaveBeenCalledTimes(1);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.removeItem).not.toHaveBeenCalled();
   });
 
   it('does not read either account key when the pending source is another signed in user', async () => {
