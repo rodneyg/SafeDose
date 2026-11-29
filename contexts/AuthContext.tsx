@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuthInstance } from '@/lib/firebase';
 import { completeGoogleRedirect } from '@/lib/googleAuth';
+import { transferGuestDoseLogs } from '@/lib/guestDoseLogTransfer';
 import { logAnalyticsEvent, setAnalyticsUserProperties, ANALYTICS_EVENTS, USER_PROPERTIES } from '@/lib/analytics';
 
 interface AuthContextType {
@@ -151,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const redirect = await completeGoogleRedirect(auth);
         if (cancelled) return;
         if (redirect?.user) {
+          await transferGuestDoseLogs(redirect.user);
           console.log('[AuthContext] Restored Google redirect result', {
             uid: redirect.user.uid,
             isAnonymous: redirect.user.isAnonymous,
