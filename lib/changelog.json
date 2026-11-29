@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-759",
+    "date": "2026-11-29",
+    "title": "Review and mark SafeDose PR 664 ready",
+    "status": "published",
+    "prs": [
+      759
+    ],
+    "sections": {
+      "Improved": [
+        "Review and mark SafeDose PR 664 ready"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-758",
     "date": "2026-11-29",
     "title": "Keep agent task artifacts out of public SafeDose repo",
