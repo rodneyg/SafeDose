@@ -96,7 +96,7 @@ test('backfill command skips internal entries and still drafts product notes', (
       });
       assert.equal(result.status, 0, result.stderr);
       const entry = join(f.dir, 'changelog', '2026-11-29-pr-42.md');
-      assert.equal(existsSync(entry), sample.expected);
+      assert.equal(existsSync(entry), sample.expected, JSON.stringify(sample));
     } finally { rmSync(f.dir, { recursive: true, force: true }); }
   }
 });
