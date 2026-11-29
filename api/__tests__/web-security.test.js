@@ -4,7 +4,9 @@ const { createRateLimit } = require('../../lib/apiRateLimit');
 
 describe('Vercel response headers', () => {
   it('applies security headers before the ping, API, filesystem, public pages, and SPA routes', () => {
-    const [security, ping, api, filesystem, staticAssets, publicPages, spa] = routes;
+    const [authProxy, firebaseProxy, security, ping, api, filesystem, staticAssets, publicPages, spa] = routes;
+    expect(authProxy.src).toBe('/__/auth/(.*)');
+    expect(firebaseProxy.src).toBe('/__/firebase/(.*)');
     const matcher = new RegExp('^' + security.src + '$');
     for (const path of ['/', '/ping', '/support', '/settings', '/assets/app.js', '/api/health']) {
       expect(matcher.test(path)).toBe(true);

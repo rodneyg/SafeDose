@@ -10,8 +10,8 @@ describe('Firebase redirect proxy routes', () => {
   const indexFor = (path) => routes.findIndex((route) => route.src && new RegExp(`^${route.src}$`).test(path));
 
   it('proxies both helper namespaces before generic security headers and the SPA catch-all', () => {
-    expect(auth).toBeGreaterThan(0);
-    expect(firebase).toBeGreaterThan(auth);
+    expect(auth).toBe(0);
+    expect(firebase).toBe(1);
     expect(catchAll).toBeGreaterThan(firebase);
     expect(indexFor('/__/auth/handler')).toBe(auth);
     expect(indexFor('/__/firebase/init.json')).toBe(firebase);
