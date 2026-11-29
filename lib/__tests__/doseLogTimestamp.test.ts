@@ -48,6 +48,17 @@ describe('parseLocalDateTimeInput', () => {
     expect(iso).toBe(new Date(2026, 10, 23, 8, 30).toISOString());
   });
 
+  it('rejects a local time skipped by the spring DST transition', () => {
+    const previousTimezone = process.env.TZ;
+    process.env.TZ = 'America/Detroit';
+    try {
+      expect(parseLocalDateTimeInput('2026-03-08 02:30')).toBeNull();
+    } finally {
+      if (previousTimezone === undefined) delete process.env.TZ;
+      else process.env.TZ = previousTimezone;
+    }
+  });
+
   it('returns null for bad or impossible input', () => {
     expect(parseLocalDateTimeInput('11/23/2026')).toBeNull();
     expect(parseLocalDateTimeInput('2026-02-31 08:30')).toBeNull();

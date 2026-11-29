@@ -36,7 +36,9 @@ export function parseLocalDateTimeInput(text: string): string | undefined | null
   const date = new Date(y, mo - 1, d, h, mi, 0, 0);
   const sane = date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d
     && date.getHours() === h && date.getMinutes() === mi;
-  return sane ? date.toISOString() : null;
+  // Local clocks can skip times during a DST spring transition. Reject a
+  // normalized time rather than silently logging at a different clock time.
+  return sane && date.getSeconds() === 0 ? date.toISOString() : null;
 }
 
 export function timestampErrorMessage(reason: 'invalid' | 'future' | 'too_old'): string {
