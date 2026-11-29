@@ -46,7 +46,7 @@ function clean(text) {
 }
 function changelogSection(body) {
   const match = (body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m);
-  return (match?.[1] || '').replace(/<!--[\s\S]*?-->/g, '').replace(/</g, '').trim();
+  return (match?.[1] || '').replace(/<!--[\s\S]*?(?:-->|$)/g, '').replace(/</g, '').trim();
 }
 function shouldPublish(pr, root = path.resolve(__dirname, '..')) {
   const section = changelogSection(pr.body);

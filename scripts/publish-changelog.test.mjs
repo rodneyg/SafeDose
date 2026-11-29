@@ -44,6 +44,14 @@ test('publisher ignores Not applicable after removing HTML comments', () => {
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
 
+test('publisher discards an unterminated HTML comment', () => {
+  const f = fixture({ body: '## Changelog\n<!-- hidden internal note\n### Improved\n- This must not publish' });
+  try {
+    runPublisher(f, '## Changelog\n<!-- hidden internal note\n### Improved\n- This must not publish');
+    assert.deepEqual(awaitFiles(f.dir), []);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
 test('publisher ignores pull requests that change only task artifacts', () => {
   const f = fixture({ body: '## Changelog\n### Improved\n- A product improvement', files: ['T-1234/NOTES.md', 'evidence/result.txt'] });
   try {
@@ -67,6 +75,7 @@ test('publisher publishes only the notes in their declared groups', () => {
 test('backfill command skips internal entries and still drafts product notes', () => {
   for (const sample of [
     { body: '<!-- ignored -->\nNot applicable: internal', files: ['src/app.js'], expected: false },
+    { body: '<!-- hidden internal note\n### Improved\n- This must not publish', files: ['src/app.js'], expected: false },
     { body: '### Improved\n- note', files: ['T-12/RESULT.md'], expected: false },
     { body: '### Improved\n- note', files: ['src/app.js'], expected: true },
   ]) {
