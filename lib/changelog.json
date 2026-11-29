@@ -1,5 +1,33 @@
 [
   {
+    "id": "2026-11-29-pr-756",
+    "date": "2026-11-29",
+    "title": "Remove published disabled SafeDose screens",
+    "status": "published",
+    "prs": [
+      756
+    ],
+    "sections": {
+      "Improved": [
+        "Remove published disabled SafeDose screens"
+      ]
+    }
+  },
+  {
+    "id": "2026-11-29-pr-755",
+    "date": "2026-11-29",
+    "title": "Review SafeDose draft PR 671",
+    "status": "published",
+    "prs": [
+      755
+    ],
+    "sections": {
+      "Improved": [
+        "Review SafeDose draft PR 671"
+      ]
+    }
+  },
+  {
     "id": "2026-11-28-pr-752",
     "date": "2026-11-28",
     "title": "Fix signed-out SafeDose success page",
