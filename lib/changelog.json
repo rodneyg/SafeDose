@@ -28,6 +28,20 @@
     }
   },
   {
+    "id": "2026-11-29-pr-754",
+    "date": "2026-11-29",
+    "title": "Review and prepare PR 654 for merging",
+    "status": "published",
+    "prs": [
+      754
+    ],
+    "sections": {
+      "Improved": [
+        "Review and prepare PR 654 for merging"
+      ]
+    }
+  },
+  {
     "id": "2026-11-28-pr-752",
     "date": "2026-11-28",
     "title": "Fix signed-out SafeDose success page",
