@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-758",
+    "date": "2026-11-29",
+    "title": "Keep agent task artifacts out of public SafeDose repo",
+    "status": "published",
+    "prs": [
+      758
+    ],
+    "sections": {
+      "Improved": [
+        "Keep agent task artifacts out of public SafeDose repo"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-757",
     "date": "2026-11-29",
     "title": "Preserve guest dose history after Google sign in",
