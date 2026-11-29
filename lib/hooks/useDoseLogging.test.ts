@@ -550,6 +550,19 @@ describe('useDoseLogging', () => {
     expect(console.error).toHaveBeenCalledWith('Error syncing logs to Firestore:', error);
   });
 
+  it('does not upload or overwrite local history when the sync history read fails', async () => {
+    const error = new Error('local sync history unavailable');
+    storage.getItem.mockRejectedValueOnce(error);
+    const { result } = renderHook(() => useDoseLogging());
+
+    await expect(result.current.syncLogsToFirestore()).resolves.toBeUndefined();
+
+    expect(storage.getItem).toHaveBeenCalledWith(storageKey);
+    expect(mockAddDocWithEnv).not.toHaveBeenCalled();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith('Error syncing logs to Firestore:', error);
+  });
+
   it('returns an empty history when local storage cannot be read', async () => {
     const error = new Error('Local storage read unavailable');
     storage.getItem.mockRejectedValueOnce(error);
