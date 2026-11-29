@@ -67,7 +67,7 @@ jobs:
       - name: Reject secrets in web export and resolved Expo extra
         run: npm run check:bundle-secrets
       - run: npm run test:scan-api
-      - run: node .github/scripts/no-tracked-agent-evidence.test.js
+      - run: node .github/scripts/check-no-tracked-agent-evidence.js
       - run: npx jest scripts/__tests__/check-bundle-secrets.test.js --runInBand
       - run: npm run typecheck:dosing
       - run: npm run test:dose-flow
