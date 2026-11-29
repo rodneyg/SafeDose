@@ -90,9 +90,10 @@ test('backfill command skips internal entries and still drafts product notes', (
     writeFileSync(f.gh, `#!/bin/sh\ncase "$*" in\n  'repo view'*) echo rodneyg/SafeDose ;;\n  *'pulls?state=closed'*) cat "$PR_LIST" ;;\n  *'pulls/42/files'*) printf '%s\\n' ${sample.files.map(x => `'${x}'`).join(' ')} ;;\n  *) exit 2 ;;\nesac\n`);
     chmodSync(f.gh, 0o755);
     try {
+      const env = { ...process.env, PATH: `${join(f.dir, 'bin')}:${process.env.PATH}`, PR_LIST: join(f.dir, 'pulls.json') };
+      delete env.GITHUB_EVENT_PATH;
       const result = spawnSync(process.execPath, [join(f.dir, 'scripts', 'changelog.js'), 'add'], {
-        cwd: f.dir, encoding: 'utf8',
-        env: { ...process.env, PATH: `${join(f.dir, 'bin')}:${process.env.PATH}`, PR_LIST: join(f.dir, 'pulls.json') },
+        cwd: f.dir, encoding: 'utf8', env,
       });
       assert.equal(result.status, 0, result.stderr);
       const entry = join(f.dir, 'changelog', '2026-11-29-pr-42.md');
