@@ -37,7 +37,7 @@ logAnalyticsEvent('onboarding_step_complete', {
 **Options:**
 - Medical/Prescribed (Doctor-prescribed medications or medical treatments)
 - Cosmetic/Aesthetic (Cosmetic injections or aesthetic treatments)
-- Performance and recovery options are available to users who select Professional Athlete.
+- Performance and Recovery options are available to General Users and Professional Athletes. They are hidden for Healthcare Professionals.
 
 **Analytics:**
 ```typescript
@@ -142,7 +142,8 @@ const finalProfile = {
 2. **Skip rates for personal use question**
 3. **User segmentation breakdown**
 4. **Drop-off points in the flow**
-5. **Time spent on each step**
+
+Step duration is not collected. Onboarding events record step starts, completions, skips, and answer fields, but no elapsed time.
 
 ## Navigation Flow
 
