@@ -42,6 +42,20 @@
     }
   },
   {
+    "id": "2026-11-29-pr-753",
+    "date": "2026-11-29",
+    "title": "T-994841232299592121520848: Proxy Firebase redirect helpers",
+    "status": "published",
+    "prs": [
+      753
+    ],
+    "sections": {
+      "Improved": [
+        "T-994841232299592121520848: Proxy Firebase redirect helpers"
+      ]
+    }
+  },
+  {
     "id": "2026-11-28-pr-752",
     "date": "2026-11-28",
     "title": "Fix signed-out SafeDose success page",
