@@ -1,10 +1,10 @@
-# T-994841232299592121511052 review of SafeDose PR 654
+# T-994841232299592121520862 review of SafeDose PR 654
 
 PR: https://github.com/rodneyg/SafeDose/pull/654
 
 ## Reviewed revision and scope
 
-- PR head SHA: unavailable in this checkout. The required `gh pr view` lookup could not authenticate, direct GitHub HTTPS requests were denied by the environment proxy with HTTP 403, and the shallow checkout boundary predates PR 654. No SHA is guessed.
+- PR head SHA: unavailable in this shallow checkout. The required `gh pr view` lookup could not authenticate, GitHub HTTPS was denied by the environment proxy with HTTP 403, and the shallow boundary contains the resulting mainline snapshot rather than the original PR commit. No SHA is guessed.
 - The current mainline snapshot contains the published PR 654 changelog entry and `api/__tests__/billing-failure-paths.test.js`.
 - The change is test-only. It covers failure behavior for portal creation, subscription status, and Stripe webhook endpoints using mocked Stripe and Firebase dependencies and fixture-only credentials.
 
@@ -19,13 +19,12 @@ PR: https://github.com/rodneyg/SafeDose/pull/654
 
 ## Test command output
 
-- `npm ci --ignore-scripts`: failed because the environment proxy returned HTTP 403 from the npm registry. It did not change a lockfile or package version.
-- `npm test -- --runInBand api/__tests__/billing-failure-paths.test.js`: could not run because Jest was not installed after the blocked dependency fetch. Exact output is in `evidence/test-output.txt`.
+- `npm test -- --runInBand api/__tests__/billing-failure-paths.test.js`: could not run because dependencies are absent and Jest is not installed. Exact output is in `evidence/test-output.txt`.
 - `node --check api/__tests__/billing-failure-paths.test.js`, plus the same syntax check for all three endpoint handlers: passed. Exact output is in `evidence/node-check-output.txt`.
 - `git diff --check`: passed.
 
 ## Final PR state
 
-Merged before this review run. The published changelog entry identifies PR 654 by number and records the matching title as published on November 26, 2026. The test file is present in the current mainline snapshot. No `gh pr ready`, push, close, merge, comment, review, or PR-body update was attempted because repeating a state-changing action on an already merged PR would be unsafe.
+Merged and published before this review run. The published changelog identifies PR 654 by number and matching title, and the earlier review commit `06e3ee29cb51305c610c67a4fb6f9204e827b70a` is present in current mainline history. The test file is also present in the current snapshot. No `gh pr ready`, push, close, merge, comment, review, or PR-body update was attempted because repeating a state-changing action on an already merged PR would be unsafe.
 
-The requested final confirmation with `gh pr view` was attempted and failed because this session is not signed in. Its exact output is in `evidence/gh-pr-view.txt`. Direct API, HTML, and read-only Git fallbacks were also blocked by the network proxy. The repository changelog and current mainline contents are two independent local checks of the final merged state.
+The requested confirmation with `gh pr view` was attempted and failed because this session is not signed in. Its exact output is in `evidence/gh-pr-view.txt`. The repository changelog and current mainline history are two independent local checks of the final merged state.
