@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> safedose@1.0.0 prebuild:web
+> npm run changelog:build
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> safedose@1.0.0 changelog:build
+> node scripts/changelog.js build
+
+
+> safedose@1.0.0 build:web
+> rimraf dist && CI=1 EXPO_NO_TELEMETRY=1 expo export --platform web --output-dir dist && node scripts/generate-service-worker.js
+
+sh: 1: rimraf: not found
