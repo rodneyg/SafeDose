@@ -45,7 +45,7 @@ function clean(text) {
   return text.replace(/\u2014/g, ',').replace(/[\r\n]+/g, ' ').trim();
 }
 function changelogSection(body) {
-  const match = (body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m);
+  const match = (body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!#)(?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m);
   return (match?.[1] || '').replace(/<!--[\s\S]*?(?:-->|$)/g, '').replace(/</g, '').trim();
 }
 function shouldPublish(pr, root = path.resolve(__dirname, '..')) {

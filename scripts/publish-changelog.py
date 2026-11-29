@@ -13,7 +13,7 @@ if not title:
     raise ValueError("PR title is empty")
 
 body = pr.get("body") or ""
-match = re.search(r"^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|\Z)", body, re.M)
+match = re.search(r"^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!#)(?!New\s*$|Improved\s*$|Fixed\s*$)|\Z)", body, re.M)
 section = re.sub(r"<!--.*?(?:-->|\Z)", "", match.group(1) if match else "", flags=re.S).strip()
 if re.match(r"^Not applicable\b", section, re.I):
     raise SystemExit(0)
