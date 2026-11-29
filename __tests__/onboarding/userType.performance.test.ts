@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 /**
  * Test for the Performance option conditional display logic in onboarding
  * Tests that Performance option appears for the right user types
@@ -73,5 +76,19 @@ describe('Onboarding Performance Option Display Logic', () => {
     // Performance option should NOT be visible (Healthcare Professional takes precedence)
     const shouldShowPerformance = userAnswers.isLicensedProfessional !== true;
     expect(shouldShowPerformance).toBe(false);
+  });
+});
+
+describe('Onboarding guide accuracy', () => {
+  const guide = readFileSync(join(process.cwd(), 'docs/onboarding-flow.md'), 'utf8');
+
+  test('documents the audience that can see Performance and Recovery', () => {
+    expect(guide).toContain('available to General Users and Professional Athletes');
+    expect(guide).toContain('hidden for Healthcare Professionals');
+  });
+
+  test('does not claim onboarding analytics collect step duration', () => {
+    expect(guide).toContain('no elapsed time');
+    expect(guide).not.toMatch(/Time spent on each step/i);
   });
 });
