@@ -1,5 +1,0 @@
-task_id	sheet	tab	row_or_key	field	value	recorded_at_et
-T-994841232299592121521004	board	Tasks	T-994841232299592121521004	Status	In progress	2026-11-29 00:45:01 EST
-T-994841232299592121521004	board	Tasks	T-994841232299592121521004	Status	Blocked	2026-11-29 00:46:23 EST
-T-994841232299592121521004	board	Tasks	T-994841232299592121521004	Done at (ET)	2026-11-29 00:46:23 EST	2026-11-29 00:46:23 EST
-T-994841232299592121521004	board	Tasks	T-994841232299592121521004	Result	Blocked: local SEO scope review passed, but no authenticated GitHub session and HTTP 403 prevented live SHA/CI confirmation or gh pr ready. https://github.com/rodneyg/SafeDose/pull/670	2026-11-29 00:46:23 EST

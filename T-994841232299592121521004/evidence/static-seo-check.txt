@@ -1,3 +1,0 @@
-PASS robots.txt is plain text and points to sitemap
-PASS sitemap XML is valid and contains exactly 7 expected public URLs
-PASS SeoHead source includes canonical, Open Graph, and Twitter metadata
