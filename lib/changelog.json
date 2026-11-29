@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-763",
+    "date": "2026-11-29",
+    "title": "Keep root task folders out of public SafeDose",
+    "status": "published",
+    "prs": [
+      763
+    ],
+    "sections": {
+      "Improved": [
+        "Keep root task folders out of public SafeDose"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-761",
     "date": "2026-11-29",
     "title": "Review and prepare PR 670 for merging",
