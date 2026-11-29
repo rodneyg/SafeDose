@@ -46,13 +46,16 @@ function clean(text) {
 }
 function changelogSection(body) {
   const match = (body || '').match(/^## Changelog\s*\r?\n([\s\S]*?)(?=^## (?!New\s*$|Improved\s*$|Fixed\s*$)|$(?![\s\S]))/m);
-  return (match?.[1] || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  return (match?.[1] || '').replace(/<!--[\s\S]*?-->/g, '').replace(/</g, '').trim();
 }
 function shouldPublish(pr, root = path.resolve(__dirname, '..')) {
   const section = changelogSection(pr.body);
   if (/^Not applicable\b/i.test(section)) return false;
-  const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { cwd: root, encoding: 'utf8' }).trim();
-  const names = execFileSync('gh', ['api', '--paginate', '--jq', '.[].filename', `repos/${repo}/pulls/${pr.number}/files?per_page=100`], { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  let names = pr.changedFiles;
+  if (!Array.isArray(names)) {
+    const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { cwd: root, encoding: 'utf8' }).trim();
+    names = execFileSync('gh', ['api', '--paginate', '--jq', '.[].filename', `repos/${repo}/pulls/${pr.number}/files?per_page=100`], { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  }
   const artifact = /^(?:T-\d+\/|evidence\/|RESULT\.md$|ATTEMPTS\.md$|CHECKPOINT\.md$|pending-[^/]+\.tsv$)/;
   if (names.length && names.every(name => artifact.test(name))) return false;
   return /^(?:#{2,3} (?:New|Improved|Fixed)\s*$|[-*] )/m.test(section);
