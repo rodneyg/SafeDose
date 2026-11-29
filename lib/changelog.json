@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-757",
+    "date": "2026-11-29",
+    "title": "Preserve guest dose history after Google sign in",
+    "status": "published",
+    "prs": [
+      757
+    ],
+    "sections": {
+      "Improved": [
+        "Preserve guest dose history after Google sign in"
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-756",
     "date": "2026-11-29",
     "title": "Remove published disabled SafeDose screens",
