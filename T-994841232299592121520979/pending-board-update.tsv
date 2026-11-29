@@ -1,4 +1,0 @@
-task_id	sheet	tab	row_or_key	field	value	recorded_at_et
-T-994841232299592121520979	board	Tasks	T-994841232299592121520979	Status	In progress	2026-11-29 00:04:26 EST
-T-994841232299592121520979	board	Tasks	T-994841232299592121520979	Status	Blocked	2026-11-29 00:04:26 EST
-T-994841232299592121520979	board	Tasks	T-994841232299592121520979	Result	Blocked: no signed-in GitHub session; PR 664 unchanged. https://github.com/rodneyg/SafeDose/pull/664	2026-11-29 00:04:26 EST
