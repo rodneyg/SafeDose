@@ -179,15 +179,15 @@ Built by SafeLab — advancing open tools for human systems.
   New, Improved, or Fixed. Set `prs` to the PR numbers covered by the entry
   so manual backfills can skip them.
 - When a non-bot PR from this repository merges into `main`, the Publish
-  changelog Action uses the PR title for its entry, rebuilds
-  `lib/changelog.json`, and commits both to `main`. The `skip-changelog`
-  label skips this step. Fork PRs have read-only workflow tokens, so use the
-  manual backfill steps below for recent fork merges. Author an entry directly
-  if the merge predates the latest published UTC date.
+  changelog Action publishes eligible bullets from its `## Changelog` section
+  and uses the PR title as the entry title. It checks changed files and skips
+  PRs without eligible product notes, including artifact-only task PRs. It skips
+  fork PRs, GitHub Actions bot commits, and PRs labeled `skip-changelog`. The
+  workflow rebuilds `lib/changelog.json` and commits the entry to `main`.
 - For manual backfills, run `npm run changelog:add` with an authenticated
-  GitHub CLI. It drafts missing entries from the latest published UTC date
-  onward, including that date, and deduplicates by PR number. It uses
-  `## Changelog` bullets when present and otherwise uses the PR title.
+  GitHub CLI. It drafts missing eligible entries from the latest published UTC
+  date onward, including that date, and deduplicates by PR number. It uses
+  eligible `## Changelog` bullets and skips PRs without them.
 - Review the wording, keep user-facing entries, set `status: published`,
   and run `npm run changelog:build` to refresh `lib/changelog.json`. Web
   builds regenerate it as well.
