@@ -33,7 +33,7 @@ test('update skips already represented PRs, unmerged PRs and changelog branches'
   const write = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
   const log = jest.spyOn(console, 'log').mockImplementation(() => {});
   const seed = '---\ndate: 2026-11-16\ntitle: Seed\nstatus: published\nprs: 999\n---\n## Fixed\n- A fix\n';
-  let event = { ...pr, base: { ref: 'main' }, head: { ref: 'fix/a' } };
+  let event = { ...pr, body: '## Changelog\n### Improved\n- A product improvement', changedFiles: ['src/app.js'], base: { ref: 'main' }, head: { ref: 'fix/a' } };
   read.mockImplementation(filename => filename === '/mock-event.json' ? JSON.stringify({pull_request:event}) : seed);
   try {
     add();
