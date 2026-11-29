@@ -152,7 +152,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const redirect = await completeGoogleRedirect(auth);
         if (cancelled) return;
         if (redirect?.user) {
-          await transferGuestDoseLogs(redirect.user);
           console.log('[AuthContext] Restored Google redirect result', {
             uid: redirect.user.uid,
             isAnonymous: redirect.user.isAnonymous,

@@ -40,6 +40,7 @@ describe('googleAuth', () => {
   });
 
   it('falls back to redirect when the popup is blocked', async () => {
+    auth.currentUser = { uid: 'guest-uid', isAnonymous: true };
     mockSignInWithPopup.mockRejectedValue({ code: 'auth/popup-blocked' });
     mockSignInWithRedirect.mockResolvedValue(undefined);
     await expect(signInWithGoogle(auth)).resolves.toBeNull();
