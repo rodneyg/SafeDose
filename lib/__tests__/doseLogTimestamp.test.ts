@@ -4,6 +4,9 @@ import {
   sortLogsNewestFirst,
 } from '../doseLogTimestamp';
 
+// This regression runs in the dosing workflow, which pins TZ before Jest starts.
+const itInDetroitTimezone = process.env.TZ === 'America/Detroit' ? it : it.skip;
+
 const now = new Date('2026-11-24T12:00:00.000Z');
 
 describe('resolveDoseTimestamp', () => {
@@ -48,15 +51,8 @@ describe('parseLocalDateTimeInput', () => {
     expect(iso).toBe(new Date(2026, 10, 23, 8, 30).toISOString());
   });
 
-  it('rejects a local time skipped by the spring DST transition', () => {
-    const previousTimezone = process.env.TZ;
-    process.env.TZ = 'America/Detroit';
-    try {
-      expect(parseLocalDateTimeInput('2026-03-08 02:30')).toBeNull();
-    } finally {
-      if (previousTimezone === undefined) delete process.env.TZ;
-      else process.env.TZ = previousTimezone;
-    }
+  itInDetroitTimezone('rejects a local time skipped by the spring DST transition', () => {
+    expect(parseLocalDateTimeInput('2026-03-08 02:30')).toBeNull();
   });
 
   it('returns null for bad or impossible input', () => {
