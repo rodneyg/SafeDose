@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-767",
+    "date": "2026-11-29",
+    "title": "fix: validate unscheduled protocol days",
+    "status": "published",
+    "prs": [
+      767
+    ],
+    "sections": {
+      "Fixed": [
+        "Reject invalid protocol days when scheduling has no selected start date."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-763",
     "date": "2026-11-29",
     "title": "Keep root task folders out of public SafeDose",
