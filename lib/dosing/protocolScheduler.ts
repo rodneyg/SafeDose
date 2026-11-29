@@ -35,6 +35,14 @@ export function scheduleProtocol<T>(
   protocol: readonly ProtocolDay<T>[],
   startDate?: string | null,
 ): ScheduledProtocolDay<T>[] {
+  {
+    for (const entry of protocol) {
+      if (!Number.isInteger(entry.day) || entry.day < 1) {
+        throw new Error('Protocol days must be positive whole numbers.');
+      }
+    }
+  }
+
   if (!startDate) {
     return protocol.map((entry) => {
       const unscheduled: ScheduledProtocolDay<T> = { ...entry };
@@ -45,10 +53,6 @@ export function scheduleProtocol<T>(
 
   const start = parseDateOnly(startDate);
   return protocol.map((entry) => {
-    if (!Number.isInteger(entry.day) || entry.day < 1) {
-      throw new Error('Protocol days must be positive whole numbers.');
-    }
-
     const scheduled = new Date(start);
     const scheduledTime = scheduled.setUTCDate(start.getUTCDate() + entry.day - 1);
     if (Number.isNaN(scheduledTime) || scheduled.getUTCFullYear() > 9999) {

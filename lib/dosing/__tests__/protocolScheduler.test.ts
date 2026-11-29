@@ -68,6 +68,12 @@ describe('scheduleProtocol', () => {
     );
   });
 
+  it.each([-1, 0, 1.5])('rejects invalid protocol day %s when no start date is selected', (day) => {
+    expect(() => scheduleProtocol([{ day, dose: protocol[0].dose }])).toThrow(
+      'Protocol days must be positive whole numbers.',
+    );
+  });
+
   describe('with a frozen clock', () => {
     beforeEach(() => {
       jest.useFakeTimers().setSystemTime(new Date('2035-06-15T23:59:59.000Z'));
