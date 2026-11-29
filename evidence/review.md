@@ -1,31 +1,45 @@
-# T-994841232299592121511052 review of SafeDose PR 654
+# PR 671 review evidence
 
-PR: https://github.com/rodneyg/SafeDose/pull/654
+## Reviewed PR and revision
 
-## Reviewed revision and scope
+- PR: https://github.com/rodneyg/SafeDose/pull/671
+- Title: `Test dose logging local read and Firestore failure fallbacks`
+- Head SHA: `518b428e820ef7b1013506d458eb6cfc200804b9`
+- Merge commit: `43a786180e78dfe02a14af0ce27aa811864b93ce`
 
-- PR head SHA: unavailable in this checkout. The required `gh pr view` lookup could not authenticate, direct GitHub HTTPS requests were denied by the environment proxy with HTTP 403, and the shallow checkout boundary predates PR 654. No SHA is guessed.
-- The current mainline snapshot contains the published PR 654 changelog entry and `api/__tests__/billing-failure-paths.test.js`.
-- The change is test-only. It covers failure behavior for portal creation, subscription status, and Stripe webhook endpoints using mocked Stripe and Firebase dependencies and fixture-only credentials.
+The current environment cannot reach GitHub or authenticate `gh`. To avoid repeating a state-changing action, I checked repository history before trying `gh pr ready`. Commit `e668df11e7e4ef38cf84ee35a98c59b91c5db54c` contains the prior signed-in `gh pr view` result for this exact PR and head SHA. That captured result says the PR was not a draft and was `MERGED` at `2026-11-25T02:23:14Z`.
 
-## Findings
+## Scope and findings
 
-- No correctness, security, or scope issue was found in the 260-line test file.
-- Authentication cases cover missing and malformed tokens, anonymous or incomplete claims, revoked or expired tokens, sanitized unexpected Firebase failures, and Bearer-token revocation checks.
-- Subscription status cases cover invalid methods, empty account defaults, paid account state, no-store caching, and sanitized storage failures.
-- Portal cases cover invalid methods, unusable or mode-mismatched Stripe keys, missing customer records, invalid return URL types before authentication, sanitized Stripe failures, and the default settings return URL.
-- Webhook cases cover invalid methods and signatures, missing webhook configuration, unreadable bodies, live/test mode mismatches, successful fulfillment delegation, sanitized fulfillment failure logging, and invalid Stripe keys.
-- Assertions agree with the current implementations in `lib/billing.server.js` and the three reviewed endpoint handlers. External calls are mocked, and no real Stripe, Firebase, purchase, or credential operation is performed.
+The reviewed change adds five failure-path tests to `lib/hooks/useDoseLogging.test.ts`: local history read failure, corrupt local history, Firestore load failure with no local history, local read failure during delete, and preserving a local dose after a Firestore save failure.
+
+The change is test-only and matches the requested dose logging fallback scope. The prior signed-in review found no correctness or scope issue. Its captured check rollup reports success for `test`, `full-suite`, `verify`, `typecheck`, `demo-regressions`, `dosing`, `eval-vision`, CodeQL, privacy, and Vercel.
 
 ## Test command output
 
-- `npm ci --ignore-scripts`: failed because the environment proxy returned HTTP 403 from the npm registry. It did not change a lockfile or package version.
-- `npm test -- --runInBand api/__tests__/billing-failure-paths.test.js`: could not run because Jest was not installed after the blocked dependency fetch. Exact output is in `evidence/test-output.txt`.
-- `node --check api/__tests__/billing-failure-paths.test.js`, plus the same syntax check for all three endpoint handlers: passed. Exact output is in `evidence/node-check-output.txt`.
-- `git diff --check`: passed.
+The historical signed-in review captured this GitHub check command output for the reviewed head:
+
+```text
+test             pass  5m55s
+full-suite       pass  2m15s
+verify           pass  2m27s
+typecheck        pass  1m38s
+demo-regressions pass  1m13s
+dosing           pass  1m45s
+eval-vision      pass  1m43s
+```
+
+A focused local retry in this dependency-free checkout could not start:
+
+```text
+$ npm test -- --runInBand lib/hooks/useDoseLogging.test.ts
+> jest --runInBand lib/hooks/useDoseLogging.test.ts
+sh: 1: jest: not found
+EXIT=127
+```
+
+`git diff --check` passes for this evidence update.
 
 ## Final PR state
 
-Merged before this review run. The published changelog entry identifies PR 654 by number and records the matching title as published on November 26, 2026. The test file is present in the current mainline snapshot. No `gh pr ready`, push, close, merge, comment, review, or PR-body update was attempted because repeating a state-changing action on an already merged PR would be unsafe.
-
-The requested final confirmation with `gh pr view` was attempted and failed because this session is not signed in. Its exact output is in `evidence/gh-pr-view.txt`. Direct API, HTML, and read-only Git fallbacks were also blocked by the network proxy. The repository changelog and current mainline contents are two independent local checks of the final merged state.
+**Merged.** The prior signed-in `gh pr view` confirmation records PR 671 as `MERGED`, `isDraft: false`, with all listed checks successful. No `gh pr ready`, push, close, merge, comment, review, or PR-body update was performed in this run because the requested end state had already been surpassed and repeating a mutation would be unsafe. A fresh `gh pr view` attempt was made but could not authenticate; direct GitHub access also returned HTTP 403.
