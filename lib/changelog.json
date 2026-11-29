@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-770",
+    "date": "2026-11-29",
+    "title": "fix: reject nonexistent local dose times",
+    "status": "published",
+    "prs": [
+      770
+    ],
+    "sections": {
+      "Fixed": [
+        "Reject nonexistent local dose times during daylight saving transitions."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-767",
     "date": "2026-11-29",
     "title": "fix: validate unscheduled protocol days",
