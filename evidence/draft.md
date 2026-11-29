@@ -1,3 +1,1 @@
-# Draft external update
-
-No external update is needed. PR 671 was already merged before this run, and the repository contains a prior signed-in `gh pr view` capture for the exact head SHA. No message, review, or pull request mutation was sent in Rodney's name.
+No message, review, or PR update was sent in Rodney's name. No draft communication is needed because repository evidence shows PR 654 was already merged and published before this review run.
