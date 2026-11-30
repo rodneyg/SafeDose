@@ -111,24 +111,23 @@ API. The server uses the model pinned in [the scan request](lib/scan/request.js)
 
 ```text
 SafeDose/
+├── api/                 # Serverless API routes
 ├── app/                 # Screens and navigation
-├── hooks/               # Camera + system hooks
 ├── assets/              # Icons and images
+├── components/          # Shared interface components
+├── contexts/            # App context providers
+├── docs/                # Product and development documentation
+├── evals/               # Evaluation framework and data
+├── hooks/               # Shared React hooks
+├── lib/                 # Dose, scan, auth, and data logic
+├── scripts/             # Build, test, and release scripts
+├── tests/               # Regression and integration tests
+├── types/               # Global type definitions
 ├── android/             # Android project files
 ├── ios/                 # iOS project files
-├── docs/                # Documentation
-│   ├── auth-config.md   # Authentication configuration
-│   ├── MODEL_FINE_TUNING_GUIDE.md  # Complete fine-tuning guide
-│   └── FINE_TUNING_QUICK_START.md  # Quick start guide
-├── evals/               # Evaluation framework
-│   ├── test-sets/       # Evaluation test cases
-│   ├── exported-data/   # Output from the sample evaluation exporter
-│   └── README.md        # Evaluation documentation
-├── types/               # Global type definitions
-├── Evals.md             # Evaluation framework overview
 ├── package.json         # Dependencies
-├── app.config.js        # Expo app configuration
-└── tsconfig.json        # TypeScript settings
+├── app.config.js        # Expo configuration
+└── tsconfig.json        # TypeScript configuration
 ```
 
 
