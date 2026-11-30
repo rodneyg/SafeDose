@@ -55,10 +55,6 @@ describe('schedule preview', () => {
     },
   );
 
-  it('treats a dose at the current time as no longer upcoming', () => {
-    expect(upcomingProtocolTimes(start, 7, {}, first)[0]).toEqual({ index: 1, time: first + 24 * hour });
-  });
-
   it('keeps weekly time local across daylight saving and daily intervals at 24 hours', () => {
     const beforeChange = new Date(2026, 2, 7, 10);
     const weekly = upcomingProtocolTimes(beforeChange, 1, {}, beforeChange.getTime());

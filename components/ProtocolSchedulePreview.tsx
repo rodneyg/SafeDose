@@ -27,7 +27,8 @@ export default function ProtocolSchedulePreview({ start, frequency, offsets, onC
   const [now, setNow] = useState(Date.now);
   const [edit, setEdit] = useState<{ index: number; date: string; time: string } | null>(null);
   const [invalidEdit, setInvalidEdit] = useState(false);
-  const upcoming = upcomingProtocolTimes(start, frequency, offsets, now);
+  // A dose at the current instant is no longer upcoming in the preview.
+  const upcoming = upcomingProtocolTimes(start, frequency, offsets, now + 1);
 
   useEffect(() => {
     const nextTime = upcoming[0]?.time;

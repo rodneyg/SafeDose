@@ -87,7 +87,7 @@ export function upcomingProtocolTimes(
   const timeAt = (index: number) => protocolDoseTime(start, frequency, offsets, index);
   let index = Math.max(0, Math.floor((now - start.getTime()) / protocolInterval(frequency)));
   while (index > 0 && timeAt(index - 1) >= now) index -= 1;
-  while (timeAt(index) <= now) index += 1;
+  while (timeAt(index) < now) index += 1;
 
   return Array.from({ length: 4 }, (_, offset) => ({
     index: index + offset,
