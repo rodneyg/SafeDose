@@ -18,6 +18,8 @@ test('each sitemap URL exports one set of metadata in its HTML head', () => {
     titles.add(title);
     for (const [pattern, expected] of [
       [/<link\b[^>]* rel="canonical"[^>]* href="([^"]+)"/g, url.href],
+      [/<meta\b[^>]* property="og:title"[^>]* content="([^"]+)"/g, title],
+      [/<meta\b[^>]* name="twitter:title"[^>]* content="([^"]+)"/g, title],
       [/<meta\b[^>]* property="og:url"[^>]* content="([^"]+)"/g, url.href],
       [/<meta\b[^>]* property="og:image"[^>]* content="([^"]+)"/g, `${url.origin}/icons/icon-512.png`],
       [/<meta\b[^>]* name="twitter:card"[^>]* content="([^"]+)"/g, 'summary'],
