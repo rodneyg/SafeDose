@@ -20,6 +20,8 @@ require.extensions['.ts'] = (file, filename) => {
 };
 const { calculateDose } = require('../lib/doseUtils');
 
+const { getCalculatedVolumeDifference } = require('./evaluation-validator');
+
 console.log('🔍 Validating SafeDose Evaluation Framework Examples...\n');
 
 // Helper function to create manual syringe object
@@ -143,15 +145,14 @@ for (const testSetFile of testSets) {
       let matches = true;
       let differences = [];
       
-      // Check calculated volume (allow small floating point differences)
-      if (expected.calculatedVolume !== null && result.calculatedVolume !== null) {
-        if (Math.abs(result.calculatedVolume - expected.calculatedVolume) > 0.001) {
-          matches = false;
-          differences.push(`calculatedVolume: expected ${expected.calculatedVolume}, got ${result.calculatedVolume}`);
-        }
-      } else if (expected.calculatedVolume !== result.calculatedVolume) {
+      // Check calculated volume (allow small floating point differences).
+      const calculatedVolumeDifference = getCalculatedVolumeDifference(
+        expected.calculatedVolume,
+        result.calculatedVolume,
+      );
+      if (calculatedVolumeDifference) {
         matches = false;
-        differences.push(`calculatedVolume: expected ${expected.calculatedVolume}, got ${result.calculatedVolume}`);
+        differences.push(calculatedVolumeDifference);
       }
       
       // Check calculation error
