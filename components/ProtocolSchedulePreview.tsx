@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   adjustProtocolTime, DoseTimeOffsets, localDateTimeFields, parseProtocolStart,
@@ -24,10 +24,17 @@ function formatGap(milliseconds: number) {
 }
 
 export default function ProtocolSchedulePreview({ start, frequency, offsets, onChange }: Props) {
-  const [now] = useState(Date.now);
+  const [now, setNow] = useState(Date.now);
   const [edit, setEdit] = useState<{ index: number; date: string; time: string } | null>(null);
   const [invalidEdit, setInvalidEdit] = useState(false);
   const upcoming = upcomingProtocolTimes(start, frequency, offsets, now);
+
+  useEffect(() => {
+    const nextTime = upcoming[0]?.time;
+    if (nextTime === undefined) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(1, nextTime - Date.now()));
+    return () => clearTimeout(timer);
+  }, [upcoming[0]?.time]);
   const interval = protocolInterval(frequency);
   const cadence = frequency === 1 ? 'Same local time each week' : `Every ${formatGap(interval)}`;
 
