@@ -103,6 +103,13 @@ it.each(['onboardingComplete', 'userProfile'])('excludes returning browsers with
   expect(log).not.toHaveBeenCalled();
 });
 
+it('ignores corrupt persisted enrollment without breaking app startup', () => {
+  localStorage.setItem('safedose:first_scan_copy_v1', '{not-json');
+  expect(() => startFirstScanExperiment()).not.toThrow();
+  expect(() => recordFirstScanExperimentSuccess()).not.toThrow();
+  expect(log).not.toHaveBeenCalled();
+});
+
 it('leaves native sessions and blocked browser storage out of the experiment', () => {
   Platform.OS = 'ios';
   expect(startFirstScanExperiment()).toBeUndefined();
