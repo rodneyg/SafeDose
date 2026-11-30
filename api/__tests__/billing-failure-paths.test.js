@@ -32,6 +32,7 @@ const status = require('../get-subscription-status');
 const webhook = require('../stripe-webhook');
 
 let res;
+let requestId = 0;
 beforeEach(() => {
   jest.clearAllMocks();
   mockStripeConfig.secretKey = 'sk_test_fixture';
@@ -45,7 +46,14 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-const post = (extra = {}) => ({ method: 'POST', headers: {}, socket: { remoteAddress: '198.51.100.7' }, ...extra });
+// Endpoint rate limiters live at module scope, so sharing one address across this
+// large suite can make later failure-path assertions receive an unrelated 429.
+const post = (extra = {}) => ({
+  method: 'POST',
+  headers: {},
+  socket: { remoteAddress: `198.51.100.${++requestId}` },
+  ...extra,
+});
 
 describe.each([['portal', portal], ['subscription status', status]])('%s auth', (_name, handler) => {
   it.each([
