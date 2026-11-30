@@ -14,6 +14,20 @@
     }
   },
   {
+    "id": "2026-11-30-pr-777",
+    "date": "2026-11-30",
+    "title": "fix: require release tags for rollback",
+    "status": "published",
+    "prs": [
+      777
+    ],
+    "sections": {
+      "Fixed": [
+        "Require a release tag before checking deployments during rollback."
+      ]
+    }
+  },
+  {
     "id": "2026-11-30-pr-775",
     "date": "2026-11-30",
     "title": "fix: guard whitespace-prefixed CSV formulas",
