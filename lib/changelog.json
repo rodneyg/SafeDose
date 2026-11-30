@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-30-pr-779",
+    "date": "2026-11-30",
+    "title": "T-99484123229959212179546370: Refresh protocol preview clock",
+    "status": "published",
+    "prs": [
+      779
+    ],
+    "sections": {
+      "Fixed": [
+        "Remove protocol doses from Upcoming doses when their scheduled time passes."
+      ]
+    }
+  },
+  {
     "id": "2026-11-30-pr-778",
     "date": "2026-11-30",
     "title": "fix: reject invalid expected eval volumes",
