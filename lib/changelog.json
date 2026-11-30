@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-29-pr-772",
+    "date": "2026-11-29",
+    "title": "Defer unused SafeDose routes on first load",
+    "status": "published",
+    "prs": [
+      772
+    ],
+    "sections": {
+      "Improved": [
+        "Load SafeDose route code when a visitor opens that route instead of downloading every route at startup."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-770",
     "date": "2026-11-29",
     "title": "fix: reject nonexistent local dose times",
