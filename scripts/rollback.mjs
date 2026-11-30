@@ -45,7 +45,7 @@ function run(cmd, extra = {}) {
 
 function resolveSha(tag) {
   try {
-    return run(['git', 'rev-list', '-n', '1', tag]);
+    return run(['git', 'rev-parse', '--verify', '--end-of-options', `refs/tags/${tag}^{commit}`]);
   } catch {
     throw new Error(`Could not resolve tag ${tag} to a commit. Fetch tags with git fetch --tags.`);
   }

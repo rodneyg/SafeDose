@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -51,6 +51,7 @@ function runRollback(fixture, extraEnv = {}) {
 }
 
 function calls(fixture) {
+  if (!existsSync(fixture.callsPath)) return [];
   return readFileSync(fixture.callsPath, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
@@ -69,4 +70,57 @@ test('fallback refuses to deploy without explicit project and organization IDs',
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Fallback redeploy requires VERCEL_PROJECT_ID and VERCEL_ORG_ID/);
   assert.equal(calls(fixture).some((call) => call.args[0] === 'deploy'), false, 'dry run must not deploy');
+});
+
+function runRollbackForRef(fixture, ref, extraEnv = {}) {
+  return spawnSync(process.execPath, [rollbackScript.pathname, ref, '--dry-run'], {
+    cwd: fixture.repo,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      VERCEL_BIN: fixture.stub,
+      VERCEL_PROJECT_ID: 'prj_safe_dose_fixture',
+      VERCEL_ORG_ID: 'team_safe_dose_fixture',
+      ...extraEnv,
+    },
+  });
+}
+
+test('rollback accepts annotated release tags', (t) => {
+  const fixture = setup(t);
+  const git = (args) => {
+    const result = spawnSync('git', args, { cwd: fixture.repo, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git(['tag', '-d', 'v1.2.3']);
+  git(['tag', '-a', 'v1.2.3', '-m', 'release']);
+
+  const result = runRollbackForRef(fixture, 'v1.2.3');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Resolved v1\.2\.3 to [0-9a-f]{40}/);
+  assert.equal(calls(fixture).some((call) => call.args[0] === 'ls'), true);
+});
+
+test('rollback accepts lightweight release tags', (t) => {
+  const fixture = setup(t);
+  const result = runRollbackForRef(fixture, 'v1.2.3');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Resolved v1\.2\.3 to [0-9a-f]{40}/);
+  assert.equal(calls(fixture).some((call) => call.args[0] === 'ls'), true);
+});
+
+test('rollback rejects a branch-only release-style name before deployment lookup', (t) => {
+  const fixture = setup(t);
+  const git = (args) => {
+    const result = spawnSync('git', args, { cwd: fixture.repo, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git(['branch', 'v9.9.9']);
+
+  const result = runRollbackForRef(fixture, 'v9.9.9');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Could not resolve tag v9\.9\.9 to a commit/);
+  assert.equal(calls(fixture).length, 0, 'invalid refs must be rejected before Vercel lookup');
 });
