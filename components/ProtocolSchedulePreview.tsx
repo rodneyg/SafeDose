@@ -32,9 +32,9 @@ export default function ProtocolSchedulePreview({ start, frequency, offsets, onC
   useEffect(() => {
     const nextTime = upcoming[0]?.time;
     if (nextTime === undefined) return;
-    const timer = setTimeout(() => setNow(Date.now()), Math.max(1, nextTime - Date.now()));
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(1, nextTime - now));
     return () => clearTimeout(timer);
-  }, [upcoming[0]?.time]);
+  }, [now, upcoming[0]?.time]);
   const interval = protocolInterval(frequency);
   const cadence = frequency === 1 ? 'Same local time each week' : `Every ${formatGap(interval)}`;
 
