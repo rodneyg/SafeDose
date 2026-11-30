@@ -25,8 +25,11 @@ describe('escapeCsvCell', () => {
     expect(escapeCsvCell('say "hi"')).toBe('"say ""hi"""');
     expect(escapeCsvCell('one\ntwo')).toBe('"one\ntwo"');
   });
-  it.each(['=1+1', '+5', '-2', '@SUM(A1)', '\tx'])('guards formula start %p', (v) => {
+  it.each(['=1+1', '+5', '-2', '@SUM(A1)'])('guards formula start %p', (v) => {
     expect(escapeCsvCell(v).startsWith("'") || escapeCsvCell(v).startsWith('"\'')).toBe(true);
+  });
+  it('quotes tab-prefixed text as a CSV cell', () => {
+    expect(escapeCsvCell('\tx')).toBe('"\tx"');
   });
   it.each([' =1+1', '\t=1+1', '\v=1+1', '\f=1+1', '\u00a0=1+1'])(
     'guards formulas after leading whitespace or controls in %p', value => {
