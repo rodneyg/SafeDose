@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-11-30-pr-775",
+    "date": "2026-11-30",
+    "title": "fix: guard whitespace-prefixed CSV formulas",
+    "status": "published",
+    "prs": [
+      775
+    ],
+    "sections": {
+      "Fixed": [
+        "Protect CSV export from formula text after leading whitespace."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-pr-772",
     "date": "2026-11-29",
     "title": "Defer unused SafeDose routes on first load",
