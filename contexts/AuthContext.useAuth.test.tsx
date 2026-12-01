@@ -31,6 +31,7 @@ async function renderUseAuth() {
 describe('useAuth provider state', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.useFakeTimers();
     jest.mocked(completeGoogleRedirect).mockResolvedValue(null);
     jest.mocked(signInAnonymously).mockResolvedValue({ user: anonymousUser } as never);
     jest.mocked(signOut).mockResolvedValue();
@@ -38,6 +39,10 @@ describe('useAuth provider state', () => {
       updateAuthState = callback as typeof updateAuthState;
       return jest.fn();
     });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('throws when called outside an AuthProvider', () => {
@@ -137,5 +142,66 @@ describe('useAuth provider state', () => {
     expect(hook.result.current.user).toBe(signedInUser);
     expect(hook.result.current.isSigningOut).toBe(false);
     error.mockRestore();
+  });
+
+  it('retries anonymous auth after post-logout recovery fails', async () => {
+    const authError = new Error('post-logout anonymous sign-in failed');
+    jest.mocked(signInAnonymously)
+      .mockRejectedValueOnce(authError)
+      .mockResolvedValueOnce({ user: anonymousUser } as never);
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      const logout = hook.result.current.logout();
+      updateAuthState(null);
+      await logout;
+    });
+
+    expect(hook.result.current.user).toBeNull();
+    expect(hook.result.current.isSigningOut).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(hook.result.current.isSigningOut).toBe(false);
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(
+      '[AuthContext] ❌ Error signing in anonymously after logout:',
+      authError
+    );
+
+    await act(async () => {
+      updateAuthState(null);
+      await Promise.resolve();
+    });
+
+    expect(signInAnonymously).toHaveBeenCalledTimes(2);
+    error.mockRestore();
+  });
+
+  it('uses the fallback timeout to recover when sign-out emits no empty auth state', async () => {
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      await hook.result.current.logout();
+    });
+
+    expect(hook.result.current.user).toBeNull();
+    expect(hook.result.current.isSigningOut).toBe(true);
+    expect(signInAnonymously).not.toHaveBeenCalled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+      await Promise.resolve();
+    });
+
+    expect(hook.result.current.isSigningOut).toBe(false);
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
   });
 });
