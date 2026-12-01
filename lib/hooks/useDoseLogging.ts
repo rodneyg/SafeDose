@@ -213,9 +213,6 @@ export function useDoseLogging() {
       if (localDoseCount === undefined && !firestoreId) {
         return { success: false };
       }
-      // Save locally, including the Firestore ID when available.
-      const localDoseCount = await saveDoseLogLocally(doseLog);
-      if (localDoseCount === undefined && !firestoreId) return { success: false };
       
       // Increment log usage count
       await incrementLogsUsed();
