@@ -24,8 +24,11 @@ jest.mock('firebase/firestore', () => ({
 
 jest.mock('../firestoreWithEnv', () => ({ addDocWithEnv: jest.fn() }));
 
+const mockSignedInUser = { uid: 'test-user-123', isAnonymous: false };
+let mockUser: typeof mockSignedInUser | null = mockSignedInUser;
+
 jest.mock('../../contexts/AuthContext', () => ({
-  useAuth: () => ({ user: { uid: 'test-user-123', isAnonymous: false } }),
+  useAuth: () => ({ user: mockUser }),
 }));
 
 jest.mock('./useLogUsageTracking', () => ({ useLogUsageTracking: jest.fn() }));
@@ -70,6 +73,7 @@ describe('useDoseLogging', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUser = mockSignedInUser;
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -648,5 +652,96 @@ describe('useDoseLogging', () => {
     });
     expect(storage.setItem).toHaveBeenCalledTimes(1);
     expect(incrementLogsUsed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['cannot be read', () => storage.getItem.mockRejectedValueOnce(new Error('read unavailable'))],
+    ['is corrupt', () => storage.getItem.mockResolvedValueOnce('{not json')],
+  ])('does not overwrite local history on save when it %s', async (_label, breakLocalHistory) => {
+    breakLocalHistory();
+    const { result } = renderHook(() => useDoseLogging());
+
+    await act(async () => {
+      await expect(result.current.logDose(doseInfo)).resolves.toEqual({
+        success: true,
+        localDoseCount: undefined,
+      });
+    });
+
+    expect(mockAddDocWithEnv).toHaveBeenCalledTimes(1);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(incrementLogsUsed).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(
+      '[useDoseLogging] Error saving dose log locally:',
+      expect.any(Error)
+    );
+  });
+
+  it('reports failure without overwriting history when the local read and Firestore save fail', async () => {
+    storage.getItem.mockRejectedValueOnce(new Error('read unavailable'));
+    mockAddDocWithEnv.mockRejectedValueOnce(new Error('cloud unavailable'));
+    const { result } = renderHook(() => useDoseLogging());
+
+    await act(async () => {
+      await expect(result.current.logDose(doseInfo)).resolves.toEqual({ success: false });
+    });
+
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(incrementLogsUsed).not.toHaveBeenCalled();
+  });
+
+  it('keeps corrupt local history and skips Firestore when a delete cannot parse it', async () => {
+    storage.getItem.mockResolvedValueOnce('{not json');
+    const { result } = renderHook(() => useDoseLogging());
+
+    await expect(result.current.deleteDoseLog(newerLog.id)).rejects.toBeInstanceOf(SyntaxError);
+
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(mockGetDocs).not.toHaveBeenCalled();
+    expect(mockDeleteDoc).not.toHaveBeenCalled();
+  });
+
+  describe.each([
+    ['a guest', { uid: 'guest-user', isAnonymous: true }, 'dose_logs_guest-user'],
+    ['a signed out visitor', null, 'dose_logs_anonymous'],
+  ])('local history fallback for %s', (_label, user, localKey) => {
+    beforeEach(() => {
+      mockUser = user;
+    });
+
+    it('loads local history without querying Firestore', async () => {
+      storage.getItem.mockResolvedValueOnce(JSON.stringify([newerLog, olderLog]));
+      const { result } = renderHook(() => useDoseLogging());
+
+      await expect(result.current.getDoseLogHistory()).resolves.toEqual([newerLog, olderLog]);
+
+      expect(storage.getItem).toHaveBeenCalledWith(localKey);
+      expect(mockGetDocs).not.toHaveBeenCalled();
+      expect(storage.setItem).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a synced dose', { ...newerLog, firestoreId: 'remote-newer-dose' }],
+      ['an unsynced dose', newerLog],
+    ])('deletes %s locally without touching Firestore', async (_kind, target) => {
+      storage.getItem.mockResolvedValueOnce(JSON.stringify([target, olderLog]));
+      const { result } = renderHook(() => useDoseLogging());
+
+      await expect(result.current.deleteDoseLog(target.id)).resolves.toBeUndefined();
+
+      expect(storage.setItem).toHaveBeenCalledWith(localKey, JSON.stringify([olderLog]));
+      expect(mockGetDocs).not.toHaveBeenCalled();
+      expect(mockDeleteDoc).not.toHaveBeenCalled();
+    });
+
+    it('skips sync without reading, uploading or rewriting local history', async () => {
+      const { result } = renderHook(() => useDoseLogging());
+
+      await expect(result.current.syncLogsToFirestore()).resolves.toBeUndefined();
+
+      expect(storage.getItem).not.toHaveBeenCalled();
+      expect(mockAddDocWithEnv).not.toHaveBeenCalled();
+      expect(storage.setItem).not.toHaveBeenCalled();
+    });
   });
 });
