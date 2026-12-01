@@ -26,8 +26,13 @@ jest.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUse
 // callbacks are returned as is and effects are skipped. This avoids the hook's
 // per-render callback identity from re-triggering its own effects.
 const mockShow: boolean[] = [];
+let mockStateCalls = 0;
 jest.mock('react', () => ({
-  useState: (initial: unknown) => [initial, (v: boolean) => { mockShow.push(v); }],
+  // First useState is shouldShowPrompt, second is isLoading.
+  useState: (initial: unknown) => {
+    const isShow = mockStateCalls++ % 2 === 0;
+    return [initial, (v: boolean) => { if (isShow) mockShow.push(v); }];
+  },
   useEffect: () => {},
   useCallback: (fn: unknown) => fn,
 }));
@@ -39,6 +44,7 @@ const lastShow = () => mockShow[mockShow.length - 1];
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
   mockShow.length = 0;
+  mockStateCalls = 0;
   mockUser = { uid: 'anon-1', isAnonymous: true };
   jest.spyOn(console, 'log').mockImplementation(() => {});
 });
