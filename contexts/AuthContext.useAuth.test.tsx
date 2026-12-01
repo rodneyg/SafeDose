@@ -184,6 +184,30 @@ describe('useAuth provider state', () => {
     error.mockRestore();
   });
 
+  it('restores an anonymous user when post-logout timeout recovery succeeds', async () => {
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      const logout = hook.result.current.logout();
+      updateAuthState(null);
+      await logout;
+    });
+
+    expect(hook.result.current.user).toBeNull();
+    expect(hook.result.current.isSigningOut).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+      await Promise.resolve();
+    });
+
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+    act(() => updateAuthState(anonymousUser));
+    expect(hook.result.current.user).toBe(anonymousUser);
+    expect(hook.result.current.isSigningOut).toBe(false);
+  });
+
   it('uses the fallback timeout to recover when sign-out emits no empty auth state', async () => {
     const hook = await renderUseAuth();
     act(() => updateAuthState(signedInUser));
@@ -203,5 +227,40 @@ describe('useAuth provider state', () => {
 
     expect(hook.result.current.isSigningOut).toBe(false);
     expect(signInAnonymously).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries anonymous auth after fallback timeout recovery fails', async () => {
+    const authError = new Error('fallback anonymous sign-in failed');
+    jest.mocked(signInAnonymously)
+      .mockRejectedValueOnce(authError)
+      .mockResolvedValueOnce({ user: anonymousUser } as never);
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      await hook.result.current.logout();
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(hook.result.current.isSigningOut).toBe(false);
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(
+      '[AuthContext] ❌ Fallback anonymous sign-in failed:',
+      authError
+    );
+
+    await act(async () => {
+      updateAuthState(null);
+      await Promise.resolve();
+    });
+
+    expect(signInAnonymously).toHaveBeenCalledTimes(2);
+    error.mockRestore();
   });
 });
