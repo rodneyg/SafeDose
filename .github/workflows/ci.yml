@@ -33,6 +33,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: ./verify check
 
   # Make test and privacy required checks on main after this stack merges.
