@@ -74,6 +74,37 @@ describe('exportDoseLogCsv', () => {
     expect(share).not.toHaveBeenCalled();
   });
 
+  it('cleans up the anchor and object URL when the download click throws', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+
+    const clickError = new Error('click blocked');
+    const link = {
+      click: jest.fn(() => {
+        throw clickError;
+      }),
+      download: '',
+      href: '',
+    };
+    const appendChild = jest.fn();
+    const removeChild = jest.fn();
+    const revokeObjectURL = jest.fn();
+
+    Object.defineProperty(global, 'document', {
+      configurable: true,
+      value: { body: { appendChild, removeChild }, createElement: jest.fn(() => link) },
+    });
+    Object.defineProperty(global, 'Blob', { configurable: true, value: jest.fn(() => ({})) });
+    Object.defineProperty(global, 'URL', {
+      configurable: true,
+      value: { createObjectURL: jest.fn(() => 'blob:dose-log'), revokeObjectURL },
+    });
+
+    await expect(exportDoseLogCsv([{ id: 'log-3' }] as never)).rejects.toBe(clickError);
+
+    expect(removeChild).toHaveBeenCalledWith(link);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:dose-log');
+  });
+
   it('opens the native share sheet with the generated file name and CSV', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
