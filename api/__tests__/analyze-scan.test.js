@@ -66,6 +66,23 @@ describe('POST /api/analyze-scan', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it('accepts an image exactly at the 4 MB limit and rejects one byte over before provider call', async () => {
+    process.env.OPENAI_API_KEY = 'test-key';
+    const exact = `data:image/png;base64,${'A'.repeat(Math.floor((4 * 1024 * 1024) / 3) * 4)}`;
+    const exactRes = mockRes();
+    create.mockResolvedValue({ choices: [{ message: { content: '{}' } }] });
+    await handler({ method: 'POST', body: { image: exact } }, exactRes);
+    expect(exactRes.statusCode).toBe(200);
+    expect(create).toHaveBeenCalledTimes(1);
+
+    create.mockClear();
+    const over = `data:image/png;base64,${'A'.repeat(Math.ceil((4 * 1024 * 1024 + 1) / 3) * 4)}`;
+    const overRes = mockRes();
+    await handler({ method: 'POST', body: { image: over } }, overRes);
+    expect(overRes.statusCode).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it.each([401, 403])('maps rejected service credentials (%s) to a safe 503', async status => {
     process.env.OPENAI_API_KEY = 'test-key';
     create.mockRejectedValue({ status, message: 'sensitive provider details: timeout', code: 'invalid_api_key' });
