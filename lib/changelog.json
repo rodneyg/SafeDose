@@ -14,6 +14,20 @@
     }
   },
   {
+    "id": "2026-12-02-pr-801",
+    "date": "2026-12-02",
+    "title": "Review personalized dose proposals against the prescription",
+    "status": "published",
+    "prs": [
+      801
+    ],
+    "sections": {
+      "New": [
+        "Add a safety check that only accepts a personalized dose proposal when it matches the prescribed dose and no personal risk factor requires clinician or pharmacist review."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-799",
     "date": "2026-12-02",
     "title": "Add soft monetization wall for AI scan",
@@ -24,6 +38,48 @@
     "sections": {
       "Fixed": [
         "Enforce the ten dose monthly save limit before showing the soft upgrade wall."
+      ]
+    }
+  },
+  {
+    "id": "2026-12-02-pr-798",
+    "date": "2026-12-02",
+    "title": "Handle network errors with safe retries and a clear retry option",
+    "status": "published",
+    "prs": [
+      798
+    ],
+    "sections": {
+      "Improved": [
+        "Retry safe requests after temporary rate limits and show a retry option for network and server errors while keeping entered email."
+      ]
+    }
+  },
+  {
+    "id": "2026-12-02-pr-796",
+    "date": "2026-12-02",
+    "title": "Distinguish scan service limits from temporary busy responses",
+    "status": "published",
+    "prs": [
+      796
+    ],
+    "sections": {
+      "Fixed": [
+        "Explain when photo scans are unavailable because the service has reached its usage limit, separately from temporary rate limits."
+      ]
+    }
+  },
+  {
+    "id": "2026-12-02-pr-795",
+    "date": "2026-12-02",
+    "title": "Add page titles and social previews to exported routes",
+    "status": "published",
+    "prs": [
+      795
+    ],
+    "sections": {
+      "Improved": [
+        "Add exported page titles and social preview metadata for public web routes."
       ]
     }
   },
