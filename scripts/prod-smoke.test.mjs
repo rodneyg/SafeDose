@@ -16,7 +16,7 @@ test('checks rendered pages, rejects browser and HTTP errors, and blocks writes'
   const server = createServer((req, res) => {
     requests.push([req.method, req.url]);
     if (req.url === '/api/analyze-scan') {
-      res.writeHead(broken ? 503 : 400).end('{}');
+      res.writeHead(broken ? 503 : 400).end(JSON.stringify(broken ? {} : { error: 'An image is required.' }));
       return;
     }
     if (req.url === '/api/health') {
@@ -59,7 +59,7 @@ test('checks rendered pages, rejects browser and HTTP errors, and blocks writes'
     assert.equal(await runSmoke(origin, { log: line => logs.push(line) }), 0, logs.join('\n'));
     broken = true;
     assert.equal(await runSmoke(origin, { log: line => logs.push(line) }), 1);
-    assert.ok(logs.some(line => line.includes('HTTP 503; expected 4xx')));
+    assert.ok(logs.some(line => line.includes('HTTP 503; expected 400')));
     assert.equal(requests.filter(([, path]) => path === '/api/health').length, 2,
       'the health endpoint present in the fixture must be requested in both smoke runs');
     assert.ok(logs.includes('PASS health availability on origin/main: HTTP 200, ok=true'));
