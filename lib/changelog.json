@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-02-pr-799",
+    "date": "2026-12-02",
+    "title": "Add soft monetization wall for AI scan",
+    "status": "published",
+    "prs": [
+      799
+    ],
+    "sections": {
+      "Fixed": [
+        "Enforce the ten dose monthly save limit before showing the soft upgrade wall."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-793",
     "date": "2026-12-02",
     "title": "Guard CSV formulas after invisible prefixes",
