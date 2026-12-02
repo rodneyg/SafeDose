@@ -52,7 +52,7 @@ jobs:
       - name: Export iOS and Android bundles
         env:
           EXPO_NO_TELEMETRY: '1'
-        run: npx expo export --platform ios --platform android --max-workers 2 --output-dir "$RUNNER_TEMP/native-export"
+        run: npm run build:native -- --output-dir "$RUNNER_TEMP/native-export"
       - run: npm run build:web
       - run: node --test scripts/seo-export.test.mjs
       - run: node --test scripts/publish-changelog.test.mjs
