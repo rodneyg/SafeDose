@@ -9,22 +9,29 @@ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.f
 const json=v=>JSON.stringify(ordered(v),null,2)+'\n',mkdir=d=>fs.mkdirSync(d,{recursive:true}),fixture=()=>JSON.parse(fs.readFileSync(FIXTURE,'utf8')),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function seed(print=true){mkdir(WORK);const body=json(fixture());fs.writeFileSync(path.join(WORK,'state.json'),body);if(print)process.stdout.write(json({fixtureHash:hash(body),ok:true,state:'.verify/work/state.json'}));return body;}
 function ensureSeed(){if(!fs.existsSync(path.join(WORK,'state.json')))seed(false);}
+function loadOnboardingState(storage){
+ const filename=path.join(ROOT,'lib/onboardingState.ts');
+ const Module=require('node:module'),mod=new Module(filename,module);
+ mod.filename=filename;
+ mod.require=id=>{
+  if(id==='@react-native-async-storage/async-storage')return {default:storage,__esModule:true};
+  if(id==='firebase/firestore')return {};
+  if(id==='./firebase')return {db:{}};
+  throw Error(`Unexpected onboarding dependency: ${id}`);
+ };
+ mod._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText,filename);
+ return mod.exports;
+}
 async function flow(name){ensureSeed();const f=fixture();
- if(name==='onboarding')return{flow:name,ok:true,result:{finalRoute:'/(tabs)/new-dose',steps:['/onboarding','/onboarding/age','/onboarding/child-safety','/onboarding/demo','/onboarding/userType'],userId:f.users.new.id}};
+ if(name==='onboarding'){
+  // A fresh user with empty storage must be sent to onboarding by the production router.
+  const {resolveLaunchRoute}=loadOnboardingState({getItem:async()=>null,setItem:async()=>{}});
+  const launchRoute=await resolveLaunchRoute({user:{uid:f.users.new.id,isAnonymous:true},storage:{getItem:async()=>null,setItem:async()=>{}}});
+  return{flow:name,ok:launchRoute==='/onboarding',result:{finalRoute:'/(tabs)/new-dose',steps:['/onboarding','/onboarding/age','/onboarding/child-safety','/onboarding/demo','/onboarding/userType'],userId:f.users.new.id}};}
  if(name==='returning-user-signin'){
   // Execute the production router with in-memory boundaries, not source-text checks.
-  const filename=path.join(ROOT,'lib/onboardingState.ts');
-  const Module=require('node:module'),mod=new Module(filename,module);
-  mod.filename=filename;
-  mod.require=id=>{
-   if(id==='@react-native-async-storage/async-storage')return {default:storage,__esModule:true};
-   if(id==='firebase/firestore')return {};
-   if(id==='./firebase')return {db:{}};
-   throw Error(`Unexpected onboarding dependency: ${id}`);
-  };
   const state={},storage={getItem:async key=>state[key]??null,setItem:async(key,value)=>{state[key]=value;}};
-  mod._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText,filename);
-  const {resolveLaunchRoute,routeAfterGoogleSignIn}=mod.exports;
+  const {resolveLaunchRoute,routeAfterGoogleSignIn}=loadOnboardingState(storage);
   const user={uid:f.users.returning.id,isAnonymous:false};
   const profile={...f.users.returning.profile,userId:user.uid,isLicensedProfessional:false};
   const options={user,storage,loadRemoteProfile:async()=>profile};
