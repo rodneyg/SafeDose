@@ -13,11 +13,11 @@ describe('personalized dose proposal safety boundary', () => {
   });
 
   it.each([
-    [{ value: 3, unit: 'mg' as const }, 'changed amount'],
-    [{ value: 2.5, unit: 'mL' as const }, 'changed unit'],
-    [{ value: Number.NaN, unit: 'mg' as const }, 'non-finite amount'],
-    [{ value: 0, unit: 'mg' as const }, 'non-positive amount'],
-  ])('rejects a proposal with a %s (%s)', (proposal) => {
+    { proposal: { value: 3, unit: 'mg' as const }, reason: 'changed amount' },
+    { proposal: { value: 2.5, unit: 'mL' as const }, reason: 'changed unit' },
+    { proposal: { value: Number.NaN, unit: 'mg' as const }, reason: 'non-finite amount' },
+    { proposal: { value: 0, unit: 'mg' as const }, reason: 'non-positive amount' },
+  ])('rejects a proposal with a $reason', ({ proposal }) => {
     expect(reviewPersonalizedDoseProposal(prescription, proposal)).toMatchObject({
       status: 'requires_clinician_review',
       dose: null,
