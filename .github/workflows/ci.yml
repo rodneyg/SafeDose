@@ -54,6 +54,8 @@ jobs:
           EXPO_NO_TELEMETRY: '1'
         run: npm run build:native -- --output-dir "$RUNNER_TEMP/native-export"
       - run: npm run build:web
+      - name: Smoke test public web exports
+        run: node scripts/web-export-smoke.mjs dist
       - run: node --test scripts/seo-export.test.mjs
       - run: node --test scripts/publish-changelog.test.mjs
       - name: Bundle iOS with Expo Metro
