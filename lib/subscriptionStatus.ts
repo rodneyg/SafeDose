@@ -1,9 +1,10 @@
 import type { User } from 'firebase/auth';
 import { getApiBaseUrl } from './apiBase';
+import { networkRequest } from './networkRequest';
 
 export async function billingRequest<T>(user: User, path: string, body = {}, signal?: AbortSignal): Promise<T> {
   const token = await user.getIdToken();
-  const response = await fetch(`${getApiBaseUrl()}/api/${path}`, {
+  const response = await networkRequest(`${getApiBaseUrl()}/api/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
