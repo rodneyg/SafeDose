@@ -21,8 +21,8 @@ export default function SeoHead() {
     return title ? <Head><title>{title}</title></Head> : null;
   }
 
-  const { title, description } = metadata;
-  const url = canonicalUrl(pathname);
+  const { title, description, canonicalPath } = metadata;
+  const url = canonicalUrl(canonicalPath ?? pathname);
   return (
     <Head>
       <title>{title}</title>
