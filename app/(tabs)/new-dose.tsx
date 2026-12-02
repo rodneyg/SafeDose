@@ -1,4 +1,5 @@
 import { SCAN_UNAVAILABLE_MESSAGE } from '../../lib/scan/completeOnServer';
+import ScanUnavailableFallback from '../../components/ScanUnavailableFallback';
 import { hasScanCapacity } from '../../lib/plans';
 import { mapScanToDoseInputs, type ScanResult } from '../../lib/scan';
 import { parsePlannerPrefill, concentrationFromDose, insulinVolumes, standardVolumes } from '../../lib/dosing';
@@ -1209,7 +1210,13 @@ export default function NewDoseScreen() {
           toggleWebFlashlight={toggleWebFlashlight}
         />
       )}
-      {screenStep === 'manualEntry' && scanError && (
+      {screenStep === 'manualEntry' && scanError === SCAN_UNAVAILABLE_MESSAGE && (
+        <ScanUnavailableFallback onRetry={() => {
+          setScanError(null);
+          setScreenStep('scan');
+        }} />
+      )}
+      {screenStep === 'manualEntry' && scanError && scanError !== SCAN_UNAVAILABLE_MESSAGE && (
         <Text accessibilityRole="alert">{scanError}</Text>
       )}
       {nudgeKind && user?.uid && (

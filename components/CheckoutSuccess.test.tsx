@@ -56,6 +56,22 @@ it.each([
   act(() => renderer.unmount());
 });
 
+it('offers a user-triggered retry when subscription status is unavailable', async () => {
+  (billingRequest as jest.Mock).mockRejectedValueOnce(new Error('Unavailable'))
+    .mockResolvedValueOnce({ status: 'active' });
+
+  let renderer!: ReactTestRenderer;
+  await act(async () => { renderer = create(<SuccessScreen />); });
+  expect(renderedText(renderer)).toContain('Photo Scan status unavailable');
+  const retry = renderer.root.findAllByType('TouchableOpacity' as any)
+    .find(node => renderedTextFrom(node) === 'Check again');
+  expect(retry).toBeDefined();
+  await act(async () => { retry!.props.onPress(); });
+  expect(renderedText(renderer)).toContain('Photo Scan is active');
+  expect(billingRequest).toHaveBeenCalledTimes(2);
+  act(() => renderer.unmount());
+});
+
 it('shows sign in and support to a guest and carries the checkout session to sign in', () => {
   mockUser = { isAnonymous: true };
   const renderer = renderScreen();
