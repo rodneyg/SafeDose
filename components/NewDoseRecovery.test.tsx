@@ -54,6 +54,15 @@ it('shows camera device startup failure with retry and manual-entry actions', as
   expect(commonScanProps.setScreenStep).toHaveBeenCalledWith('manualEntry');
 });
 
+it('keeps injection site selection available when dose history is empty', async () => {
+  const loadHistory = jest.fn().mockResolvedValue([]);
+  const onSiteSelect = jest.fn();
+  render(<DoseHistoryRecovery loadHistory={loadHistory} onSiteSelect={onSiteSelect} />);
+
+  await waitFor(() => expect(onSiteSelect).toHaveBeenCalledWith(INJECTION_SITES[0].id));
+  expect(loadHistory).toHaveBeenCalledTimes(1);
+});
+
 it('keeps injection site selection available when dose history fails and recovers to empty', async () => {
   const historyError = new Error('history unavailable');
   const loadHistory = jest.fn().mockRejectedValue(historyError);
