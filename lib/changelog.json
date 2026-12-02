@@ -43,6 +43,20 @@
     }
   },
   {
+    "id": "2026-12-02-pr-811",
+    "date": "2026-12-02",
+    "title": "Explain an invalid solution volume in manual entry",
+    "status": "published",
+    "prs": [
+      811
+    ],
+    "sections": {
+      "Fixed": [
+        "On iOS and Android, the solution volume step in manual entry now shows \"Enter a solution volume greater than zero.\" and keeps Next disabled until the value is valid."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-805",
     "date": "2026-12-02",
     "title": "Keep saved dosing presets working with invalid stored entries",
