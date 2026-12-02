@@ -28,6 +28,22 @@ describe('completeScanOnServer', () => {
       .rejects.toThrow(SCAN_UNAVAILABLE_MESSAGE);
   });
 
+  it.each([
+    ['missing content', {}],
+    ['null payload', null],
+    ['blank content', { content: '   ' }],
+    ['empty content', { content: '' }],
+    ['non-string content', { content: { refuse: true } }],
+  ])('replaces an HTTP 200 with %s by the manual-entry message', async (_name, payload) => {
+    const fetchImpl = jest.fn(async () => ({
+      ok: true,
+      json: async () => payload,
+    })) as unknown as typeof fetch;
+
+    await expect(completeScanOnServer('data:image/jpeg;base64,abc', fetchImpl))
+      .rejects.toThrow(SCAN_UNAVAILABLE_MESSAGE);
+  });
+
   it('uses the canonical host when no window origin is available', () => {
     expect(getScanApiUrl()).toBe('https://safedose.rodneygainous.com/api/analyze-scan');
   });
