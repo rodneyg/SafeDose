@@ -46,6 +46,10 @@ const publicPages = new Map<string, SeoMetadata>([
     title: 'Support | SafeDose',
     description: 'Email SafeDose for help with your account, billing, or a problem using the app.',
   }],
+  ['/institutions', {
+    title: 'SafeDose for care and education teams',
+    description: 'Learn how clinics, university health programs, and school nurses can share SafeDose as an educational measurement aid.',
+  }],
   ['/changelog', {
     title: 'Changelog | SafeDose',
     description: 'New features, improvements, and fixes in each SafeDose release.',

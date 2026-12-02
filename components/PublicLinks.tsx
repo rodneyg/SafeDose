@@ -16,6 +16,7 @@ export default function PublicLinks({
       <Link href="/privacy" style={linkStyle}>Privacy Policy</Link>
       <Link href="/support" style={linkStyle}>Support</Link>
       <Link href="/dosing-problem" style={linkStyle}>Understanding dosing</Link>
+      <Link href="/institutions" style={linkStyle}>For organizations</Link>
       {showChangelog && <Link href="/changelog" style={linkStyle}>Changelog</Link>}
     </View>
   );
