@@ -543,7 +543,7 @@ export default function IntroScreen({
 
               {!scanAvailable && !scanHealthChecking && (
                 <Text accessibilityRole="alert" style={styles.scanStatusText}>
-                  Photo scan is unavailable right now. Continue with manual entry.
+                  Photo scan is unavailable right now. Enter the values by hand.
                 </Text>
               )}
 

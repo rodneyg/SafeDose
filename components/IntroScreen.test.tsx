@@ -120,7 +120,7 @@ describe('IntroScreen', () => {
     expect(queryByText('Scan')).toBeNull();
     expect(queryByText('Upgrade')).toBeNull();
     expect(getByRole('alert').props.children).toBe(
-      'Photo scan is unavailable right now. Continue with manual entry.',
+      'Photo scan is unavailable right now. Enter the values by hand.',
     );
     fireEvent.press(queryByText('Enter dose manually')!);
     expect(mockResetFullForm).toHaveBeenCalledWith('dose');

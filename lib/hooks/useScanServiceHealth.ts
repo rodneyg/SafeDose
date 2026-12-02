@@ -35,6 +35,7 @@ export async function checkScanServiceHealth(
   }
 }
 
+/** Checks whether the photo scan service is configured and reachable. */
 export function useScanServiceHealth(): ScanServiceHealth {
   const [health, setHealth] = useState<ScanServiceHealth>('checking');
 
