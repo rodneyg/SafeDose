@@ -82,15 +82,6 @@ describe('Sign-Up Prompt Integration', () => {
     expect(mockLogAnalyticsEvent).toBeDefined();
   });
 
-  it('should implement proper dismissal timeout logic', () => {
-    // Test that 24 hours is used as the dismissal timeout
-    const DISMISS_TIMEOUT_HOURS = 24;
-    const msInHour = 1000 * 60 * 60;
-    const expectedTimeoutMs = DISMISS_TIMEOUT_HOURS * msInHour;
-    
-    expect(expectedTimeoutMs).toBe(86400000); // 24 hours in milliseconds
-  });
-
   it('should trigger after correct number of interactions', () => {
     // Test the trigger count is 4 (between 3-5 as specified in requirements)
     const INTERACTIONS_TRIGGER_COUNT = 4;
