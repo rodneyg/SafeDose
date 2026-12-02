@@ -57,6 +57,20 @@ describe('buildDoseLogCsv', () => {
     expect(csv).toContain('"BPC, 157"');
     expect(csv).toContain('"\'=cmd|""x"""');
   });
+  it('keeps a zero dose and guards a negative dose from spreadsheet formulas', () => {
+    const zero = buildDoseLogCsv([{ ...base, doseValue: 0 }]).trim().split('\r\n')[1];
+    expect(zero).toBe('2026-11-20T15:30:00.000Z,Semaglutide,0,mg,Insulin,Abdomen Left,felt fine');
+    const negative = buildDoseLogCsv([{ ...base, doseValue: -1 }]).trim().split('\r\n')[1];
+    expect(negative.split(',')[2]).toBe("'-1");
+  });
+  it('writes the raw id for an injection site with no label', () => {
+    const csv = buildDoseLogCsv([{ ...base, injectionSite: 'retired_site' as DoseLog['injectionSite'] }]);
+    expect(csv.trim().split('\r\n')[1]).toContain(',Insulin,retired_site,felt fine');
+  });
+  it('quotes a bare carriage return and guards a formula after one', () => {
+    expect(escapeCsvCell('a\rb')).toBe('"a\rb"');
+    expect(escapeCsvCell('\r=1+1')).toBe('"\'\r=1+1"');
+  });
   it('gives only the header for no logs and blanks a bad date', () => {
     expect(buildDoseLogCsv([])).toBe(DOSE_LOG_CSV_HEADER.join(',') + '\r\n');
     expect(buildDoseLogCsv([{ ...base, timestamp: 'nope' }])).toContain('\r\n,Semaglutide');
