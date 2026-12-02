@@ -31,7 +31,7 @@ describe('escapeCsvCell', () => {
   it('leaves tab-prefixed plain text unchanged', () => {
     expect(escapeCsvCell('\tx')).toBe('\tx');
   });
-  it.each([' =1+1', '\t=1+1', '\v=1+1', '\f=1+1', '\u00a0=1+1'])(
+  it.each([' =1+1', '\t=1+1', '\v=1+1', '\f=1+1', '\u00a0=1+1', '\u200b=1+1', '\u200c=1+1', '\u200d=1+1', '\u2060=1+1', '\ufeff=1+1'])(
     'guards formulas after leading whitespace or controls in %p', value => {
       expect(escapeCsvCell(value)).toBe(`'${value}`);
     },
