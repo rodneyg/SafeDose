@@ -36,6 +36,40 @@ jobs:
       - run: npm run lint
       - run: ./verify check
 
+  # Keep exports isolated so a slow native bundle cannot prevent the web result.
+  web-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      - name: Smoke test public web exports
+        run: node scripts/web-export-smoke.mjs dist
+      - run: node --test scripts/seo-export.test.mjs
+      - name: Reject secrets in web export and resolved Expo extra
+        run: npm run check:bundle-secrets
+
+  native-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Export iOS and Android bundles once
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: npm run build:native -- --output-dir "$RUNNER_TEMP/native-export"
+
   # Make test and privacy required checks on main after this stack merges.
   test:
     runs-on: ubuntu-latest
@@ -49,27 +83,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Export iOS and Android bundles
-        env:
-          EXPO_NO_TELEMETRY: '1'
-        run: npm run build:native -- --output-dir "$RUNNER_TEMP/native-export"
-      - run: npm run build:web
-      - name: Smoke test public web exports
-        run: node scripts/web-export-smoke.mjs dist
-      - run: node --test scripts/seo-export.test.mjs
+      - run: npm run test:dependabot-config
+      - run: npm run test:vercel-ignore
+      - run: npm run test:rollback
       - run: node --test scripts/publish-changelog.test.mjs
-      - name: Bundle iOS with Expo Metro
-        env:
-          EXPO_NO_TELEMETRY: '1'
-          EXPO_OFFLINE: '1'
-        run: npx expo export --platform ios --dev --max-workers 2 --output-dir "${{ runner.temp }}/safedose-ios"
-      - name: Bundle Android with Expo Metro
-        env:
-          EXPO_NO_TELEMETRY: '1'
-          EXPO_OFFLINE: '1'
-        run: npx expo export --platform android --dev --max-workers 2 --output-dir "${{ runner.temp }}/safedose-android"
-      - name: Reject secrets in web export and resolved Expo extra
-        run: npm run check:bundle-secrets
       - run: npm run test:scan-api
       - run: node .github/scripts/check-no-tracked-agent-evidence.js
       - run: npx jest scripts/__tests__/check-bundle-secrets.test.js --runInBand
@@ -108,10 +125,14 @@ jobs:
             coverage/summary.md
           if-no-files-found: error
 
-  # Run all Jest suites as a blocking check so regressions fail CI.
+  # Two deterministic shards keep every Jest suite blocking without one long serial job.
   full-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
     env:
       FC_SEED: '1032026'
     steps:
@@ -121,10 +142,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:dependabot-config
-      - run: npm run test:vercel-ignore
-      - run: npm run test:rollback
-      - run: npx jest --runInBand
+      - name: Run Jest shard ${{ matrix.shard }}
+        run: npm test -- --runInBand --shard=${{ matrix.shard }}
 
   demo-regressions:
     runs-on: ubuntu-latest
