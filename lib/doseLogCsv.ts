@@ -3,7 +3,7 @@ import { INJECTION_SITES } from './injectionSites';
 
 export const DOSE_LOG_CSV_HEADER = ['date', 'substance', 'dose', 'unit', 'syringe', 'injection site', 'notes'];
 
-const FORMULA_START = /^[\s\u00a0]*[=+\-@]/;
+const FORMULA_START = /^[\s\u00a0\u200b\u200c\u200d\u2060\ufeff]*[=+\-@]/;
 
 /**
  * Make one value safe for a CSV cell. Cells whose first non-whitespace character is = + - or @ get a leading apostrophe
