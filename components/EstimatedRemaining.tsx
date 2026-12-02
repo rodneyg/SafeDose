@@ -13,7 +13,9 @@ export default function EstimatedRemaining({ logs, uid }: { logs: DoseLog[]; uid
   const key = `@safedose/half-lives:${uid ?? 'anonymous'}`;
   const names = Array.from(new Set(logs.map(l => l.substanceName.trim()).filter(Boolean)));
   useEffect(() => { let active = true; setLoaded(false); setValues({}); setSelected('');
-    AsyncStorage.getItem(key).then(raw => { if (active && raw) { try { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) setValues(parsed); } catch {} } }).finally(() => { if (active) setLoaded(true); });
+    AsyncStorage.getItem(key).then(raw => { if (active && raw) { try { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) setValues(parsed); } catch (error) { console.warn('[EstimatedRemaining] Ignoring invalid saved half-lives:', error); } } }).catch(error => {
+      console.warn('[EstimatedRemaining] Failed to load saved half-lives:', error);
+    }).finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
   }, [key]);
   useEffect(() => { let active = true; loadPrescribedProtocol(uid).then(protocol => {
@@ -21,9 +23,11 @@ export default function EstimatedRemaining({ logs, uid }: { logs: DoseLog[]; uid
     const log = logs.find(l => l.substanceName.trim().toLowerCase() === selected.toLowerCase() && l.medicationInputType === 'totalAmount' && l.syringeType === 'Insulin' && Number(l.totalAmount) > 0 && Number(l.solutionVolume) > 0 && Number(l.insulinScale) > 0 && l.totalAmountUnit === (protocol.unit === 'IU' ? 'units' : protocol.unit));
     const units = log ? Number(protocol.dose) * Number(log.solutionVolume) / Number(log.totalAmount) * Number(log.insulinScale) : NaN;
     setNext(Number.isFinite(units) && units > 0 ? `Next scheduled dose: ${Number(units.toFixed(2))} syringe units using your last saved reconstitution inputs. Verify against your vial and syringe.` : null);
-  }).catch(() => { if (active) setNext(null); }); return () => { active = false; }; }, [uid, selected, logs]);
+  }).catch(error => { console.warn('[EstimatedRemaining] Failed to load prescribed protocol:', error); if (active) setNext(null); }); return () => { active = false; }; }, [uid, selected, logs]);
   const entry = values[selected] ?? { value: '', unit: 'hours' as HalfLifeUnit };
-  const update = (patch: Partial<typeof entry>) => { const updated = { ...values, [selected]: { ...entry, ...patch } }; setValues(updated); void AsyncStorage.setItem(key, JSON.stringify(updated)); };
+  const update = (patch: Partial<typeof entry>) => { const updated = { ...values, [selected]: { ...entry, ...patch } }; setValues(updated); void AsyncStorage.setItem(key, JSON.stringify(updated)).catch(error => {
+    console.warn('[EstimatedRemaining] Failed to save half-life:', error);
+  }); };
   const matching = logs.filter(l => l.substanceName.trim().toLowerCase() === selected.toLowerCase());
   const outputUnit = matching[0]?.unit ?? '';
   const now = Date.now();
