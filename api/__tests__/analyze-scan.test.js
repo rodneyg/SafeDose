@@ -122,8 +122,12 @@ describe('POST /api/analyze-scan', () => {
   it.each([
     [401, 'invalid_api_key', 'authentication', 503],
     [403, 'permission_denied', 'authentication', 503],
-    [429, 'insufficient_quota', 'other', 502],
-    [429, 'rate_limit_exceeded', 'other', 502],
+    [429, 'insufficient_quota', 'quota', 503],
+    [429, 'credit_balance_exhausted', 'quota', 503],
+    [429, 'organization_spend_limit_exceeded', 'quota', 503],
+    [429, 'project_spend_limit_exceeded', 'quota', 503],
+    [429, 'organization_usage_limit_exceeded', 'quota', 503],
+    [429, 'rate_limit_exceeded', 'rate_limit', 429],
     [404, 'model_not_found', 'other', 502],
     [400, 'invalid_image', 'invalid_image', 400],
     [504, 'ETIMEDOUT', 'timeout', 504],
@@ -146,6 +150,7 @@ describe('POST /api/analyze-scan', () => {
         event: 'analyze-scan.provider_failure', category,
         upstream_status: status,
         provider_code: ['invalid_image', 'ETIMEDOUT'].includes(code) ? 'other' : code,
+        provider_type: 'other',
       })]]);
       for (const privateValue of ['private-provider-message', 'private-authorization', SMALL_JPEG, 'test-key']) {
         expect(JSON.stringify([res.body, errorLog.mock.calls])).not.toContain(privateValue);
@@ -174,7 +179,7 @@ describe('POST /api/analyze-scan', () => {
     expect(res.body).toEqual({ error: 'Image analysis failed. Please try again.' });
     expect(errorLog.mock.calls).toEqual([[JSON.stringify({
       event: 'analyze-scan.provider_failure', category: 'other',
-      upstream_status: null, provider_code: 'other',
+      upstream_status: null, provider_code: 'other', provider_type: 'other',
     })]]);
   });
 
@@ -185,10 +190,87 @@ describe('POST /api/analyze-scan', () => {
       await handler({ method: 'POST', body: { image: SMALL_JPEG } }, mockRes());
       expect(errorLog.mock.calls).toEqual([[JSON.stringify({
         event: 'analyze-scan.provider_failure', category: 'authentication',
-        upstream_status: 401, provider_code: 'other',
+        upstream_status: 401, provider_code: 'other', provider_type: 'other',
       })]]);
     },
   );
+
+  describe('upstream 429 handling', () => {
+    const QUOTA_MESSAGE = 'Photo scan is unavailable right now. Enter the values by hand.';
+    const BUSY_MESSAGE = 'Photo scan is busy right now. Try again in a moment, or enter the values by hand.';
+    const call = async error => {
+      process.env.OPENAI_API_KEY = 'test-key';
+      create.mockRejectedValue({ message: 'private-provider-message', ...error });
+      const res = mockRes();
+      await handler({ method: 'POST', body: { image: SMALL_JPEG } }, res);
+      return res;
+    };
+    const logged = () => JSON.parse(errorLog.mock.calls[0][0]);
+
+    it.each([
+      'insufficient_quota', 'credit_balance_exhausted', 'organization_spend_limit_exceeded',
+      'project_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+    ])('maps billing code %s to a 503 that offers manual entry and sets no Retry-After', async code => {
+      const res = await call({ status: 429, code, type: 'insufficient_quota', headers: { 'retry-after': '30' } });
+      expect(res.statusCode).toBe(503);
+      expect(res.body).toEqual({ error: QUOTA_MESSAGE });
+      expect(res.headers['Retry-After']).toBeUndefined();
+      expect(logged()).toEqual({
+        event: 'analyze-scan.provider_failure', category: 'quota', upstream_status: 429,
+        provider_code: code, provider_type: 'insufficient_quota',
+      });
+    });
+
+    it('treats the insufficient_quota type as billing even when the code is unfamiliar', async () => {
+      const res = await call({ status: 429, error: { code: 'brand_new_billing_code', type: 'insufficient_quota' } });
+      expect(res.statusCode).toBe(503);
+      expect(logged()).toMatchObject({ category: 'quota', provider_code: 'other', provider_type: 'insufficient_quota' });
+    });
+
+    it('maps a genuine rate limit to 429 and forwards a numeric Retry-After', async () => {
+      const res = await call({ status: 429, code: 'rate_limit_exceeded', type: 'rate_limit_error', headers: { 'retry-after': '7' } });
+      expect(res.statusCode).toBe(429);
+      expect(res.body).toEqual({ error: BUSY_MESSAGE });
+      expect(res.headers['Retry-After']).toBe('7');
+      expect(logged()).toEqual({
+        event: 'analyze-scan.provider_failure', category: 'rate_limit', upstream_status: 429,
+        provider_code: 'rate_limit_exceeded', provider_type: 'rate_limit_error',
+      });
+    });
+
+    it('reads Retry-After from a Headers object and caps it', async () => {
+      const res = await call({ status: 429, code: 'rate_limit_exceeded', headers: new Headers({ 'retry-after': '9999' }) });
+      expect(res.headers['Retry-After']).toBe('120');
+    });
+
+    it.each([undefined, '', '0', '-5', 'Wed, 21 Oct 2026 07:28:00 GMT', 'abc'])(
+      'omits Retry-After when the upstream value is %j', async value => {
+        const res = await call({ status: 429, code: 'rate_limit_exceeded', headers: value === undefined ? {} : { 'retry-after': value } });
+        expect(res.statusCode).toBe(429);
+        expect(res.headers['Retry-After']).toBeUndefined();
+      },
+    );
+
+    it('treats an unlabelled 429 as a transient rate limit and logs honest unknowns', async () => {
+      const res = await call({ status: 429 });
+      expect(res.statusCode).toBe(429);
+      expect(logged()).toEqual({
+        event: 'analyze-scan.provider_failure', category: 'rate_limit', upstream_status: 429,
+        provider_code: 'other', provider_type: 'other',
+      });
+    });
+
+    it('never logs or returns private provider fields on a 429', async () => {
+      const res = await call({
+        status: 429, code: 'credit_balance_exhausted', type: 'private-type',
+        headers: { authorization: 'private-authorization' }, image: SMALL_JPEG, apiKey: 'test-key',
+      });
+      for (const privateValue of ['private-provider-message', 'private-type', 'private-authorization', SMALL_JPEG, 'test-key']) {
+        expect(JSON.stringify([res.body, errorLog.mock.calls])).not.toContain(privateValue);
+      }
+      expect(logged().provider_type).toBe('other');
+    });
+  });
 
   it('returns model content and never reads Expo client config', async () => {
     process.env.OPENAI_API_KEY = 'test-key';
