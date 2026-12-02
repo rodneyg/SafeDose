@@ -203,10 +203,11 @@ export async function captureAndProcessImage({
       if (!base64Image && photo.uri) {
         console.log('[Capture] Base64 missing, reading from URI:', photo.uri);
         setProcessingMessage('Reading image data...');
-        base64Image = await FileSystem.readAsStringAsync(photo.uri, {
+        const loadedBase64Image = await FileSystem.readAsStringAsync(photo.uri, {
           encoding: FileSystem.EncodingType.Base64,
         });
-        console.log('[Capture] Base64 read from URI. Length:', base64Image.length);
+        base64Image = loadedBase64Image;
+        console.log('[Capture] Base64 read from URI. Length:', loadedBase64Image.length);
       }
 
       if (!base64Image) {
