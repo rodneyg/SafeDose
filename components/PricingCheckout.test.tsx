@@ -137,6 +137,7 @@ it('links the pricing footer to subscription settings, legal pages, and support'
     ['Privacy Policy', '/privacy'],
     ['Support', '/support'],
     ['Understanding dosing', '/dosing-problem'],
+    ['For organizations', '/institutions'],
   ]);
 });
 
