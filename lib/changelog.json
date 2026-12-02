@@ -29,6 +29,20 @@
     }
   },
   {
+    "id": "2026-12-02-pr-816",
+    "date": "2026-12-02",
+    "title": "Keep manual dose entry available when photo scan is unavailable",
+    "status": "published",
+    "prs": [
+      816
+    ],
+    "sections": {
+      "Improved": [
+        "When photo scanning is unavailable or the device is offline, SafeDose now takes you to manual dose entry and explains how to continue."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-815",
     "date": "2026-12-02",
     "title": "Match non-mass dose units across casing and spaces",
