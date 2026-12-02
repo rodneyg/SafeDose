@@ -48,6 +48,15 @@ describe('buildDoseLogCsv', () => {
     expect(lines[0]).toBe(DOSE_LOG_CSV_HEADER.join(','));
     expect(lines[1]).toBe('2026-11-20T15:30:00.000Z,Semaglutide,0.25,mg,Insulin,Abdomen Left,felt fine');
   });
+  it('writes every log as its own row in input order', () => {
+    const second = { ...base, id: '2', substanceName: 'BPC-157', timestamp: '2026-11-21T09:15:00.000Z', notes: 'second dose' };
+    const lines = buildDoseLogCsv([base, second]).trim().split('\r\n');
+
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('Semaglutide');
+    expect(lines[2]).toContain('2026-11-21T09:15:00.000Z,BPC-157');
+    expect(lines[2]).toContain('second dose');
+  });
   it('leaves empty fields blank', () => {
     const csv = buildDoseLogCsv([{ ...base, syringeType: undefined, injectionSite: undefined, notes: undefined }]);
     expect(csv.trim().split('\r\n')[1]).toBe('2026-11-20T15:30:00.000Z,Semaglutide,0.25,mg,,,');
