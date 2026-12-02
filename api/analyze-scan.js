@@ -10,18 +10,46 @@ const allowRequest = createRateLimit(RATE_LIMIT_REQUESTS, 'Too many scan request
 
 // Unknown statuses become null; never serialize arbitrary provider fields.
 const PROVIDER_ERROR_STATUSES = [400, 401, 403, 404, 408, 409, 422, 429, 500, 502, 503, 504];
-const PROVIDER_ERROR_CODES = [
-  'invalid_api_key', 'permission_denied', 'insufficient_quota',
-  'rate_limit_exceeded', 'model_not_found',
+// OpenAI answers HTTP 429 both for transient rate limits and for exhausted
+// billing or spend limits. Only the billing and spend codes below are permanent
+// until someone acts on the account, so they map to a different public status.
+const BILLING_QUOTA_CODES = [
+  'insufficient_quota', 'credit_balance_exhausted',
+  'organization_spend_limit_exceeded', 'project_spend_limit_exceeded',
+  'organization_usage_limit_exceeded',
 ];
+const PROVIDER_ERROR_CODES = [
+  'invalid_api_key', 'permission_denied', 'rate_limit_exceeded', 'model_not_found',
+  ...BILLING_QUOTA_CODES,
+];
+const PROVIDER_ERROR_TYPES = [
+  'insufficient_quota', 'rate_limit_error', 'invalid_request_error',
+  'authentication_error', 'permission_error', 'not_found_error',
+  'server_error', 'api_error', 'tokens', 'requests',
+];
+const MAX_RETRY_AFTER_SECONDS = 120;
 
-function logProviderFailure(category, status, code) {
+function logProviderFailure(category, status, code, type) {
   console.error(JSON.stringify({
     event: 'analyze-scan.provider_failure',
     category,
     upstream_status: PROVIDER_ERROR_STATUSES.includes(status) ? status : null,
     provider_code: PROVIDER_ERROR_CODES.includes(code) ? code : 'other',
+    provider_type: PROVIDER_ERROR_TYPES.includes(type) ? type : 'other',
   }));
+}
+
+// Only a whole number of seconds is forwarded, capped so a bad upstream value
+// cannot park a client for long. Dates and junk are dropped.
+function upstreamRetryAfter(error) {
+  const headers = error && error.headers;
+  let raw;
+  if (headers && typeof headers.get === 'function') raw = headers.get('retry-after');
+  else if (headers && typeof headers === 'object') raw = headers['retry-after'] || headers['Retry-After'];
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const seconds = Number(raw);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.min(Math.ceil(seconds), MAX_RETRY_AFTER_SECONDS);
 }
 
 function allowedOrigin(origin) {
@@ -101,10 +129,26 @@ module.exports = async (req, res) => {
     // or the submitted image. Emit only controlled categories and allowlisted fields.
     const status = error && error.status;
     const code = error && (error.code || (error.error && error.error.code));
+    const type = error && (error.type || (error.error && error.error.type));
     if (status === 401 || status === 403) {
-      logProviderFailure('authentication', status, code);
+      logProviderFailure('authentication', status, code, type);
       return res.status(503).json({
         error: 'Image analysis is unavailable because service authentication failed. Please contact support.',
+      });
+    }
+    if (status === 429) {
+      if (BILLING_QUOTA_CODES.includes(code) || type === 'insufficient_quota') {
+        // Not transient: retrying will not help until the account is funded.
+        logProviderFailure('quota', status, code, type);
+        return res.status(503).json({
+          error: 'Photo scan is unavailable right now. Enter the values by hand.',
+        });
+      }
+      logProviderFailure('rate_limit', status, code, type);
+      const retryAfter = upstreamRetryAfter(error);
+      if (retryAfter) res.setHeader('Retry-After', String(retryAfter));
+      return res.status(429).json({
+        error: 'Photo scan is busy right now. Try again in a moment, or enter the values by hand.',
       });
     }
     const timedOut = error && (
@@ -113,7 +157,7 @@ module.exports = async (req, res) => {
       (typeof error.message === 'string' && /timeout|timed out/i.test(error.message))
     );
     if (timedOut) {
-      logProviderFailure('timeout', status, code);
+      logProviderFailure('timeout', status, code, type);
       return res.status(504).json({ error: 'Image analysis timed out. Please try again.' });
     }
     const invalidImageCodes = [
@@ -122,12 +166,12 @@ module.exports = async (req, res) => {
       'image_too_small', 'image_too_large_for_model', 'unsupported_image',
     ];
     if ((status === 400 || status === 422) && invalidImageCodes.includes(code)) {
-      logProviderFailure('invalid_image', status, code);
+      logProviderFailure('invalid_image', status, code, type);
       return res.status(400).json({
         error: 'The image could not be read. Please upload a clear JPEG, PNG, WebP, or GIF image.',
       });
     }
-    logProviderFailure('other', status, code);
+    logProviderFailure('other', status, code, type);
     return res.status(502).json({ error: 'Image analysis failed. Please try again.' });
   }
 };
