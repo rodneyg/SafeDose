@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-02-pr-805",
+    "date": "2026-12-02",
+    "title": "Keep saved dosing presets working with invalid stored entries",
+    "status": "published",
+    "prs": [
+      805
+    ],
+    "sections": {
+      "Fixed": [
+        "Keep valid dosing presets available to save and delete when stored data contains an invalid entry."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-803",
     "date": "2026-12-02",
     "title": "test: cover sign-up prompt cooldown expiry",
