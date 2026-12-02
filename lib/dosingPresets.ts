@@ -33,7 +33,9 @@ export async function getDosingPresets(): Promise<DosingPreset[]> {
   if (!stored) return [];
   try {
     const presets = JSON.parse(stored);
-    return Array.isArray(presets) ? presets : [];
+    return Array.isArray(presets)
+      ? presets.filter((item): item is DosingPreset => typeof item === 'object' && item !== null)
+      : [];
   } catch {
     return [];
   }

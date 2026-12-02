@@ -67,3 +67,11 @@ it('lets users remove legacy entries above the limit without hiding or discardin
   await expect(saveDosingPreset({ ...preset, id: 'new' })).resolves.toBeNull();
   await expect(deleteDosingPreset('0')).resolves.toEqual(legacy.slice(1));
 });
+
+it('ignores non-object entries in stored presets so valid presets can still be saved and deleted', async () => {
+  const other = { ...preset, id: '2', name: 'Evening' };
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify([null, 7, 'x', other]));
+  await expect(getDosingPresets()).resolves.toEqual([other]);
+  await expect(saveDosingPreset(preset)).resolves.toEqual([preset, other]);
+  await expect(deleteDosingPreset('2')).resolves.toEqual([]);
+});
