@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated'
 import { Link, useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 import { ANALYTICS_EVENTS, logAnalyticsEvent } from '../../lib/analytics';
+import { ACTIVATION_EVENTS, trackActivation } from '../../lib/activationEvents';
 import { isMobileWeb } from '../../lib/utils';
 import PublicLinks from '../../components/PublicLinks';
 import { useAuth } from '../../contexts/AuthContext';
@@ -35,6 +36,7 @@ export default function Welcome() {
   useEffect(() => {
     if (exposed.current) return;
     exposed.current = true;
+    trackActivation(ACTIVATION_EVENTS.LANDING_VIEW);
     const arm = assignLandingCtaArm();
     setCtaArm(arm);
     if (arm) recordLandingCtaExposure(arm);

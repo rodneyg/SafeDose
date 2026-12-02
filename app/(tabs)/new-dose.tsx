@@ -33,6 +33,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { recordLandingCtaStart } from '../../lib/landingCtaExperiment';
 import { captureAndProcessImage } from '../../lib/cameraUtils';
 import { logAnalyticsEvent, ANALYTICS_EVENTS } from '../../lib/analytics';
+import { ACTIVATION_EVENTS, trackActivation } from '../../lib/activationEvents';
 import { recordFirstScanExperimentSuccess } from '../../lib/firstScanExperiment';
 import { useEvaluationDataCapture } from '../../lib/hooks/useEvaluationDataCapture';
 import { useWebOffline } from '../../lib/hooks/useWebOffline';
@@ -828,6 +829,7 @@ export default function NewDoseScreen() {
 
     // Log scan attempt
     logAnalyticsEvent(ANALYTICS_EVENTS.SCAN_ATTEMPT);
+    trackActivation(ACTIVATION_EVENTS.SCAN_START);
     
     scanAttemptInProgress.current = true;
     setScanNudge(null);
@@ -873,6 +875,7 @@ export default function NewDoseScreen() {
         }
         console.log('handleScanAttempt: Applying scan results', result);
         logAnalyticsEvent(ANALYTICS_EVENTS.SCAN_SUCCESS);
+        trackActivation(ACTIVATION_EVENTS.SCAN_SUCCESS);
         recordFirstScanExperimentSuccess();
         const firstLocalScan = await recordSuccessfulScan(user.uid);
         if (checked.usage) {
@@ -1001,6 +1004,7 @@ export default function NewDoseScreen() {
 
     // Log that user tried AI scan from teaser
     logAnalyticsEvent(ANALYTICS_EVENTS.SCAN_ATTEMPT, { source: 'teaser' });
+    trackActivation(ACTIVATION_EVENTS.SCAN_START, { source: 'teaser' });
     
     // Transition to scan screen
     setScreenStep('scan');
