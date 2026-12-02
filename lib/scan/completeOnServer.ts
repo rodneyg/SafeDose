@@ -1,3 +1,5 @@
+import { networkRequest } from '../networkRequest';
+
 export const SCAN_UNAVAILABLE_MESSAGE = 'Photo scan is unavailable right now. Enter the values by hand.';
 export const SCAN_TIMEOUT_MS = 20000;
 
@@ -18,12 +20,12 @@ export async function completeScanOnServer(image: string, fetchImpl: typeof fetc
   try {
     // Include response-body reading in the deadline, and discard any late result.
     const request = async (): Promise<string> => {
-      const response = await fetchImpl(getScanApiUrl(), {
+      const response = await networkRequest(getScanApiUrl(), {
         signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ image }),
-      });
+      }, { fetchImpl });
       if (!response.ok) throw new Error(SCAN_UNAVAILABLE_MESSAGE);
       const payload = await response.json();
       if (typeof payload?.content !== 'string' || !payload.content.trim()) {

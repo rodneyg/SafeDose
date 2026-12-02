@@ -3,6 +3,7 @@ import { Link } from 'expo-router';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { getApiBaseUrl } from '../lib/apiBase';
 import { normalizeUpgradeEmail } from '../lib/upgradeEmail';
+import { NETWORK_RETRY_MESSAGE, networkRequest } from '../lib/networkRequest';
 
 export default function UpgradeEmailForm({
   getIdToken,
@@ -21,7 +22,7 @@ export default function UpgradeEmailForm({
 
   useEffect(() => {
     let mounted = true;
-    fetch(endpoint)
+    networkRequest(endpoint)
       .then(async response => {
         if (!response.ok) return;
         const result = await response.json();
@@ -47,7 +48,7 @@ export default function UpgradeEmailForm({
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const token = await getIdToken();
-      const response = await fetch(endpoint, {
+      const response = await networkRequest(endpoint, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: address }),
@@ -61,7 +62,7 @@ export default function UpgradeEmailForm({
       setEmail('');
       setSubmitted(true);
     } catch {
-      setError('Could not save your email. Try again.');
+      setError(NETWORK_RETRY_MESSAGE);
     } finally {
       clearTimeout(timeout);
       pending.current = false;
@@ -102,7 +103,7 @@ export default function UpgradeEmailForm({
         onPress={submit}
         style={styles.button}
       >
-        <Text style={styles.buttonText}>{submitting ? 'Saving…' : 'Save my email'}</Text>
+        <Text style={styles.buttonText}>{submitting ? 'Saving…' : error === NETWORK_RETRY_MESSAGE ? 'Retry' : 'Save my email'}</Text>
       </TouchableOpacity>
     </View>
   );

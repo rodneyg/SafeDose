@@ -3,6 +3,7 @@ import { act, render, fireEvent } from '@testing-library/react-native';
 import { Text, TextInput, View } from 'react-native';
 import { SCAN_UNAVAILABLE_MESSAGE, SCAN_TIMEOUT_MS } from '../lib/scan/completeOnServer';
 import ScanScreen from './ScanScreen';
+import ScanUnavailableFallback from './ScanUnavailableFallback';
 import { captureAndProcessImage } from '../lib/cameraUtils';
 import { logAnalyticsEvent } from '../lib/analytics';
 import fixtures from '../evals/vision/fixtures/model-outputs.json';
@@ -37,7 +38,9 @@ function PhotoFlow() {
   const [dose, setDose] = useState('12');
   const cameraRef = useRef(null);
   if (step === 'manualEntry') return <View>
-    <Text accessibilityRole="alert">{scanError}</Text>
+    {scanError === SCAN_UNAVAILABLE_MESSAGE ? (
+      <ScanUnavailableFallback onRetry={() => { setScanError(null); setStep('scan'); }} />
+    ) : scanError && <Text accessibilityRole="alert">{scanError}</Text>}
     <TextInput accessibilityLabel="Dose" value={dose} onChangeText={setDose} />
   </View>;
   const permission = { status: 'denied' };
@@ -153,6 +156,19 @@ it.each([
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(onImageReady).toHaveBeenCalledTimes(1);
   expect(onImageReady.mock.invocationCallOrder[0]).toBeLessThan((fetch as jest.Mock).mock.invocationCallOrder[0]);
+});
+
+it('offers a manual retry after a network failure and keeps the dose intact', async () => {
+  (fetch as jest.Mock).mockRejectedValue(new Error('offline'));
+  const screen = render(<PhotoFlow />);
+  await uploadPhoto(screen);
+
+  expect(screen.getByText('Retry photo scan')).toBeTruthy();
+  fireEvent.press(screen.getByText('Retry photo scan'));
+  expect(screen.getByText('Take or Upload Photo')).toBeTruthy();
+  await uploadPhoto(screen);
+  expect(screen.getByText('Retry photo scan')).toBeTruthy();
+  expect(screen.getByLabelText('Dose').props.value).toBe('12');
 });
 
 it('takes a timed-out request to manual entry and ignores a late success', async () => {

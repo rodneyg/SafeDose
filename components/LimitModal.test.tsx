@@ -61,8 +61,8 @@ it('allows retry after a storage failure', async () => {
   render(<LimitModal visible isAnonymous onClose={onClose} getEmailCaptureToken={getEmailCaptureToken} />);
   fireEvent.changeText(await screen.findByLabelText('Email address'), 'person@example.test');
   fireEvent.press(screen.getByText('Save my email'));
-  expect(await screen.findByText('Could not save your email. Try again.')).toBeTruthy();
-  fireEvent.press(screen.getByText('Save my email'));
+  expect(await screen.findByText('We could not connect right now. Your information is still here. Please try again.')).toBeTruthy();
+  fireEvent.press(screen.getByText('Retry'));
   expect(await screen.findByText('Thanks. We saved your email for SafeDose updates.')).toBeTruthy();
 });
 
