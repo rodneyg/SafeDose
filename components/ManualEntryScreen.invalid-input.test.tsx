@@ -14,7 +14,7 @@ jest.mock('./PreDoseConfirmationStep', () => 'PreDoseConfirmationStep');
 jest.mock('./FinalResultDisplay', () => 'FinalResultDisplay');
 jest.mock('./DosingPresets', () => 'DosingPresets');
 
-type TestedStep = 'dose' | 'concentrationInput' | 'totalAmountInput';
+type TestedStep = 'dose' | 'concentrationInput' | 'totalAmountInput' | 'reconstitution';
 
 function renderStep(
   manualStep: TestedStep,
@@ -39,7 +39,7 @@ function renderStep(
     setTotalAmountUnit: jest.fn(),
     totalAmount: manualStep === 'totalAmountInput' ? value : '50',
     setTotalAmount: jest.fn(),
-    solutionVolume: '5',
+    solutionVolume: manualStep === 'reconstitution' ? value : '5',
     setSolutionVolume: jest.fn(),
     manualSyringe: { type: 'Standard', volume: '1 ml' },
     setManualSyringe: jest.fn(),
@@ -117,10 +117,23 @@ describe('native manual entry input validation', () => {
     },
   );
 
+  it.each(['', '0', '-1', 'not a number', 'NaN', 'Infinity'])(
+    'blocks malformed solution volume %p and shows an error',
+    value => {
+      const { screen, props } = renderStep('reconstitution', value);
+
+      expect(screen.getByRole('alert').props.children).toBe('Enter a solution volume greater than zero.');
+      fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+      expect(props.handleNextReconstitution).not.toHaveBeenCalled();
+      expect(screen.UNSAFE_queryByType('FinalResultDisplay' as any)).toBeNull();
+    },
+  );
+
   it.each([
     ['dose', 'handleNextDose'],
     ['concentrationInput', 'handleNextConcentrationInput'],
     ['totalAmountInput', 'handleNextTotalAmountInput'],
+    ['reconstitution', 'handleNextReconstitution'],
   ] as const)('allows a positive decimal on the %s step', (step, handler) => {
     const { screen, props } = renderStep(step, '0.5');
 

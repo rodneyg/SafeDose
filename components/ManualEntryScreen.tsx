@@ -186,7 +186,7 @@ export default function ManualEntryScreen({
   };
 
   const isReconstitutionStepValid = (): boolean => {
-    return Boolean(solutionVolume && !isNaN(parseDoseInput(solutionVolume)));
+    return parseDoseInput(solutionVolume) > 0;
   };
 
   const isSyringeStepValid = (): boolean => {
@@ -391,6 +391,8 @@ export default function ManualEntryScreen({
         return getConcentrationInputError();
       case 'totalAmountInput':
         return isTotalAmountInputStepValid() ? null : 'Enter a total amount greater than zero.';
+      case 'reconstitution':
+        return isReconstitutionStepValid() ? null : 'Enter a solution volume greater than zero.';
       default:
         return null;
     }
