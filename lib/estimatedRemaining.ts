@@ -17,7 +17,7 @@ export function estimatedRemaining(logs: readonly DoseLog[], at: Date, value: nu
     if (!Number.isFinite(elapsed) || elapsed < 0 || !Number.isFinite(log.doseValue) || log.doseValue <= 0) return sum;
     const source = factor(log.unit);
     const amount = source !== null && target !== null ? log.doseValue * source / target :
-      log.unit.toLowerCase() === outputUnit.toLowerCase() ? log.doseValue : 0;
+      log.unit.trim().toLowerCase() === outputUnit.trim().toLowerCase() ? log.doseValue : 0;
     return sum + amount * Math.pow(0.5, elapsed / hours);
   }, 0);
 }
