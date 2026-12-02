@@ -34,11 +34,11 @@ afterEach(() => {
 it.each([
   ['a guest', true, 'free'],
   ['a Photo Scan subscriber', false, 'photo_check'],
-])('saves dose 11 and refuses dose 12 in the same month for %s', async (_label, isAnonymous, plan) => {
+])('saves dose 10 and refuses dose 11 in the same month for %s', async (_label, isAnonymous, plan) => {
   jest.spyOn(console, 'log').mockImplementation(() => {});
   mockUser.isAnonymous = isAnonymous;
   const lastLogReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-  let logsUsed = 10;
+  let logsUsed = 9;
   jest.mocked(getDoc).mockImplementation(async () => ({
     exists: () => true,
     data: () => ({ logsUsed, plan, lastLogReset }),
@@ -55,7 +55,7 @@ it.each([
   });
 
   const { result } = renderHook(() => useDoseLogging());
-  await waitFor(() => expect(JSON.parse(storage.get('log_usage_test-user') ?? '{}').logsUsed).toBe(10));
+  await waitFor(() => expect(JSON.parse(storage.get('log_usage_test-user') ?? '{}').logsUsed).toBe(9));
 
   const dose = { doseValue: 1, unit: 'mg', calculatedVolume: 0.2, substanceName: 'Test medication' };
   await act(async () => {
@@ -63,7 +63,7 @@ it.each([
   });
   const saved = storage.get('dose_logs_test-user');
   expect(JSON.parse(saved ?? '[]')).toEqual([expect.objectContaining(dose)]);
-  expect(logsUsed).toBe(11);
+  expect(logsUsed).toBe(10);
 
   await act(async () => {
     await expect(result.current.logDose(dose)).resolves.toEqual({ success: false, limitReached: true });
