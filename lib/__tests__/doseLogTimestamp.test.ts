@@ -1,7 +1,10 @@
 import {
+  BACKDATE_LIMIT_DAYS,
+  compareLogsNewestFirst,
   parseLocalDateTimeInput,
   resolveDoseTimestamp,
   sortLogsNewestFirst,
+  timestampErrorMessage,
 } from '../doseLogTimestamp';
 
 // This regression runs in the dosing workflow, which pins TZ before Jest starts.
@@ -87,5 +90,39 @@ describe('sortLogsNewestFirst', () => {
     const sorted = sortLogsNewestFirst(logs);
     expect(sorted.map((l) => l.id)).toEqual(['newest', 'middle', 'backdated']);
     expect(logs[0].id).toBe('newest'); // input not mutated
+  });
+});
+
+describe('timestampErrorMessage', () => {
+  it('gives a clear message for each rejection reason', () => {
+    expect(timestampErrorMessage('future')).toBe('The time cannot be in the future.');
+    expect(timestampErrorMessage('too_old')).toBe(`You can log a dose from the last ${BACKDATE_LIMIT_DAYS} days.`);
+    expect(timestampErrorMessage('invalid')).toContain('YYYY-MM-DD HH:MM');
+  });
+});
+
+describe('compareLogsNewestFirst', () => {
+  const at = (timestamp: string) => ({ timestamp });
+
+  it('puts the later timestamp first', () => {
+    expect(compareLogsNewestFirst(at('2026-11-24T10:00:00.000Z'), at('2026-11-24T09:00:00.000Z'))).toBeLessThan(0);
+    expect(compareLogsNewestFirst(at('2026-11-24T09:00:00.000Z'), at('2026-11-24T10:00:00.000Z'))).toBeGreaterThan(0);
+  });
+
+  it('treats equal timestamps as tied', () => {
+    expect(compareLogsNewestFirst(at('2026-11-24T10:00:00.000Z'), at('2026-11-24T10:00:00.000Z'))).toBe(0);
+  });
+
+  it('sorts an unreadable timestamp after a readable one and ties two unreadable ones', () => {
+    expect(compareLogsNewestFirst(at('nope'), at('2026-11-24T10:00:00.000Z'))).toBe(1);
+    expect(compareLogsNewestFirst(at('2026-11-24T10:00:00.000Z'), at('nope'))).toBe(-1);
+    expect(compareLogsNewestFirst(at('nope'), at('also bad'))).toBe(0);
+  });
+
+  it('does not change the input array when sorting', () => {
+    const logs = [at('2026-11-24T08:00:00.000Z'), at('2026-11-24T10:00:00.000Z')];
+    const sorted = sortLogsNewestFirst(logs);
+    expect(sorted[0].timestamp).toBe('2026-11-24T10:00:00.000Z');
+    expect(logs[0].timestamp).toBe('2026-11-24T08:00:00.000Z');
   });
 });
