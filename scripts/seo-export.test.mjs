@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -28,6 +28,17 @@ test('each sitemap URL exports one set of metadata in its HTML head', () => {
     }
     assert.equal([...head.matchAll(/<meta\b[^>]* name="description"[^>]* content="[^"]+"/g)].length, 1, file);
   }
+});
+
+test('the public welcome route exports complete landing metadata with the root canonical', () => {
+  const welcomeFile = ['onboarding.html', 'onboarding/index.html'].find((file) => existsSync(new URL(file, dist)));
+  assert.ok(welcomeFile, 'expected the exported /onboarding route');
+  const head = readFileSync(new URL(welcomeFile, dist), 'utf8').split('</head>', 1)[0];
+  assert.match(head, /<title\b[^>]*>SafeDose \| Syringe unit and reconstitution calculator<\/title>/);
+  assert.match(head, /<meta\b[^>]* name="description"[^>]* content="SafeDose helps you work out syringe units and reconstitution doses\. Education only, not medical advice\."/);
+  assert.match(head, /<link\b[^>]* rel="canonical"[^>]* href="https:\/\/safedose\.rodneygainous\.com\/"/);
+  assert.match(head, /<meta\b[^>]* property="og:url"[^>]* content="https:\/\/safedose\.rodneygainous\.com\/"/);
+  assert.match(head, /<meta\b[^>]* name="twitter:card"[^>]* content="summary"/);
 });
 
 

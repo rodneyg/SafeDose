@@ -7,10 +7,24 @@ export function canonicalUrl(path: string): string {
   return `${SITE_URL}${clean.startsWith('/') ? clean : `/${clean}`}`;
 }
 
-const publicPages = new Map([
+type SeoMetadata = {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+};
+
+const landingMetadata = {
+  title: 'SafeDose | Syringe unit and reconstitution calculator',
+  description: 'SafeDose helps you work out syringe units and reconstitution doses. Education only, not medical advice.',
+};
+
+const publicPages = new Map<string, SeoMetadata>([
   ['/', {
-    title: 'SafeDose | Syringe unit and reconstitution calculator',
-    description: 'SafeDose helps you work out syringe units and reconstitution doses. Education only, not medical advice.',
+    ...landingMetadata,
+  }],
+  ['/onboarding', {
+    ...landingMetadata,
+    canonicalPath: '/',
   }],
   ['/dosing-problem', {
     title: 'The dosing problem | SafeDose',

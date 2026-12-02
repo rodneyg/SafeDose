@@ -1,12 +1,20 @@
 import fs from 'fs';
 import path from 'path';
-import { canonicalUrl, SITE_URL } from './seo';
+import { canonicalUrl, getSeoMetadata, SITE_URL } from './seo';
 
 const publicDir = path.join(__dirname, '..', 'public');
 
 it('builds absolute canonical urls without query or fragment', () => {
   expect(canonicalUrl('/pricing?x=1#a')).toBe(`${SITE_URL}/pricing`);
   expect(canonicalUrl('/')).toBe(`${SITE_URL}/`);
+});
+
+it('gives the public welcome screen complete landing metadata with the root canonical', () => {
+  expect(getSeoMetadata('/onboarding')).toEqual({
+    title: 'SafeDose | Syringe unit and reconstitution calculator',
+    description: 'SafeDose helps you work out syringe units and reconstitution doses. Education only, not medical advice.',
+    canonicalPath: '/',
+  });
 });
 
 it('ships a text robots.txt that points at the sitemap', () => {

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions, Image, Platform, TouchableOpacity } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { Link, useRouter } from 'expo-router';
-import Head from 'expo-router/head';
 import { ArrowRight } from 'lucide-react-native';
 import { ANALYTICS_EVENTS, logAnalyticsEvent } from '../../lib/analytics';
 import { isMobileWeb } from '../../lib/utils';
@@ -73,7 +72,6 @@ export default function Welcome() {
 
   return (
     <View style={styles.container} role={isWeb ? 'main' : undefined}>
-      <Head><title>Welcome | SafeDose</title></Head>
       <Image
         source={{ 
           uri: imageError ? FALLBACK_IMAGE : 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&q=80&w=2532'
