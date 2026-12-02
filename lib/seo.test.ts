@@ -25,7 +25,14 @@ it('ships a text robots.txt that points at the sitemap', () => {
 
 it('lists the public routes in the sitemap', () => {
   const xml = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
-  for (const route of ['/', '/dosing-problem', '/pricing', '/privacy', '/terms', '/support', '/changelog']) {
+  for (const route of ['/', '/dosing-problem', '/pricing', '/privacy', '/terms', '/support', '/institutions', '/changelog']) {
     expect(xml).toContain(`<loc>${SITE_URL}${route}</loc>`);
   }
+});
+
+it('provides search metadata for the institutional information page', () => {
+  expect(getSeoMetadata('/institutions')).toEqual({
+    title: 'SafeDose for care and education teams',
+    description: 'Learn how clinics, university health programs, and school nurses can share SafeDose as an educational measurement aid.',
+  });
 });
