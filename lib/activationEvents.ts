@@ -8,7 +8,7 @@ export const ACTIVATION_EVENTS = {
   SCAN_SUCCESS: 'activation_scan_success',
   MANUAL_ENTRY: 'activation_manual_entry',
   FIRST_DOSE_SAVED: 'activation_first_dose_saved',
-  CHECKOUT_START: 'activation_checkout_start',
+  CHECKOUT_START: 'activation_checkout_started',
 } as const;
 
 export type ActivationEventName = (typeof ACTIVATION_EVENTS)[keyof typeof ACTIVATION_EVENTS];
