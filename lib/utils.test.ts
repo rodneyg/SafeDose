@@ -66,6 +66,18 @@ describe('Platform Detection Utils', () => {
       expect(iPhoneMobile).toBe(true);
     });
 
+    it('should detect iPad as mobile', () => {
+      mockWindow('Mozilla/5.0 (iPad; CPU OS 14_6 like Mac OS X) AppleWebKit/605.1.15');
+      const { isMobileDevice: iPadMobile } = require('./utils');
+      expect(iPadMobile).toBe(true);
+    });
+
+    it('should match mobile user agents regardless of letter case', () => {
+      mockWindow('mozilla/5.0 (ipad; cpu os 14_6 like mac os x) applewebkit/605.1.15');
+      const { isMobileDevice: lowerCaseMobile } = require('./utils');
+      expect(lowerCaseMobile).toBe(true);
+    });
+
     it('should detect desktop Chrome as not mobile', () => {
       mockWindow('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36');
       const { isMobileDevice: desktopMobile } = require('./utils');
@@ -84,6 +96,12 @@ describe('Platform Detection Utils', () => {
       mockWindow('Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15', 'web');
       const { isMobileWeb: mobileiOS } = require('./utils');
       expect(mobileiOS).toBe(true);
+    });
+
+    it('should be true for iPad on web platform', () => {
+      mockWindow('Mozilla/5.0 (iPad; CPU OS 14_6 like Mac OS X) AppleWebKit/605.1.15', 'web');
+      const { isMobileWeb: iPadWeb } = require('./utils');
+      expect(iPadWeb).toBe(true);
     });
 
     it('should be false for desktop device on web platform', () => {
