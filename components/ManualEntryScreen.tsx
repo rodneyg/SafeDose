@@ -6,6 +6,7 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
 import { logAnalyticsEvent, ANALYTICS_EVENTS } from '../lib/analytics';
+import { ACTIVATION_EVENTS, trackActivation } from '../lib/activationEvents';
 import { isMobileWeb } from '../lib/utils';
 import CustomProgressBar from '../components/CustomProgressBar';
 import DoseInputStep from '../components/DoseInputStep';
@@ -136,6 +137,7 @@ export default function ManualEntryScreen({
 }: ManualEntryScreenProps) {
   useEffect(() => {
     logAnalyticsEvent(ANALYTICS_EVENTS.MANUAL_ENTRY_STARTED);
+    trackActivation(ACTIVATION_EVENTS.MANUAL_ENTRY);
   }, []); // Empty dependency array ensures this runs only on mount
 
   // Debug: Log the props being received to diagnose "Use Last Dose" prefill issue

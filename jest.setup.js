@@ -41,3 +41,6 @@ jest.mock('expo-router/head', () => ({
 }));
 
 jest.mock('expo-network', () => ({ getNetworkStateAsync: jest.fn().mockResolvedValue({ isConnected: true, isInternetReachable: true }) }));
+
+// Activation events stay offline in tests; suites that assert them set their own sink.
+require('./lib/activationEvents').setActivationSink(() => {});

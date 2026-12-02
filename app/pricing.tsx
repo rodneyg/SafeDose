@@ -7,6 +7,7 @@ import { Link, router, useLocalSearchParams } from "expo-router";
 import PublicLinks from "../components/PublicLinks";
 import UpgradeEmailForm from "../components/UpgradeEmailForm";
 import { logAnalyticsEvent, ANALYTICS_EVENTS } from "../lib/analytics";
+import { ACTIVATION_EVENTS, trackActivation } from "../lib/activationEvents";
 import { useUserProfile } from "../contexts/UserProfileContext";
 import { CheckCircle, Shield, Zap, Clock, LucideIcon } from "lucide-react-native";
 import { getApiBaseUrl } from "../lib/apiBase";
@@ -170,6 +171,7 @@ export default function PricingPage() {
     }
 
     logAnalyticsEvent(ANALYTICS_EVENTS.INITIATE_UPGRADE, { plan: selectedPlan.id });
+    trackActivation(ACTIVATION_EVENTS.CHECKOUT_START, { plan: selectedPlan.id });
     setIsLoading(true);
     setErrorMessage("");
     try {

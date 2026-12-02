@@ -35,7 +35,7 @@ describe('GET /api/health', () => {
     handler({ method: 'GET' }, res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, commit: null });
+    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, scanBackend: { status: 'unconfigured' }, commit: null });
     expect(res.headers['Cache-Control']).toBe('no-store');
   });
 
@@ -46,7 +46,7 @@ describe('GET /api/health', () => {
     handler({ method: 'GET' }, res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual({ ok: true, scanProviderConfigured: true, commit: null });
+    expect(res.body).toEqual({ ok: true, scanProviderConfigured: true, scanBackend: { status: 'configured' }, commit: null });
     expect(res.headers['Cache-Control']).toBe('no-store');
   });
 
@@ -58,7 +58,7 @@ describe('GET /api/health', () => {
 
     handler({ method: 'GET' }, res);
 
-    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, commit: null });
+    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, scanBackend: { status: 'unconfigured' }, commit: null });
   });
 
   it('reports only the first seven characters of the deployed commit SHA', () => {
@@ -68,7 +68,7 @@ describe('GET /api/health', () => {
 
     handler({ method: 'GET' }, res);
 
-    expect(res.body).toEqual({ ok: true, scanProviderConfigured: true, commit: '1234567' });
+    expect(res.body).toEqual({ ok: true, scanProviderConfigured: true, scanBackend: { status: 'configured' }, commit: '1234567' });
   });
 
   it.each([undefined, ''])('reports a null commit when the SHA is %s', commit => {
@@ -78,7 +78,16 @@ describe('GET /api/health', () => {
 
     handler({ method: 'GET' }, res);
 
-    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, commit: null });
+    expect(res.body).toEqual({ ok: true, scanProviderConfigured: false, scanBackend: { status: 'unconfigured' }, commit: null });
+  });
+
+  it('never includes the API key value in the response', () => {
+    process.env.OPENAI_API_KEY = 'unit-test-placeholder';
+    const res = mockRes();
+
+    handler({ method: 'GET' }, res);
+
+    expect(JSON.stringify(res.body)).not.toContain('unit-test-placeholder');
   });
 
   it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'])('rejects %s with the allowed method', method => {

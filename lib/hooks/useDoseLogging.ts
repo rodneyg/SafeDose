@@ -4,6 +4,7 @@ import { addDocWithEnv } from '../firestoreWithEnv';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DoseLog, DoseLogContext } from '../../types/doseLog';
+import { ACTIVATION_EVENTS, trackActivation } from '../activationEvents';
 import { useLogUsageTracking } from './useLogUsageTracking';
 import { compareLogsNewestFirst, resolveDoseTimestamp, sortLogsNewestFirst } from '../doseLogTimestamp';
 
@@ -223,6 +224,7 @@ export function useDoseLogging() {
       await incrementLogsUsed();
       
       console.log('Dose logged successfully:', doseLog.id);
+      if (localDoseCount === 1) trackActivation(ACTIVATION_EVENTS.FIRST_DOSE_SAVED);
       return { success: true, localDoseCount };
     } catch (error) {
       console.error('Error logging dose:', error);
