@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-02-pr-818",
+    "date": "2026-12-02",
+    "title": "SafeDose activation: first-use funnel events and health scan status",
+    "status": "published",
+    "prs": [
+      818
+    ],
+    "sections": {
+      "Improved": [
+        "Track the first-use funnel from landing to first saved dose and checkout start.",
+        "The health check now reports whether the scan backend is configured."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-815",
     "date": "2026-12-02",
     "title": "Match non-mass dose units across casing and spaces",
