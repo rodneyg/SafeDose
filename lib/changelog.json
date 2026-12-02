@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-02-pr-793",
+    "date": "2026-12-02",
+    "title": "Guard CSV formulas after invisible prefixes",
+    "status": "published",
+    "prs": [
+      793
+    ],
+    "sections": {
+      "Fixed": [
+        "Guard CSV formula text after invisible Unicode prefixes."
+      ]
+    }
+  },
+  {
     "id": "2026-11-30-pr-779",
     "date": "2026-11-30",
     "title": "T-99484123229959212179546370: Refresh protocol preview clock",
