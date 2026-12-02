@@ -311,7 +311,7 @@ export default function NewDoseScreen() {
 
   const handleIntroScanPress = (arm?: MobileScanCtaArm) => {
     mobileScanArm.current = arm;
-    if (offline || scanServiceHealth !== 'available') handleSetScreenStep('manualEntry');
+    if (offline) handleSetScreenStep('manualEntry');
     else doseCalculator.handleScanNavigation();
   };
 
@@ -808,7 +808,7 @@ export default function NewDoseScreen() {
   };
 
   const handleScanAttempt = async () => {
-    if (offline || scanServiceHealth !== 'available') {
+    if (offline) {
       setScanError(SCAN_UNAVAILABLE_MESSAGE);
       setManualStep('dose');
       setScreenStep('manualEntry');
