@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-02-pr-803",
+    "date": "2026-12-02",
+    "title": "test: cover sign-up prompt cooldown expiry",
+    "status": "published",
+    "prs": [
+      803
+    ],
+    "sections": {
+      "Improved": [
+        "Test actual sign-up prompt visibility at dismissal cooldown expiry."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-799",
     "date": "2026-12-02",
     "title": "Add soft monetization wall for AI scan",
