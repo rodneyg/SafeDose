@@ -170,10 +170,9 @@ export function useLogUsageTracking() {
       plan: logUsageData.plan
     });
     
-    // ULTRA-AGGRESSIVE SAFETY CHECK: Always allow the first 10 logs to prevent ANY false positives
-    // This ensures new users will never see inappropriate limit modals
-    if (logUsageData.logsUsed <= 10) {
-      console.log('[useLogUsageTracking] 🛡️ ULTRA-SAFETY CHECK: User has low usage count:', logUsageData.logsUsed, '- allowing to completely prevent false positives');
+    // Allow another save only while the account remains below its configured limit.
+    if (logUsageData.logsUsed < logUsageData.limit) {
+      console.log('[useLogUsageTracking] User has log capacity remaining:', logUsageData.logsUsed);
       return true;
     }
 
@@ -250,9 +249,8 @@ export function useLogUsageTracking() {
           return true;
         }
         
-        // ADDITIONAL ULTRA-SAFETY CHECK: Never block users with low usage  
-        if (newLogUsageData.logsUsed <= 10) {
-          console.log('[useLogUsageTracking] 🛡️ ADDITIONAL ULTRA-SAFETY: Low usage count, allowing to prevent false positive:', newLogUsageData.logsUsed);
+        if (newLogUsageData.logsUsed < newLogUsageData.limit) {
+          console.log('[useLogUsageTracking] Verified log capacity remaining:', newLogUsageData.logsUsed);
           return true;
         }
 
