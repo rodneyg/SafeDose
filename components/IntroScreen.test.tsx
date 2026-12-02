@@ -108,6 +108,25 @@ describe('IntroScreen', () => {
     expect(mockSetScreenStep).not.toHaveBeenCalled();
   });
 
+  it('hides scan promotion and gives an honest manual CTA when scan health fails', () => {
+    const { getByRole, queryByText } = render(
+      <IntroScreen
+        setScreenStep={mockSetScreenStep}
+        resetFullForm={mockResetFullForm}
+        scanAvailable={false}
+      />
+    );
+
+    expect(queryByText('Scan')).toBeNull();
+    expect(queryByText('Upgrade')).toBeNull();
+    expect(getByRole('alert').props.children).toBe(
+      'Photo scan is unavailable right now. Continue with manual entry.',
+    );
+    fireEvent.press(queryByText('Enter dose manually')!);
+    expect(mockResetFullForm).toHaveBeenCalledWith('dose');
+    expect(mockSetScreenStep).toHaveBeenCalledWith('manualEntry');
+  });
+
   it('should call logout function when sign out button is pressed', async () => {
     const { getByTestId } = render(
       <IntroScreen

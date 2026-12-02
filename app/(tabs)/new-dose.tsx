@@ -1,5 +1,6 @@
 import { SCAN_UNAVAILABLE_MESSAGE } from '../../lib/scan/completeOnServer';
 import ScanUnavailableFallback from '../../components/ScanUnavailableFallback';
+import { useScanServiceHealth } from '../../lib/hooks/useScanServiceHealth';
 import { hasScanCapacity } from '../../lib/plans';
 import { mapScanToDoseInputs, type ScanResult } from '../../lib/scan';
 import { parsePlannerPrefill, concentrationFromDose, insulinVolumes, standardVolumes } from '../../lib/dosing';
@@ -47,6 +48,7 @@ type ScreenStep = 'intro' | 'beforeFirstScan' | 'scan' | 'manualEntry' | 'inject
 
 export default function NewDoseScreen() {
   const offline = useWebOffline();
+  const scanServiceHealth = useScanServiceHealth();
   const { user } = useAuth();
   const navigation = useNavigation();
   const { usageData, hasVerifiedUsage, checkUsageLimit, incrementScansUsed } = useUsageTracking();
@@ -309,7 +311,7 @@ export default function NewDoseScreen() {
 
   const handleIntroScanPress = (arm?: MobileScanCtaArm) => {
     mobileScanArm.current = arm;
-    if (offline) handleSetScreenStep('manualEntry');
+    if (offline || scanServiceHealth !== 'available') handleSetScreenStep('manualEntry');
     else doseCalculator.handleScanNavigation();
   };
 
@@ -806,8 +808,10 @@ export default function NewDoseScreen() {
   };
 
   const handleScanAttempt = async () => {
-    if (offline) {
-      setScanError('Photo scans need internet. Use manual entry while offline.');
+    if (offline || scanServiceHealth !== 'available') {
+      setScanError(SCAN_UNAVAILABLE_MESSAGE);
+      setManualStep('dose');
+      setScreenStep('manualEntry');
       return;
     }
     console.log('handleScanAttempt: Called', { isProcessing, scansUsed: usageData.scansUsed, limit: usageData.limit });
@@ -1161,6 +1165,8 @@ export default function NewDoseScreen() {
           onScanLimit={openScanLimit}
           onScanPress={handleIntroScanPress}
           offline={offline}
+          scanAvailable={scanServiceHealth === 'available'}
+          scanHealthChecking={scanServiceHealth === 'checking'}
         />
       )}
       {screenStep === 'beforeFirstScan' && (
@@ -1219,7 +1225,7 @@ export default function NewDoseScreen() {
       {screenStep === 'manualEntry' && scanError && scanError !== SCAN_UNAVAILABLE_MESSAGE && (
         <Text accessibilityRole="alert">{scanError}</Text>
       )}
-      {nudgeKind && user?.uid && (
+      {scanServiceHealth === 'available' && nudgeKind && user?.uid && (
         <UpgradeNudge key={`${user.uid}:${nudgeKind}`} userId={user.uid} kind={nudgeKind} />
       )}
       {screenStep === 'manualEntry' && (

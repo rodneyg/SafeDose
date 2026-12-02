@@ -52,6 +52,8 @@ interface IntroScreenProps {
   onScanPress?: (arm?: MobileScanCtaArm) => void;
   offline?: boolean;
   onScanLimit?: () => void;
+  scanAvailable?: boolean;
+  scanHealthChecking?: boolean;
 }
 
 export default function IntroScreen({
@@ -63,6 +65,8 @@ export default function IntroScreen({
   onScanPress,
   onScanLimit,
   offline = false,
+  scanAvailable = true,
+  scanHealthChecking = false,
 }: IntroScreenProps) {
   const { user, auth, logout, isSigningOut, hasSignedOut } = useAuth();
   const { disclaimerText, profile, isLoading } = useUserProfile();
@@ -74,7 +78,7 @@ export default function IntroScreen({
   const isOutOfScans = !hasScanCapacity(scansUsed, scanLimit);
   const { width } = useWindowDimensions();
   const canEnroll = Platform.OS === 'web' && isMobileScanViewport(width)
-    && !isLoading && !isSigningOut && !offline && !isOutOfScans && Boolean(onScanPress);
+    && !isLoading && !isSigningOut && !offline && scanAvailable && !isOutOfScans && Boolean(onScanPress);
   const [assignedArm, setAssignedArm] = useState<MobileScanCtaArm | null>(null);
   const arm = canEnroll ? assignedArm : null;
   const prominentScan = arm === 'variant';
@@ -90,7 +94,7 @@ export default function IntroScreen({
   }, [arm]);
 
   const variant = useFirstScanCopy();
-  const showFirstScanCopy = variant && !isOutOfScans && !offline;
+  const showFirstScanCopy = variant && !isOutOfScans && !offline && scanAvailable;
 
   const [signInFailed, setSignInFailed] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -461,7 +465,7 @@ export default function IntroScreen({
               style={styles.contentScroll}
               contentContainerStyle={[styles.content, isMobileWeb && styles.contentMobile]}
             >
-              {prominentScan && scanButton}
+              {scanAvailable && prominentScan && scanButton}
               <View style={[styles.welcomeContainer, isMobileWeb && styles.welcomeContainerMobile]}>
                 <Syringe color="#6ee7b7" size={64} style={[styles.icon, isMobileWeb && styles.iconMobile]} />
                 {showFirstScanCopy ? (
@@ -479,7 +483,7 @@ export default function IntroScreen({
               </View>
 
               <View style={[styles.actionButtonsContainer, isMobileWeb && styles.actionButtonsContainerMobile]}>
-                {!prominentScan && scanButton}
+                {scanAvailable && !prominentScan && scanButton}
 
                 <TouchableOpacity
                   style={[
@@ -490,7 +494,7 @@ export default function IntroScreen({
                   onPress={handleManualEntryPress}
                 >
                   <Pill color="#fff" size={20} />
-                  <Text style={styles.buttonText}>Manual</Text>
+                  <Text style={styles.buttonText}>{scanAvailable || scanHealthChecking ? 'Manual' : 'Enter dose manually'}</Text>
                 </TouchableOpacity>
 
                 {hasLastDose && (
@@ -537,7 +541,13 @@ export default function IntroScreen({
                 <Text style={styles.reconstitutionLinkText}>Plan Reconstitution</Text>
               </TouchableOpacity>
 
-              <View style={styles.scanStatusContainer}>
+              {!scanAvailable && !scanHealthChecking && (
+                <Text accessibilityRole="alert" style={styles.scanStatusText}>
+                  Photo scan is unavailable right now. Continue with manual entry.
+                </Text>
+              )}
+
+              {scanAvailable && <View style={styles.scanStatusContainer}>
                 <Text style={styles.scanStatusText} onPress={handleUpgradePress} accessibilityRole="link" accessibilityHint="View plans and get more scans">
                   {(() => {
                     if (scanLimit < 0 || scanLimit === Infinity) return 'You have unlimited scans.';
@@ -552,7 +562,7 @@ export default function IntroScreen({
                     </Text>
                   )}
                 </Text>
-              </View>
+              </View>}
 
               <View style={styles.disclaimerContainer}>
                 <View style={styles.disclaimerIconContainer}>
