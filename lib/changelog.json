@@ -29,6 +29,20 @@
     }
   },
   {
+    "id": "2026-12-02-pr-811",
+    "date": "2026-12-02",
+    "title": "Remove friction for first dose calculation",
+    "status": "published",
+    "prs": [
+      811
+    ],
+    "sections": {
+      "Fixed": [
+        "Manual entry now blocks a zero, negative or non-numeric solution volume and shows \"Enter a solution volume greater than zero.\""
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-805",
     "date": "2026-12-02",
     "title": "Keep saved dosing presets working with invalid stored entries",
