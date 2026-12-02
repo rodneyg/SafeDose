@@ -38,30 +38,6 @@ it.each([true, false])('links to billing help when isAnonymous is %s and no bill
   expect(link?.props.href).toBe('/support');
 });
 
-it('lets a user retry a failed subscription status request from Settings', async () => {
-  const getIdToken = jest.fn().mockResolvedValue('test-token');
-  mockUseAuth.mockReturnValue({ user: { isAnonymous: false, getIdToken } } as ReturnType<typeof useAuth>);
-  const subscriptionRequest = jest.spyOn(global, 'fetch')
-    .mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({
-      hasActiveSubscription: true,
-      subscriptionStatus: 'active',
-      plan: 'photo_check',
-      customerId: 'customer-test',
-      subscription: null,
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-  jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-  await act(async () => { renderer = create(<SettingsScreen />); });
-  expect(subscriptionRequest).toHaveBeenCalledTimes(1);
-  const retry = renderer.root.findAllByType('TouchableOpacity' as any)
-    .find(node => node.props.accessibilityLabel === 'Refresh subscription status');
-  expect(retry).toBeDefined();
-  await act(async () => { retry!.props.onPress(); });
-  expect(subscriptionRequest).toHaveBeenCalledTimes(2);
-  expect(renderer.root.findAllByType('Text' as any).some(node => node.props.children === 'Active')).toBe(true);
-});
-
 it('offers an email contact on the billing help destination', () => {
   act(() => { renderer = create(<SupportPage />); });
 

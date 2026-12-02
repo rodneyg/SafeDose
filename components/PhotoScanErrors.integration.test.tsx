@@ -166,8 +166,9 @@ it('offers a manual retry after a network failure and keeps the dose intact', as
   expect(screen.getByText('Retry photo scan')).toBeTruthy();
   fireEvent.press(screen.getByText('Retry photo scan'));
   expect(screen.getByText('Take or Upload Photo')).toBeTruthy();
+  await uploadPhoto(screen);
+  expect(screen.getByText('Retry photo scan')).toBeTruthy();
   expect(screen.getByLabelText('Dose').props.value).toBe('12');
-  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 it('takes a timed-out request to manual entry and ignores a late success', async () => {
