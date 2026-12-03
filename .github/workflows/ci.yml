@@ -86,6 +86,7 @@ jobs:
       - run: npm run test:dependabot-config
       - run: npm run test:vercel-ignore
       - run: npm run test:rollback
+      - run: node --test scripts/release-readiness.test.mjs
       - run: node --test scripts/publish-changelog.test.mjs
       - run: npm run test:scan-api
       - run: node .github/scripts/check-no-tracked-agent-evidence.js
@@ -125,14 +126,14 @@ jobs:
             coverage/summary.md
           if-no-files-found: error
 
-  # Two deterministic shards keep every Jest suite blocking without one long serial job.
+  # Four deterministic shards keep every Jest suite blocking without one long serial job.
   full-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/2', '2/2']
+        shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       FC_SEED: '1032026'
     steps:
