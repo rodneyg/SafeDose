@@ -17,7 +17,7 @@
     "lint": "expo lint",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "test:dosing": "jest lib/dosing tests/ --runInBand --coverage --collectCoverageFrom='lib/dosing/**/*.ts' --collectCoverageFrom='!lib/dosing/**/__tests__/**'",
+    "test:dosing": "TZ=America/Detroit jest lib/dosing tests/ lib/__tests__/doseLogTimestamp.test.ts --runInBand --coverage --collectCoverageFrom='lib/dosing/**/*.ts' --collectCoverageFrom='!lib/dosing/**/__tests__/**'",
     "typecheck:dose-calculator-props": "tsc -p tsconfig.dose-calculator-props.json",
     "typecheck:dosing": "tsc --noEmit -p tsconfig.dosing.json",
     "eval:vision": "tsc -p tsconfig.vision.json && node .eval-cache/evals/vision/run.js",
