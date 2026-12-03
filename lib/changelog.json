@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-03-pr-826",
+    "date": "2026-12-03",
+    "title": "Reject ambiguous local dose log times during DST",
+    "status": "published",
+    "prs": [
+      826
+    ],
+    "sections": {
+      "Fixed": [
+        "Reject ambiguous local dose-log times and run the DST regression in dosing CI."
+      ]
+    }
+  },
+  {
     "id": "2026-12-02-pr-818",
     "date": "2026-12-02",
     "title": "SafeDose activation: first-use funnel events and health scan status",
