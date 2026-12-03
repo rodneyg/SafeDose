@@ -38,7 +38,24 @@ export function parseLocalDateTimeInput(text: string): string | undefined | null
     && date.getHours() === h && date.getMinutes() === mi;
   // Local clocks can skip times during a DST spring transition. Reject a
   // normalized time rather than silently logging at a different clock time.
-  return sane && date.getSeconds() === 0 ? date.toISOString() : null;
+  if (!sane || date.getSeconds() !== 0) return null;
+
+  // During a fall transition a wall-clock time can map to two instants. The
+  // Date constructor silently chooses one, so reject the ambiguous input
+  // rather than recording a dose at an instant the user did not specify.
+  const offsets = new Set([
+    new Date(date.getTime() - DAY_MS).getTimezoneOffset(),
+    date.getTimezoneOffset(),
+    new Date(date.getTime() + DAY_MS).getTimezoneOffset(),
+  ]);
+  const localAsUtc = Date.UTC(y, mo - 1, d, h, mi);
+  const matchingInstants = Array.from(offsets, (offset) => new Date(localAsUtc + offset * 60_000))
+    .filter((candidate) => candidate.getFullYear() === y
+      && candidate.getMonth() === mo - 1
+      && candidate.getDate() === d
+      && candidate.getHours() === h
+      && candidate.getMinutes() === mi);
+  return matchingInstants.length === 1 ? date.toISOString() : null;
 }
 
 export function timestampErrorMessage(reason: 'invalid' | 'future' | 'too_old'): string {

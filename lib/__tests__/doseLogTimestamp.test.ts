@@ -58,6 +58,10 @@ describe('parseLocalDateTimeInput', () => {
     expect(parseLocalDateTimeInput('2026-03-08 02:30')).toBeNull();
   });
 
+  itInDetroitTimezone('rejects a local time repeated by the fall DST transition', () => {
+    expect(parseLocalDateTimeInput('2026-11-01 01:30')).toBeNull();
+  });
+
   it('returns null for bad or impossible input', () => {
     expect(parseLocalDateTimeInput('11/23/2026')).toBeNull();
     expect(parseLocalDateTimeInput('2026-02-31 08:30')).toBeNull();
