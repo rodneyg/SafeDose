@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-pr-828",
+    "date": "2026-12-04",
+    "title": "Fix SafeDose scan validation for 4 MB images",
+    "status": "published",
+    "prs": [
+      828
+    ],
+    "sections": {
+      "Fixed": [
+        "Prevented large scan image validation from overflowing the regex engine stack."
+      ]
+    }
+  },
+  {
     "id": "2026-12-03-pr-826",
     "date": "2026-12-03",
     "title": "Reject ambiguous local dose log times during DST",
