@@ -69,6 +69,11 @@ export function estimateVialSupply(logs: VialSupplyLog[]): VialSupplyEstimate | 
   let used = new Exact(0);
   let count = 0;
   for (const log of logs) {
+    // Only doses at or before the selected vial's latest dose can belong to
+    // that vial's remaining-supply estimate. A later vial may have the same
+    // label and substance, but its doses must not be subtracted here.
+    if (!Number.isFinite(new Date(log.timestamp).getTime())
+      || new Date(log.timestamp).getTime() > new Date(latest.timestamp).getTime()) continue;
     if (log.medicationInputType !== 'totalAmount' || !sameVial(latest, log)) continue;
     const dose = toVialUnit(log.doseValue, log.unit, vialUnit);
     if (!dose || dose.compare(0) <= 0) return null;

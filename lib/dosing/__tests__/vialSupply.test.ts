@@ -61,6 +61,17 @@ describe('estimateVialSupply', () => {
     expect(over.dosesLeft).toBe(0);
   });
 
+  it('does not subtract later doses from a new vial with the same label', () => {
+    const newest = log({ timestamp: '2026-11-22T10:00:00.000Z' });
+    const older = log({ timestamp: '2026-11-21T10:00:00.000Z' });
+    const futureSameLabel = log({ timestamp: '2026-11-23T10:00:00.000Z' });
+    const result = estimateVialSupply([newest, older, futureSameLabel])!;
+
+    expect(result.amountLeftExact).toBe('4.5');
+    expect(result.dosesLeft).toBe(18);
+    expect(result.loggedDoseCount).toBe(2);
+  });
+
   it('ignores logs from a different substance or vial size', () => {
     const r = estimateVialSupply([log(), log({ substanceName: 'TB-500' }), log({ totalAmount: '10' })])!;
     expect(r.loggedDoseCount).toBe(1);
