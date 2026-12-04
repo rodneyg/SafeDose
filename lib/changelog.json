@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-pr-835",
+    "date": "2026-12-04",
+    "title": "Reject malformed syringe marking lists",
+    "status": "published",
+    "prs": [
+      835
+    ],
+    "sections": {
+      "Fixed": [
+        "Reject malformed and duplicate syringe marking lists before calculating guidance."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-832",
     "date": "2026-12-04",
     "title": "Remove friction in first dose calculation",
