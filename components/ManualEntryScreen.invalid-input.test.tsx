@@ -14,7 +14,7 @@ jest.mock('./PreDoseConfirmationStep', () => 'PreDoseConfirmationStep');
 jest.mock('./FinalResultDisplay', () => 'FinalResultDisplay');
 jest.mock('./DosingPresets', () => 'DosingPresets');
 
-type TestedStep = 'dose' | 'concentrationInput' | 'totalAmountInput' | 'reconstitution';
+type TestedStep = 'dose' | 'medicationSource' | 'concentrationInput' | 'totalAmountInput' | 'reconstitution';
 
 function renderStep(
   manualStep: TestedStep,
@@ -152,5 +152,27 @@ describe('native manual entry input validation', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
     expect(props.handleNextConcentrationInput).not.toHaveBeenCalled();
     expect(screen.UNSAFE_queryByType('FinalResultDisplay' as any)).toBeNull();
+  });
+
+  it('explains how to continue when no vial label format is selected', () => {
+    const { screen, props } = renderStep('medicationSource', '', {
+      medicationInputType: null,
+    });
+
+    expect(screen.getByRole('alert').props.children).toBe(
+      'Select the format shown on your vial label to continue.',
+    );
+    fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    expect(props.handleNextMedicationSource).not.toHaveBeenCalled();
+  });
+
+  it('allows the first-dose flow to continue after a vial label format is selected', () => {
+    const { screen, props } = renderStep('medicationSource', '', {
+      medicationInputType: 'totalAmount',
+    });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    expect(props.handleNextMedicationSource).toHaveBeenCalledTimes(1);
   });
 });
