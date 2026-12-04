@@ -78,6 +78,14 @@ describe('estimateVialSupply', () => {
     expect(estimateVialSupply([log({ doseValue: -1 })])).toBeNull();
   });
 
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    'returns no estimate for a non-finite logged dose (%s)',
+    (doseValue) => {
+      expect(() => estimateVialSupply([log({ doseValue })])).not.toThrow();
+      expect(estimateVialSupply([log({ doseValue })])).toBeNull();
+    },
+  );
+
   it('rejects mass doses for unit-counted vials', () => {
     expect(estimateVialSupply([
       log({ totalAmount: '100', totalAmountUnit: 'units', doseValue: 1, unit: 'mg' }),
