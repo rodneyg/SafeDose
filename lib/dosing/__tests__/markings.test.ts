@@ -2,9 +2,9 @@ import { Exact } from '../exact';
 import { getMarkingGuidance } from '../markings';
 
 describe('getMarkingGuidance', () => {
-  it.each(['10junk,20', '10,,20', '20,10', '-1,10', '10,10'])('rejects malformed or unordered marks %s', (markings) => {
+  it.each(['10junk,20', '10,,20', '-1,10', '10,10'])('rejects malformed or unordered marks %s', (markings) => {
     expect(() => getMarkingGuidance(0.15, 'Standard', markings)).toThrow(
-      'Syringe markings must be finite, non-negative, and strictly increasing.',
+      'Syringe markings must be finite, non-negative, and unique.',
     );
   });
 

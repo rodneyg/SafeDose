@@ -4,10 +4,9 @@ export function getMarkingGuidance(calculatedVolume: number | Exact, syringeType
     const value = m.trim();
     return /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : NaN;
   });
-  if (markings.length === 0 || markings.some((mark, index) =>
-    !Number.isFinite(mark) || mark < 0 || (index > 0 && mark <= markings[index - 1])
-  )) {
-    throw new Error('Syringe markings must be finite, non-negative, and strictly increasing.');
+  if (markings.length === 0 || markings.some((mark) => !Number.isFinite(mark) || mark < 0)
+    || new Set(markings).size !== markings.length) {
+    throw new Error('Syringe markings must be finite, non-negative, and unique.');
   }
   const exactMarking = new Exact(calculatedVolume).mul(syringeType === 'Insulin' ? insulinScale : 1);
   const markingScaleValue = exactMarking.toNumber();
