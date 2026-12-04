@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-pr-837",
+    "date": "2026-12-04",
+    "title": "Return no vial estimate for non-finite dose values",
+    "status": "published",
+    "prs": [
+      837
+    ],
+    "sections": {
+      "Fixed": [
+        "Vial supply estimates now return no result for non-finite dose values."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-835",
     "date": "2026-12-04",
     "title": "Reject malformed syringe marking lists",
