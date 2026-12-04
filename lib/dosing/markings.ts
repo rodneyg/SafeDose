@@ -1,6 +1,14 @@
 import { Exact } from './exact';
 export function getMarkingGuidance(calculatedVolume: number | Exact, syringeType: 'Insulin' | 'Standard', markingsString: string, insulinScale = 100) {
-  const markings = markingsString.split(',').map((m: string) => parseFloat(m));
+  const markings = markingsString.split(',').map((m: string) => {
+    const value = m.trim();
+    return /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : NaN;
+  });
+  if (markings.length === 0 || markings.some((mark, index) =>
+    !Number.isFinite(mark) || mark < 0 || (index > 0 && mark <= markings[index - 1])
+  )) {
+    throw new Error('Syringe markings must be finite, non-negative, and strictly increasing.');
+  }
   const exactMarking = new Exact(calculatedVolume).mul(syringeType === 'Insulin' ? insulinScale : 1);
   const markingScaleValue = exactMarking.toNumber();
 

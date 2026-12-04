@@ -2,6 +2,12 @@ import { Exact } from '../exact';
 import { getMarkingGuidance } from '../markings';
 
 describe('getMarkingGuidance', () => {
+  it.each(['10junk,20', '10,,20', '20,10', '-1,10', '10,10'])('rejects malformed or unordered marks %s', (markings) => {
+    expect(() => getMarkingGuidance(0.15, 'Standard', markings)).toThrow(
+      'Syringe markings must be finite, non-negative, and strictly increasing.',
+    );
+  });
+
   it.each([0.2, 0.2099, 0.21])(
     'omits precision guidance at %s mL when the nearest mark is within 0.01 mL',
     (volume) => {
