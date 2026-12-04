@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-pr-830",
+    "date": "2026-12-04",
+    "title": "test: cover useDoseLogging Firestore failures",
+    "status": "published",
+    "prs": [
+      830
+    ],
+    "sections": {
+      "Improved": [
+        "Added `useDoseLogging` Firestore failure regression coverage."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-828",
     "date": "2026-12-04",
     "title": "Fix SafeDose scan validation for 4 MB images",
