@@ -66,6 +66,13 @@ const doseLogAt = (id: string, timestamp: string): DoseLog => ({
   userId: 'test-user-123',
   timestamp,
 });
+const makeLog = (id: string, timestamp: string, overrides: Partial<DoseLog> = {}): DoseLog => ({
+  ...doseInfo,
+  id,
+  userId: 'test-user-123',
+  timestamp,
+  ...overrides,
+});
 
 describe('useDoseLogging', () => {
   const checkLogUsageLimit = jest.fn();
@@ -743,5 +750,83 @@ describe('useDoseLogging', () => {
       expect(mockAddDocWithEnv).not.toHaveBeenCalled();
       expect(storage.setItem).not.toHaveBeenCalled();
     });
+  });
+
+  it('saves dose locally and reports success when Firestore save fails', async () => {
+    mockAddDocWithEnv.mockRejectedValue(new Error('Firestore unavailable'));
+    const { result } = renderHook(() => useDoseLogging());
+    let response!: Awaited<ReturnType<typeof result.current.logDose>>;
+
+    await act(async () => {
+      response = await result.current.logDose({
+        substanceName: 'Test Medication', doseValue: 10, unit: 'mg', calculatedVolume: 0.5,
+      });
+    });
+
+    expect(response.success).toBe(true);
+    expect(storage.setItem).toHaveBeenCalledWith(storageKey, expect.stringContaining('Test Medication'));
+    expect(mockAddDocWithEnv).toHaveBeenCalledTimes(1);
+    expect(incrementLogsUsed).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith('Error saving dose log to Firestore:', expect.any(Error));
+  });
+
+  it('keeps local deletion when Firestore delete fails', async () => {
+    const local = makeLog('dose-1', '2026-12-03T12:00:00.000Z', { firestoreId: 'remote-1' });
+    storage.getItem.mockResolvedValue(JSON.stringify([local]));
+    mockDeleteDoc.mockRejectedValue(new Error('Firestore unavailable'));
+    const { result } = renderHook(() => useDoseLogging());
+
+    await expect(result.current.deleteDoseLog(local.id)).rejects.toThrow('Firestore unavailable');
+
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.getItem).toHaveBeenCalledWith(storageKey);
+    expect(mockDeleteDoc).toHaveBeenCalledTimes(1);
+    expect(mockDoc).toHaveBeenCalledWith(mockDb, 'dose_logs', 'remote-1');
+    expect(console.error).toHaveBeenCalledWith('Error deleting from Firestore:', expect.any(Error));
+  });
+
+  it('keeps a failed Firestore sync item local and continues syncing later items', async () => {
+    const first = makeLog('first', '2026-12-03T12:00:00.000Z');
+    const second = makeLog('second', '2026-12-02T12:00:00.000Z');
+    storage.getItem.mockResolvedValue(JSON.stringify([first, second]));
+    mockAddDocWithEnv.mockRejectedValueOnce(new Error('Firestore unavailable'))
+      .mockResolvedValueOnce({ id: 'remote-second' } as never);
+    const { result } = renderHook(() => useDoseLogging());
+
+    await act(async () => { await result.current.syncLogsToFirestore(); });
+
+    expect(mockAddDocWithEnv).toHaveBeenCalledTimes(2);
+    expect(storage.setItem).toHaveBeenLastCalledWith(
+      storageKey,
+      expect.stringContaining('remote-second')
+    );
+    expect(console.error).toHaveBeenCalledWith('Error saving dose log to Firestore:', expect.any(Error));
+  });
+
+  it('retains local history when the sync checkpoint write fails after Firestore success', async () => {
+    const local = makeLog('dose-1', '2026-12-03T12:00:00.000Z');
+    storage.getItem.mockResolvedValue(JSON.stringify([local]));
+    storage.setItem.mockRejectedValue(new Error('storage unavailable'));
+    const { result } = renderHook(() => useDoseLogging());
+
+    await act(async () => { await result.current.syncLogsToFirestore(); });
+
+    expect(mockAddDocWithEnv).toHaveBeenCalledTimes(1);
+    expect(storage.setItem).toHaveBeenCalledWith(storageKey, expect.stringContaining('firestore-id'));
+    expect(console.error).toHaveBeenCalledWith('Error syncing logs to Firestore:', expect.any(Error));
+    expect(storage.getItem).toHaveBeenCalledWith(storageKey);
+  });
+
+  it('uploads the same dose again when a successful sync cannot persist its Firestore ID', async () => {
+    const local = makeLog('dose-1', '2026-12-03T12:00:00.000Z');
+    storage.getItem.mockResolvedValue(JSON.stringify([local]));
+    storage.setItem.mockRejectedValue(new Error('storage unavailable'));
+    const { result } = renderHook(() => useDoseLogging());
+
+    await act(async () => { await result.current.syncLogsToFirestore(); });
+    await act(async () => { await result.current.syncLogsToFirestore(); });
+
+    expect(mockAddDocWithEnv).toHaveBeenCalledTimes(2);
+    expect(console.error).toHaveBeenCalledWith('Error syncing logs to Firestore:', expect.any(Error));
   });
 });
