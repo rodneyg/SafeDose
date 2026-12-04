@@ -10,7 +10,7 @@ export function halfLifeHours(value: number | undefined, unit: HalfLifeUnit): nu
 export function estimatedRemaining(logs: readonly DoseLog[], at: Date, value: number | undefined, unit: HalfLifeUnit, outputUnit: string): number | null {
   const hours = halfLifeHours(value, unit);
   if (!hours || !outputUnit.trim()) return null;
-  const factor = (u: string) => u.toLowerCase() === 'mg' ? 1000 : u.toLowerCase() === 'mcg' ? 1 : null;
+  const factor = (u: string) => u.trim().toLowerCase() === 'mg' ? 1000 : u.trim().toLowerCase() === 'mcg' ? 1 : null;
   const target = factor(outputUnit);
   let compatibleDoseFound = false;
   const estimate = logs.reduce((sum, log) => {
