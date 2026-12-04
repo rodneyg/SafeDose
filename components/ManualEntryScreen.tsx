@@ -401,9 +401,12 @@ export default function ManualEntryScreen({
   };
 
   const nativeInputError = !isWeb && !formError ? getNativeInputError() : null;
-  const visibleError = isWeb && manualStep === 'syringe' && !canSubmit
-    ? 'Select a syringe size to calculate.'
-    : formError ?? nativeInputError;
+  const missingRequiredChoice = !canSubmit && manualStep === 'medicationSource'
+    ? 'Select the format shown on your vial label to continue.'
+    : !canSubmit && manualStep === 'syringe'
+      ? 'Select a syringe size to calculate.'
+      : null;
+  const visibleError = formError ?? nativeInputError ?? missingRequiredChoice;
   const stepButtons = (
     <View style={[styles.buttonContainer, isMobileWeb && styles.buttonContainerMobile]}>
       <TouchableOpacity
