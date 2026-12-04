@@ -15,11 +15,13 @@ module.exports = async (req, res) => {
     const { uid, db } = await billingUser(req);
     const account = (await billingRefs(db).account(uid).get()).data();
     const subscription = account?.subscription || null;
+    const hasActiveSubscription = isPaidPlan(account?.plan) &&
+      ['active', 'trialing'].includes(subscription?.status);
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
-      hasActiveSubscription: isPaidPlan(account?.plan),
+      hasActiveSubscription,
       subscriptionStatus: subscription?.status || 'none',
-      plan: account?.plan || 'free',
+      plan: hasActiveSubscription ? account.plan : 'free',
       customerId: account?.customerId || null,
       subscription,
     });

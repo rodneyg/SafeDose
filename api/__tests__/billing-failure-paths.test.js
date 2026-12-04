@@ -120,12 +120,28 @@ describe('get-subscription-status', () => {
 
   it('reports a paid plan from stored account data without calling Stripe', async () => {
     mockGet.mockResolvedValueOnce({ data: () => ({ plan: 'photo_check', customerId: 'cus_fixture', subscription: { status: 'active' } }) });
-    await status(post({ body: { idToken: 'fixture-token' } }), res);
+    await status(post({ body: { idToken: 'fixture-token', hasActiveSubscription: false, plan: 'free' } }), res);
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
       hasActiveSubscription: true, subscriptionStatus: 'active', plan: 'photo_check', customerId: 'cus_fixture',
     }));
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
     expect(Stripe).not.toHaveBeenCalled();
+  });
+
+  it.each(['canceled', 'past_due'])('revokes a stale paid plan with %s subscription status', async subscriptionStatus => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan: 'photo_check',
+      customerId: 'cus_fixture',
+      subscription: { status: subscriptionStatus },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: false,
+      subscriptionStatus,
+      plan: 'free',
+    }));
   });
 
   it('returns a sanitized 503 when storage fails', async () => {
