@@ -35,7 +35,7 @@ history as CSV and show an estimate of doses left in the most recent vial.
 
 4. **Confirmation & Logging**: The user confirms the dose matches their prescription, with optional logging for tracking
 
-The current mobile flow is scaffolding. The end-state is an **eyes-up, real-time verification system** that helps users confirm their materials and execute their provider's prescription accurately.
+The current app supports manual dose entry, optional photo scans, dose history, and reference information. The longer-term goal is an **eyes-up, real-time verification system** that helps users confirm their materials and execute their provider's prescription accurately.
 
 ---
 
