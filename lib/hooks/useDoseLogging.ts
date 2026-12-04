@@ -266,10 +266,8 @@ export function useDoseLogging() {
         mergedLogs.set(log.id, log);
       });
       
-      // Convert back to array and sort by timestamp (most recent first)
-      const allLogs = Array.from(mergedLogs.values()).sort((a, b) => 
-        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-      );
+      // Keep unreadable legacy timestamps last while sorting merged history.
+      const allLogs = sortLogsNewestFirst(Array.from(mergedLogs.values()));
       
       console.log('[useDoseLogging] Final merged logs count:', allLogs.length);
       
