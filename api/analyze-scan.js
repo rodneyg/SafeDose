@@ -3,7 +3,8 @@ const { createRateLimit, WINDOW_MS } = require('../lib/apiRateLimit');
 const { buildScanRequest } = require('../lib/scan/request');
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const IMAGE_DATA_URL = /^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\s]+)$/i;
+const IMAGE_DATA_URL_HEADER = /^data:image\/(jpeg|jpg|png|webp|gif);base64$/i;
+const BASE64_PAYLOAD = /^[A-Za-z0-9+/]*={0,2}$/;
 
 const RATE_LIMIT_REQUESTS = 10;
 const allowRequest = createRateLimit(RATE_LIMIT_REQUESTS, 'Too many scan requests. Please try again later.');
@@ -73,11 +74,19 @@ function validateImage(image) {
   if (typeof image !== 'string' || !image) {
     return 'An image is required.';
   }
-  const match = image.trim().match(IMAGE_DATA_URL);
-  if (!match) {
+  const dataUrl = image.trim();
+  const comma = dataUrl.indexOf(',');
+  if (comma < 0 || !IMAGE_DATA_URL_HEADER.test(dataUrl.slice(0, comma))) {
     return 'Image must be a data:image URL with a supported type (jpeg, png, webp, or gif).';
   }
-  const b64 = match[2].replace(/\s+/g, '');
+  const b64 = dataUrl.slice(comma + 1).replace(/\s+/g, '');
+  const maxBase64Chars = Math.ceil(MAX_IMAGE_BYTES / 3) * 4;
+  if (b64.length > maxBase64Chars) {
+    return 'Image exceeds the 4 MB upload limit.';
+  }
+  if (!BASE64_PAYLOAD.test(b64)) {
+    return 'Image must be a data:image URL with a supported type (jpeg, png, webp, or gif).';
+  }
   const padding = (b64.match(/=+$/) || [''])[0].length;
   const bytes = Math.floor((b64.length * 3) / 4) - padding;
   if (bytes <= 0 || bytes > MAX_IMAGE_BYTES) {
