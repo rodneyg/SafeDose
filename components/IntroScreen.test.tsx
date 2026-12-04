@@ -7,6 +7,8 @@ import { useUserProfile } from '../contexts/UserProfileContext';
 import { useUsageTracking } from '../lib/hooks/useUsageTracking';
 import { useRouter } from 'expo-router';
 
+const mockLogAnalytics = jest.fn();
+
 const mockGetDoseLogHistory = jest.fn();
 
 jest.mock('../lib/hooks/useDoseLogging', () => ({
@@ -18,6 +20,10 @@ jest.mock('../contexts/AuthContext');
 jest.mock('../contexts/UserProfileContext');
 jest.mock('../lib/hooks/useUsageTracking');
 jest.mock('expo-router');
+jest.mock('../lib/analytics', () => ({
+  logAnalyticsEvent: mockLogAnalytics,
+  ANALYTICS_EVENTS: { MANUAL_MODE_CHOSEN: 'manual_mode_chosen' },
+}));
 jest.mock('react-native-reanimated', () => ({
   FadeIn: {
     duration: () => ({}),
@@ -123,6 +129,8 @@ describe('IntroScreen', () => {
       'Photo scan is unavailable right now. Enter the values by hand.',
     );
     fireEvent.press(queryByText('Enter dose manually')!);
+    expect(mockLogAnalytics).toHaveBeenCalledTimes(1);
+    expect(mockLogAnalytics).toHaveBeenCalledWith('manual_mode_chosen');
     expect(mockResetFullForm).toHaveBeenCalledWith('dose');
     expect(mockSetScreenStep).toHaveBeenCalledWith('manualEntry');
   });

@@ -25,6 +25,20 @@ These are selected custom events. See [the event constants](../lib/analytics.ts)
 
 The client defines `upgrade_success` and `downgrade_plan` without emitting them.
 
+### Upgrade Funnel Events
+
+These funnel events carry no parameters, health data, or personally identifiable information.
+
+| Event | Fires once when |
+| --- | --- |
+| `scan_limit_reached` | A scan attempt is stopped because the scan allowance is exhausted. |
+| `upgrade_modal_shown` | The scan limit upgrade modal becomes visible. |
+| `pricing_viewed` | The pricing screen mounts. |
+| `checkout_started` | SafeDose receives a valid hosted checkout URL and is about to open it. |
+| `checkout_success` | Server validation first confirms that the checkout session is active. |
+| `checkout_canceled` | The pricing screen loads from the hosted checkout cancel return URL. |
+| `manual_mode_chosen` | The user presses the Manual option on the new dose intro screen. |
+
 ### Scan Usage Events
 - **scan_attempt**: Logged when user attempts a scan
 - **scan_success**: Logged on successful scan completion

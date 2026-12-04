@@ -20,6 +20,7 @@ export default function LimitModal({ visible, isAnonymous, isPremium = false, on
 
   React.useEffect(() => {
     if (visible) {
+      logAnalyticsEvent(ANALYTICS_EVENTS.UPGRADE_MODAL_SHOWN);
       logAnalyticsEvent(ANALYTICS_EVENTS.LIMIT_MODAL_VIEW);
     }
   }, [visible]);

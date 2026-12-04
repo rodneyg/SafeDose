@@ -3,11 +3,16 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import LimitModal from './LimitModal';
 
+const mockLogAnalytics = jest.fn();
+
 jest.mock('expo-router', () => {
   const router = { push: jest.fn() };
   return { router, useRouter: () => router, Link: 'Link' };
 });
-jest.mock('../lib/analytics', () => ({ logAnalyticsEvent: jest.fn(), ANALYTICS_EVENTS: {} }));
+jest.mock('../lib/analytics', () => ({
+  logAnalyticsEvent: mockLogAnalytics,
+  ANALYTICS_EVENTS: { UPGRADE_MODAL_SHOWN: 'upgrade_modal_shown', LIMIT_MODAL_VIEW: 'limit_modal_view' },
+}));
 
 const originalFetch = global.fetch;
 const mockFetch = jest.fn();
@@ -21,6 +26,17 @@ beforeEach(() => {
 });
 
 afterEach(() => { global.fetch = originalFetch; });
+
+it('tracks the upgrade modal once when it becomes visible', () => {
+  const { rerender } = render(<LimitModal visible={false} isAnonymous onClose={onClose} />);
+  expect(mockLogAnalytics).not.toHaveBeenCalled();
+
+  rerender(<LimitModal visible isAnonymous onClose={onClose} />);
+  rerender(<LimitModal visible isAnonymous onClose={onClose} />);
+
+  expect(mockLogAnalytics.mock.calls.filter(([event]) => event === 'upgrade_modal_shown')).toHaveLength(1);
+  expect(mockLogAnalytics).toHaveBeenCalledWith('upgrade_modal_shown');
+});
 
 it.each([true, false])('lets guests and Google users opt in only on explicit submit (%s)', async isAnonymous => {
   mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ enabled: true }) })

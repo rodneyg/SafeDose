@@ -2,10 +2,31 @@ import { logEvent, setUserProperties } from 'firebase/analytics';
 import { isPreviewEnvironment } from './environment';
 import { getAnalyticsInstance } from './firebase';
 import {
+  ANALYTICS_EVENTS,
   logAnalyticsEvent,
   setAnalyticsUserProperties,
   setPersonalizationUserProperties,
 } from './analytics';
+
+it('defines the privacy-safe upgrade funnel event names', () => {
+  expect([
+    ANALYTICS_EVENTS.SCAN_LIMIT_REACHED,
+    ANALYTICS_EVENTS.UPGRADE_MODAL_SHOWN,
+    ANALYTICS_EVENTS.PRICING_VIEWED,
+    ANALYTICS_EVENTS.CHECKOUT_STARTED,
+    ANALYTICS_EVENTS.CHECKOUT_SUCCESS,
+    ANALYTICS_EVENTS.CHECKOUT_CANCELED,
+    ANALYTICS_EVENTS.MANUAL_MODE_CHOSEN,
+  ]).toEqual([
+    'scan_limit_reached',
+    'upgrade_modal_shown',
+    'pricing_viewed',
+    'checkout_started',
+    'checkout_success',
+    'checkout_canceled',
+    'manual_mode_chosen',
+  ]);
+});
 
 jest.mock('firebase/analytics', () => ({
   logEvent: jest.fn(),

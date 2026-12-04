@@ -4,6 +4,7 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
 import { useAuth } from '../contexts/AuthContext';
 import { billingRequest } from '../lib/subscriptionStatus';
+import { ANALYTICS_EVENTS, logAnalyticsEvent } from '../lib/analytics';
 
 type CheckoutStatus = 'pending' | 'active' | 'failed' | 'inactive';
 const messages = {
@@ -20,6 +21,7 @@ export default function SuccessScreen() {
   const { user } = useAuth();
   const [status, setStatus] = useState<keyof typeof messages>('loading');
   const [attempt, setAttempt] = useState(0);
+  const successLogged = React.useRef(false);
 
   useEffect(() => {
     if (!user || user.isAnonymous || typeof session_id !== 'string') {
@@ -31,7 +33,13 @@ export default function SuccessScreen() {
     setStatus('loading');
     billingRequest<{ status: CheckoutStatus }>(user, 'validate-session', { session_id }, controller.signal)
       .then(result => {
-        if (!controller.signal.aborted) setStatus(result.status);
+        if (!controller.signal.aborted) {
+          setStatus(result.status);
+          if (result.status === 'active' && !successLogged.current) {
+            successLogged.current = true;
+            logAnalyticsEvent(ANALYTICS_EVENTS.CHECKOUT_SUCCESS);
+          }
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setStatus('unavailable');

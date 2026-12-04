@@ -66,7 +66,7 @@ type PricingPlan = (typeof pricingPlansData)[number];
 export default function PricingPage() {
   const { profile } = useUserProfile();
   const { user } = useAuth();
-  const { offer } = useLocalSearchParams<{ offer?: string }>();
+  const { offer, checkout } = useLocalSearchParams<{ offer?: string; checkout?: string }>();
   const isWeb = Platform.OS === 'web';
   
   // Animation refs
@@ -120,9 +120,11 @@ export default function PricingPage() {
     pricingViewLogged.current = true;
     const arm = isWeb ? assignPricingDefault() : null;
     setPricingDefault(arm);
+    logAnalyticsEvent(ANALYTICS_EVENTS.PRICING_VIEWED);
     logAnalyticsEvent(ANALYTICS_EVENTS.VIEW_PRICING_PAGE);
+    if (checkout === 'canceled') logAnalyticsEvent(ANALYTICS_EVENTS.CHECKOUT_CANCELED);
     if (arm) logAnalyticsEvent(pricingEvent(arm, 'view'));
-  }, [isWeb]);
+  }, [checkout, isWeb]);
 
   const selectPlan = (plan: PricingPlan) => {
     setChosenPlan(plan);
@@ -181,10 +183,11 @@ export default function PricingPage() {
       const { url } = await billingRequest<{ sessionId: string; url: string }>(user, 'create-checkout-session', {
         offerKey: selectedPlan.offerKey,
         successUrl: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${origin}/pricing`,
+        cancelUrl: `${origin}/pricing?checkout=canceled`,
         hasTrial: selectedPlan.hasTrial,
       });
       const checkoutUrl = checkoutHttpsUrl(url);
+      logAnalyticsEvent(ANALYTICS_EVENTS.CHECKOUT_STARTED);
 
       if (pricingDefault) {
         logAnalyticsEvent(pricingEvent(pricingDefault, 'checkout_start'), { plan: selectedPlan.offerKey });
