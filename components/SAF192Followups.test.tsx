@@ -83,6 +83,12 @@ it.each(['concentration', 'totalAmount'])('progress counts each actual screen on
   });
 });
 
+it('keeps the mobile birth date skip action at least 44 points tall', () => {
+  const source = readFileSync(join(__dirname, '../app/onboarding/age.tsx'), 'utf8');
+  const mobileStyle = source.match(/skipButtonMobile:\s*\{([^}]*)\}/)?.[1] || '';
+  expect(mobileStyle).toMatch(/minHeight:\s*44/);
+});
+
 it.each([
   [Welcome, 'Start demo'], [BirthDateCollection, 'Skip birth date entry'], [ChildSafety, 'Continue to app'],
 ])('onboarding navigation does not generate a PUSH router key for %p', (Screen, label) => {
