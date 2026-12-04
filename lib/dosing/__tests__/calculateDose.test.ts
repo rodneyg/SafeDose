@@ -75,6 +75,14 @@ describe('input validation and order', () => {
       expect(dose({ concentration, totalAmount: 5, solutionVolume: '2' }).calculatedConcentration).toBe(2.5);
     }
   });
+  it.each([
+    ['mg', 'mg/ml', 0.009999, 1, 0.01],
+    ['mcg', 'mcg/ml', 0.999999, 1, 1],
+  ] as const)('rejects a derived concentration just below its low threshold: %s', (unit, concentrationUnit, totalAmount, solutionVolume, doseValue) => {
+    const result = dose({ unit, concentrationUnit, concentration: null, totalAmount, solutionVolume: String(solutionVolume), doseValue });
+    expect(result.calculationError).toContain('is extremely low. Please verify the total amount');
+  });
+
   it('low derived mg concentration', () => {
     expect(dose({ concentration: null, totalAmount: 0.01, solutionVolume: '2' })).toEqual({
       calculatedVolume: null, recommendedMarking: null, calculatedConcentration: null,
