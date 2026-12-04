@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-pr-844",
+    "date": "2026-12-04",
+    "title": "Trim mass units in dose half-life estimates",
+    "status": "published",
+    "prs": [
+      844
+    ],
+    "sections": {
+      "Fixed": [
+        "Trim whitespace when matching mass units in half-life estimates."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-841",
     "date": "2026-12-04",
     "title": "Keep unreadable dose dates last in merged history",
