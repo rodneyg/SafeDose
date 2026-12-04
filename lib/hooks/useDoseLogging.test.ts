@@ -265,6 +265,21 @@ describe('useDoseLogging', () => {
     expect(console.error).toHaveBeenCalledWith('Error loading dose logs from Firestore:', error);
   });
 
+  it('keeps the newest dose first when a malformed timestamp is interleaved in merged history', async () => {
+    const malformedLog = doseLogAt('unreadable-dose', 'not-a-date');
+    storage.getItem.mockResolvedValueOnce(JSON.stringify([olderLog, malformedLog, newerLog]));
+    mockGetDocs.mockResolvedValueOnce({
+      forEach: () => undefined,
+    } as Awaited<ReturnType<typeof getDocs>>);
+    const { result } = renderHook(() => useDoseLogging());
+
+    await expect(result.current.getDoseLogHistory()).resolves.toEqual([
+      newerLog,
+      olderLog,
+      malformedLog,
+    ]);
+  });
+
   it('keeps local doses and restores cloud-only doses after a Firestore load failure', async () => {
     const cachedDose = { ...olderLog, firestoreId: 'remote-older-dose', notes: 'local note' };
     const cloudCopy = { ...olderLog, notes: 'older cloud note' };
