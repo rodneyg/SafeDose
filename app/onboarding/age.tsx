@@ -545,7 +545,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   skipButtonMobile: {
+    minHeight: 44,
     paddingVertical: 10,
+    justifyContent: 'center',
   },
   skipButtonTextMobile: {
     fontSize: 15,
