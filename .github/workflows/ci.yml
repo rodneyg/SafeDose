@@ -144,7 +144,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run Jest shard ${{ matrix.shard }}
-        run: npm test -- --runInBand --shard=${{ matrix.shard }}
+        run: npm test -- --ci --runInBand --shard=${{ matrix.shard }}
 
   demo-regressions:
     runs-on: ubuntu-latest
