@@ -65,7 +65,8 @@ it('allows upgrade without opting in', async () => {
   render(<LimitModal visible isAnonymous onClose={onClose} getEmailCaptureToken={getEmailCaptureToken} />);
   await screen.findByLabelText('Email address');
   expect(screen.getByText('You’ve used all 3 free scans this month. Keep using manual entry, or get unlimited scans with Photo Scan for $2.99/month.')).toBeTruthy();
-  fireEvent.press(screen.getByText('View Photo Scan'));
+  expect(screen.getByText('Keep using manual mode')).toBeTruthy();
+  fireEvent.press(screen.getByText('Upgrade'));
   expect(router.push).toHaveBeenCalledWith('/pricing');
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(getEmailCaptureToken).not.toHaveBeenCalled();
@@ -86,10 +87,10 @@ it('keeps existing actions when capture is disabled', async () => {
   const json = jest.fn().mockResolvedValue({ enabled: false });
   mockFetch.mockResolvedValueOnce({ ok: true, json });
   render(<LimitModal visible isAnonymous onClose={onClose} getEmailCaptureToken={getEmailCaptureToken} />);
-  await screen.findByText('Cancel');
+  await screen.findByText('Keep using manual mode');
   expect(json).toHaveBeenCalled();
   expect(screen.queryByLabelText('Email address')).toBeNull();
-  fireEvent.press(screen.getByText('Cancel'));
+  fireEvent.press(screen.getByText('Keep using manual mode'));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 

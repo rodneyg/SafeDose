@@ -126,7 +126,7 @@ it('does not redirect while browsing pricing', () => {
 it('states the guest scan allowance and the separate log limit', () => {
   expect(text()).toContain('Photo Scan reads vial and syringe photos to fill in details faster. Check every scanned value.');
   expect(text()).toContain('The calculator stays free');
-  expect(text()).toContain('Guests get 3 free photo scans each month.');
+  expect(text()).toContain('Every Free account, including guests, gets 3 free photo scans each month.');
   expect(text()).toContain('Saved dose logs have a separate monthly limit on Free and Photo Scan.');
   expect(text()).toContain('SafeDose does dosing math as a calculator. It does not replace a clinician or pharmacist.');
 });
