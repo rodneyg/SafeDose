@@ -1,5 +1,33 @@
 [
   {
+    "id": "2026-12-04-pr-841",
+    "date": "2026-12-04",
+    "title": "Keep unreadable dose dates last in merged history",
+    "status": "published",
+    "prs": [
+      841
+    ],
+    "sections": {
+      "Fixed": [
+        "Merged dose history keeps entries with unreadable dates last so they do not hide newer doses."
+      ]
+    }
+  },
+  {
+    "id": "2026-12-04-pr-840",
+    "date": "2026-12-04",
+    "title": "Increase mobile birth date skip target",
+    "status": "published",
+    "prs": [
+      840
+    ],
+    "sections": {
+      "Improved": [
+        "Increased the mobile birth date skip button's touch target for easier tapping."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-837",
     "date": "2026-12-04",
     "title": "Return no vial estimate for non-finite dose values",
