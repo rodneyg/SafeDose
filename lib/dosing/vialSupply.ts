@@ -56,7 +56,10 @@ function sameVial(a: VialSupplyLog, b: VialSupplyLog): boolean {
  * so a second vial with the same label counts as one vial. It is an estimate only.
  */
 export function estimateVialSupply(logs: VialSupplyLog[]): VialSupplyEstimate | null {
-  const latest = logs[0];
+  // Some legacy or imported logs can have unreadable timestamps. The log
+  // history sorter places those last, so skip them when selecting the newest
+  // vial context rather than letting one malformed entry hide the estimate.
+  const latest = logs.find((log) => Number.isFinite(new Date(log.timestamp).getTime()));
   if (!latest || latest.medicationInputType !== 'totalAmount' || !latest.totalAmountUnit) return null;
   const total = parsePositive(latest.totalAmount);
   if (!total) return null;

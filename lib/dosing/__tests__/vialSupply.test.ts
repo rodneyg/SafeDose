@@ -14,6 +14,17 @@ describe('estimateVialSupply', () => {
     expect(estimateVialSupply([log({ totalAmountUnit: undefined })])).toBeNull();
   });
 
+  it('skips an unreadable timestamp before selecting the newest vial context', () => {
+    const malformed = log({ timestamp: 'not-a-date', totalAmount: undefined, medicationInputType: undefined });
+    const result = estimateVialSupply([malformed, log()]);
+
+    expect(result).toMatchObject({
+      amountLeftExact: '4.75',
+      dosesLeft: 19,
+      loggedDoseCount: 1,
+    });
+  });
+
   it('subtracts one dose from a 5 mg vial exactly', () => {
     const r = estimateVialSupply([log()])!;
     expect(r.amountLeftExact).toBe('4.75');
