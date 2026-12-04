@@ -24,6 +24,7 @@ const MASS_UNITS = ['mg', 'mcg'];
 
 /** Convert an amount to the vial unit, or null when the units cannot be compared. */
 function toVialUnit(value: string | number, from: string, vialUnit: string): Exact | null {
+  if (typeof value === 'number' && !Number.isFinite(value)) return null;
   if (from === vialUnit) return new Exact(value);
   if (MASS_UNITS.includes(from) && MASS_UNITS.includes(vialUnit)) {
     return from === 'mg' ? new Exact(value).mul(1000) : new Exact(value).div(1000);
