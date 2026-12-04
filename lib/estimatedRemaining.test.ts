@@ -16,7 +16,13 @@ test('matches non-mass units without case or surrounding-space differences', () 
   expect(estimatedRemaining([dose(10, 'units', '2026-01-02T00:00:00Z')], at, 24, 'hours', ' UNITS ')).toBe(10);
 });
 test('does not combine different non-mass units', () => {
-  expect(estimatedRemaining([dose(10, 'units', '2026-01-02T00:00:00Z')], at, 24, 'hours', 'mL')).toBe(0);
+  expect(estimatedRemaining([dose(10, 'units', '2026-01-02T00:00:00Z')], at, 24, 'hours', 'mL')).toBeNull();
+});
+test('does not report an estimate without a usable output unit or compatible dose', () => {
+  const logs = [dose(10, 'mg', '2026-01-01T00:00:00Z')];
+  expect(estimatedRemaining(logs, at, 24, 'hours', '')).toBeNull();
+  expect(estimatedRemaining(logs, at, 24, 'hours', 'units')).toBeNull();
+  expect(estimatedRemaining([dose(10, 'mg', '2026-01-03T00:00:00Z')], at, 24, 'hours', 'mg')).toBeNull();
 });
 test.each([undefined, 0, -1, NaN])('missing or invalid half-life %s hides estimate', value => {
   expect(estimatedRemaining([], at, value, 'hours', 'mg')).toBeNull();
