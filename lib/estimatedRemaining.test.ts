@@ -15,6 +15,9 @@ test('converts days and mass units without combining incompatible units', () => 
 test('matches non-mass units without case or surrounding-space differences', () => {
   expect(estimatedRemaining([dose(10, 'units', '2026-01-02T00:00:00Z')], at, 24, 'hours', ' UNITS ')).toBe(10);
 });
+test('matches mass units without case or surrounding-space differences', () => {
+  expect(estimatedRemaining([dose(10, ' MG ', '2026-01-02T00:00:00Z')], at, 24, 'hours', ' mg ')).toBe(10);
+});
 test('does not combine different non-mass units', () => {
   expect(estimatedRemaining([dose(10, 'units', '2026-01-02T00:00:00Z')], at, 24, 'hours', 'mL')).toBeNull();
 });
