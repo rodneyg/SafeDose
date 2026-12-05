@@ -108,11 +108,17 @@ export function parseScanModelOutput(raw: string): ScanResult {
   };
 }
 
-/** Shared orchestration with an injected transport or recorded response; no network/client dependency. */
-export async function readScan(image: string, source: {
+/**
+ * Completion boundary for scan reads. Production can provide its server transport,
+ * while tests and evaluations can replay a recorded response without credentials.
+ */
+export interface ScanCompletionSource {
   modelOutput?: string;
   complete?: (request: ReturnType<typeof buildScanRequest>) => Promise<string>;
-}): Promise<ScanResult> {
+}
+
+/** Build and parse a scan request through the supplied completion boundary. */
+export async function readScan(image: string, source: ScanCompletionSource): Promise<ScanResult> {
   if (source.modelOutput !== undefined) return parseScanModelOutput(source.modelOutput);
   if (!source.complete) throw new Error('readScan requires a model output or injected completion transport.');
   return parseScanModelOutput(await source.complete(buildScanRequest(image)));
