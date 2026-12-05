@@ -158,3 +158,33 @@ it('recovers with server scan counts after cached storage errors', async () => {
   expect(usage.usageData).toMatchObject({ scansUsed: 1, plan: 'free', limit: 3, lastReset });
   expect(warn).toHaveBeenCalledWith('Could not read cached scan usage.');
 });
+
+it('keeps a guest server scan limit after the local usage cache is cleared', async () => {
+  mockUser = { uid: 'member', isAnonymous: true };
+  mockAuth.currentUser = mockUser;
+  const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
+  (getDoc as jest.Mock).mockResolvedValue({
+    metadata: { fromCache: false },
+    data: () => ({ scansUsed: 3, lastReset }),
+  });
+  await act(async () => { tree = create(<Probe />); });
+
+  await act(async () => { await expect(usage.checkUsageLimit()).resolves.toBe(false); });
+
+  expect(usage.usageData).toMatchObject({ scansUsed: 3, limit: 3, plan: 'free' });
+});
+
+it('retains migrated guest scan counts when the account server count is lower', async () => {
+  const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify({ scansUsed: 3, lastReset }));
+  (getDoc as jest.Mock).mockResolvedValue({
+    metadata: { fromCache: false },
+    data: () => ({ scansUsed: 1, lastReset }),
+  });
+  await act(async () => { tree = create(<Probe />); });
+
+  await act(async () => { await expect(usage.checkUsageLimit()).resolves.toBe(false); });
+
+  expect(usage.usageData).toMatchObject({ scansUsed: 3, limit: 3, plan: 'free' });
+});

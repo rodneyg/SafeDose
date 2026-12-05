@@ -44,6 +44,21 @@ describe('guest dose log transfer', () => {
     expect(storage.setItem).toHaveBeenLastCalledWith('dose_logs_account-uid', JSON.stringify([dose('guest', '2026-01-01T00:00:00Z', 'account-uid')]));
   });
 
+  it('carries current month guest scans into the signed in device allowance', async () => {
+    const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+    storage.getItem.mockImplementation(async key => {
+      if (key === PENDING_GUEST_DOSE_UID_KEY) return 'guest-uid';
+      if (key === 'usage_guest-uid') return JSON.stringify({ scansUsed: 2, lastReset });
+      if (key === 'usage_account-uid') return JSON.stringify({ scansUsed: 1, lastReset });
+      return null;
+    });
+
+    await transferGuestDoseLogs(account);
+
+    expect(storage.setItem).toHaveBeenCalledWith('usage_account-uid', JSON.stringify({ scansUsed: 3, lastReset }));
+    expect(storage.removeItem).toHaveBeenCalledWith(PENDING_GUEST_DOSE_UID_KEY);
+  });
+
   it('does not transfer when Firebase auth belongs to a different account', async () => {
     mockGetAuth.mockReturnValue({ currentUser: { uid: 'other-account' } });
     storage.getItem.mockResolvedValue('guest-uid');

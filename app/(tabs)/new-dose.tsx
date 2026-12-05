@@ -2,6 +2,7 @@ import { SCAN_UNAVAILABLE_MESSAGE } from '../../lib/scan/completeOnServer';
 import ScanUnavailableFallback from '../../components/ScanUnavailableFallback';
 import { useScanServiceHealth } from '../../lib/hooks/useScanServiceHealth';
 import { hasScanCapacity } from '../../lib/plans';
+import { acquireScanAttempt } from '../../lib/scanAttemptLock';
 import { mapScanToDoseInputs, type ScanResult } from '../../lib/scan';
 import { parsePlannerPrefill, concentrationFromDose, insulinVolumes, standardVolumes } from '../../lib/dosing';
 import Head from 'expo-router/head';
@@ -803,15 +804,15 @@ export default function NewDoseScreen() {
     }
     console.log('handleScanAttempt: Called', { isProcessing, scansUsed: usageData.scansUsed, limit: usageData.limit });
     
-    // Don't proceed if already processing
-    if (scanAttemptInProgress.current || isProcessing) {
-      console.log('handleScanAttempt: Already processing, ignoring request');
-      return;
-    }
-    
     // A missing guest session is not an exhausted scan allowance.
     if (!user?.uid) {
       setScanError('Could not start the scan. Please try again in a moment.');
+      return;
+    }
+
+    // Don't proceed if already processing
+    if (!acquireScanAttempt(scanAttemptInProgress, isProcessing)) {
+      console.log('handleScanAttempt: Already processing, ignoring request');
       return;
     }
 
@@ -821,7 +822,6 @@ export default function NewDoseScreen() {
     logAnalyticsEvent(ANALYTICS_EVENTS.SCAN_ATTEMPT);
     trackActivation(ACTIVATION_EVENTS.SCAN_START);
     
-    scanAttemptInProgress.current = true;
     setScanNudge(null);
     try {
       const checked: { usage?: ScanUsage } = {};
