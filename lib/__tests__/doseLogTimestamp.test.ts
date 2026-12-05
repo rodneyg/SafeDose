@@ -7,6 +7,10 @@ import {
   timestampErrorMessage,
 } from '../doseLogTimestamp';
 
+// Jest workers inherit TZ from the runner, which is UTC in CI. Set the device
+// timezone before these local-time assertions run so DST cases stay active.
+process.env.TZ = 'America/Detroit';
+
 const now = new Date('2026-11-24T12:00:00.000Z');
 
 describe('resolveDoseTimestamp', () => {
