@@ -47,6 +47,11 @@ it('renders LimitModal and routes an anonymous user to sign in', () => {
   const screen = render(<LimitModal visible isAnonymous onClose={onClose} />);
 
   expect(screen.getByText('Free Scan Limit Reached')).toBeTruthy();
+  expect(screen.getByText('Upgrade')).toBeTruthy();
+  expect(screen.getByText('Keep using manual mode')).toBeTruthy();
+  fireEvent.press(screen.getByText('Keep using manual mode'));
+  expect(onClose).toHaveBeenCalledTimes(1);
+  onClose.mockClear();
   fireEvent.press(screen.getByText('Sign In'));
 
   expect(router.push).toHaveBeenCalledWith('/login');
