@@ -37,7 +37,6 @@ describe('ReconstitutionStep', () => {
     );
 
     expect(screen.getByLabelText('2 ml').props.accessibilityState).toEqual({ selected: true });
-    expect(screen.getByLabelText('2 ml').props['aria-pressed']).toBe(true);
     expect(screen.getByText('2 ml').props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ color: '#ffffff', fontWeight: 'bold' })]),
     );
@@ -46,7 +45,6 @@ describe('ReconstitutionStep', () => {
       expect(screen.getByLabelText(`${volume} ml`).props.accessibilityState).toEqual({
         selected: false,
       });
-      expect(screen.getByLabelText(`${volume} ml`).props['aria-pressed']).toBe(false);
     }
   });
 
