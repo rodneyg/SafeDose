@@ -15,7 +15,10 @@ describe('CustomProgressBar', () => {
       );
 
       expect(screen.getByText(`Step ${currentStep} of ${totalSteps}`)).toBeTruthy();
-      expect(UNSAFE_getAllByType(View)[2]).toHaveStyle({ width: expectedWidth });
+      expect(UNSAFE_getAllByType(View)[2].props.style).toEqual([
+        expect.objectContaining({ height: '100%' }),
+        { width: expectedWidth },
+      ]);
     },
   );
 
@@ -28,6 +31,9 @@ describe('CustomProgressBar', () => {
 
     expect(screen.queryByText('Step 1 of 5')).toBeNull();
     expect(screen.getByText('Step 3 of 5')).toBeTruthy();
-    expect(UNSAFE_getAllByType(View)[2]).toHaveStyle({ width: '60%' });
+    expect(UNSAFE_getAllByType(View)[2].props.style).toEqual([
+      expect.objectContaining({ height: '100%' }),
+      { width: '60%' },
+    ]);
   });
 });
