@@ -42,6 +42,21 @@
     }
   },
   {
+    "id": "2026-12-05-pr-845",
+    "date": "2026-12-05",
+    "title": "fix(pricing): align free scan limit behavior",
+    "status": "published",
+    "prs": [
+      845
+    ],
+    "sections": {
+      "Improved": [
+        "Clarified the Free scan allowance and limit modal choices.",
+        "Preserved the current month guest scan count during sign in."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-844",
     "date": "2026-12-04",
     "title": "Trim mass units in dose half-life estimates",
