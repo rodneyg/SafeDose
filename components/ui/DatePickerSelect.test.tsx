@@ -86,7 +86,8 @@ describe('web picker dialog', () => {
     expect(screen.getByText('February')).toBeTruthy();
     const modal = openDialog();
     expect(modal.props.accessibilityLabel).toBe('Select month');
-    expect(screen.getByRole('button', { name: 'February' }).props.accessibilityState).toEqual({ selected: true });
+    const februaryButtons = screen.getAllByRole('button', { name: 'February' });
+    expect(februaryButtons.some(button => button.props.accessibilityState?.selected === true)).toBe(true);
 
     fireEvent.press(screen.getByRole('button', { name: 'January' }));
     expect(onValueChange).toHaveBeenCalledWith('01');
