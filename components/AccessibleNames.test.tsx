@@ -7,7 +7,7 @@ import ReconstitutionInputMethodStep from './ReconstitutionInputMethodStep';
 import ReconstitutionStep from './ReconstitutionStep';
 
 jest.mock('react-native-picker-select', () => 'NativePicker');
-jest.mock('lucide-react-native', () => ({ ChevronDown: 'ChevronDown' }));
+jest.mock('lucide-react-native', () => ({ ChevronDown: 'ChevronDown', Camera: 'Camera', Edit3: 'Edit3' }));
 jest.mock('../lib/utils', () => ({ isMobileWeb: false }));
 
 it('exposes the selected year in the closed date picker button name', () => {
