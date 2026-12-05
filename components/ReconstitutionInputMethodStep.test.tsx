@@ -1,16 +1,17 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
-import { Text } from 'react-native';
 import ReconstitutionInputMethodStep from './ReconstitutionInputMethodStep';
 
-jest.mock('lucide-react-native', () => ({
-  Camera: ({ color, size }: { color: string; size: number }) => (
-    <Text testID="camera-icon">{`${color}:${size}`}</Text>
-  ),
-  Edit3: ({ color, size }: { color: string; size: number }) => (
-    <Text testID="edit-icon">{`${color}:${size}`}</Text>
-  ),
-}));
+jest.mock('lucide-react-native', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    Camera: ({ color, size }: { color: string; size: number }) =>
+      React.createElement(Text, { testID: 'camera-icon' }, `${color}:${size}`),
+    Edit3: ({ color, size }: { color: string; size: number }) =>
+      React.createElement(Text, { testID: 'edit-icon' }, `${color}:${size}`),
+  };
+});
 
 describe('ReconstitutionInputMethodStep', () => {
   it('shows both methods and reports each selection when scanning is available', () => {
