@@ -25,3 +25,11 @@ it('formats log concentration with original precision and suffixes', () => {
   expect(formatConcentration(10, 'units', 1)).toBe('10 units/mL');
   expect(formatConcentration(1, 'mcg', 3)).toBe('0.333 mcg/mL');
 });
+it('returns null instead of throwing for malformed saved log values', () => {
+  expect(formatDrawToText({ recommendedMarking: 'abc', syringeType: 'Insulin' })).toBeNull();
+  expect(formatDrawToText({ recommendedMarking: '10 units', syringeType: 'Standard' })).toBeNull();
+  expect(formatConcentration(NaN, 'mg', 1)).toBeNull();
+  expect(formatConcentration(Infinity, 'mg', 1)).toBeNull();
+  expect(formatConcentration(1, 'mg', Infinity)).toBeNull();
+  expect(formatConcentration(1, 'mg', NaN)).toBeNull();
+});
