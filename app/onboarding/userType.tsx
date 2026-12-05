@@ -100,8 +100,13 @@ export default function UserTypeSegmentation() {
 
   const handleSkipPersonalization = useCallback(async () => {
     // Record only the decision to skip locally. Do not submit answers or a profile.
+    // Persist completion here as well as in the preceding demo so this shortcut
+    // remains durable if that earlier storage write failed.
     try {
-      await AsyncStorage.setItem('personalizationSkipped', 'true');
+      await AsyncStorage.multiSet([
+        ['personalizationSkipped', 'true'],
+        ['onboardingComplete', 'true'],
+      ]);
       router.replace('/(tabs)/new-dose?startManual=true');
     } catch {
       // Manual entry remains available even if browser storage is unavailable.
