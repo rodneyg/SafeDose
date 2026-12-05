@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DoseLog, DoseLogContext } from '../../types/doseLog';
 import { ACTIVATION_EVENTS, trackActivation } from '../activationEvents';
+import { recordFirstDoseLogged } from '../firstDoseExperiment';
 import { useLogUsageTracking } from './useLogUsageTracking';
 import { compareLogsNewestFirst, resolveDoseTimestamp, sortLogsNewestFirst } from '../doseLogTimestamp';
 
@@ -37,16 +38,9 @@ export function useDoseLogging() {
       logsList.push(...sortedLogs.slice(0, 100));
       
       await AsyncStorage.setItem(storageKey, JSON.stringify(logsList));
+      if (logsList.length === 1) await recordFirstDoseLogged(Date.now());
       console.log('[useDoseLogging] Dose log saved locally:', doseLog.id, 'Total logs:', logsList.length);
       
-      // Verify the save worked by immediately reading it back
-      const verification = await AsyncStorage.getItem(storageKey);
-      if (verification) {
-        const verifiedLogs = JSON.parse(verification);
-        console.log('[useDoseLogging] Verification: saved logs count =', verifiedLogs.length);
-      } else {
-        console.warn('[useDoseLogging] Warning: Verification failed - no data found after save');
-      }
       return logsList.length;
     } catch (error) {
       console.error('[useDoseLogging] Error saving dose log locally:', error);
