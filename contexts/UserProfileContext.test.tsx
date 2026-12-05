@@ -114,6 +114,9 @@ describe('UserProfileProvider', () => {
 
   it('adds the current user ID and saves an authenticated profile to Firebase', async () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { uid: 'user-1', isAnonymous: false } });
+    (getDoc as jest.Mock)
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValue({ exists: () => true });
     tree = await renderProvider();
 
     await act(async () => observed!.saveProfile(profile));
@@ -145,6 +148,9 @@ describe('UserProfileProvider', () => {
 
   it('clears local and Firebase data for a signed-in user', async () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { uid: 'user-1', isAnonymous: false } });
+    (getDoc as jest.Mock)
+      .mockResolvedValueOnce({ exists: () => false })
+      .mockResolvedValue({ exists: () => true });
     tree = await renderProvider();
     await act(async () => observed!.saveProfile(profile));
 
