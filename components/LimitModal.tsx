@@ -70,11 +70,11 @@ export default function LimitModal({ visible, isAnonymous, isPremium = false, on
             )}
             {!isPremium && (
               <TouchableOpacity style={[styles.button, styles.upgradeButton]} onPress={handleUpgrade}>
-                <Text style={styles.buttonText}>View Photo Scan</Text>
+                <Text style={styles.buttonText}>Upgrade</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleCancel}>
-              <Text style={styles.buttonText}>Cancel</Text>
+              <Text style={styles.buttonText}>Keep using manual mode</Text>
             </TouchableOpacity>
           </View>
           {visible && !isPremium && getEmailCaptureToken && (

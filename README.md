@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-05 fix(pricing): align free scan limit behavior
 - 2026-12-05 fix(safedose): resolve TODO and FIXME comments in new-dose.tsx
 - 2026-12-05 fix(safedose): fix Jest suite and web export issues
 - 2026-12-05 test(safedose): add ReconstitutionInputMethodStep unit tests

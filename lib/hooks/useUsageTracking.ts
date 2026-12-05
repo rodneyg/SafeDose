@@ -71,7 +71,10 @@ export function useUsageTracking() {
       isOnline ? readScans(db, account.uid).catch(() => null) : null,
       account.isAnonymous || !isOnline ? null : getSubscriptionStatus(account, signal).catch(() => null),
     ]);
-    const counts = scans ?? await cachedScans(account.uid);
+    const cached = await cachedScans(account.uid);
+    const counts = scans
+      ? { scansUsed: Math.max(scans.scansUsed, cached.scansUsed), lastReset: scans.lastReset }
+      : cached;
     const plan = subscription?.hasActiveSubscription && isPaidPlan(subscription.plan) ? subscription.plan : 'free';
     return {
       uid: account.uid,
