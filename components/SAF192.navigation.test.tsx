@@ -8,7 +8,7 @@ jest.mock('expo-camera', () => ({ CameraView: 'CameraView', useCameraPermissions
 jest.mock('../lib/utils', () => ({ isWeb: false, isMobileWeb: false }));
 const mockLogAnalytics = jest.fn();
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: { SCAN_LIMIT_REACHED: 'scan_limit_reached', REACH_SCAN_LIMIT: 'reach_scan_limit' },
 }));
 jest.mock('../lib/cameraUtils', () => ({}));

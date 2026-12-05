@@ -12,7 +12,7 @@ let mockOffer: string | undefined;
 let mockCheckout: string | undefined;
 
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: {
     VIEW_PRICING_PAGE: 'view_pricing_page',
     PRICING_VIEWED: 'pricing_viewed',
