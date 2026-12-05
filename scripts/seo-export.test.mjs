@@ -13,21 +13,36 @@ test('each sitemap URL exports one set of metadata in its HTML head', () => {
     const file = url.pathname === '/' ? 'index.html' : `${url.pathname.slice(1)}.html`;
     const head = readFileSync(new URL(file, dist), 'utf8').split('</head>', 1)[0];
     const title = head.match(/<title\b[^>]*>([^<]+)<\/title>/)?.[1];
+    const description = head.match(/<meta\b[^>]* name="description"[^>]* content="([^"]+)"/)?.[1];
     assert.ok(title, `${file}: missing title`);
+    assert.ok(description, `${file}: missing description`);
     assert.ok(!titles.has(title), `${file}: duplicate page title ${title}`);
     titles.add(title);
     for (const [pattern, expected] of [
       [/<link\b[^>]* rel="canonical"[^>]* href="([^"]+)"/g, url.href],
       [/<meta\b[^>]* property="og:title"[^>]* content="([^"]+)"/g, title],
+      [/<meta\b[^>]* property="og:description"[^>]* content="([^"]+)"/g, description],
       [/<meta\b[^>]* name="twitter:title"[^>]* content="([^"]+)"/g, title],
+      [/<meta\b[^>]* name="twitter:description"[^>]* content="([^"]+)"/g, description],
       [/<meta\b[^>]* property="og:url"[^>]* content="([^"]+)"/g, url.href],
       [/<meta\b[^>]* property="og:image"[^>]* content="([^"]+)"/g, `${url.origin}/icons/icon-512.png`],
+      [/<meta\b[^>]* name="twitter:image"[^>]* content="([^"]+)"/g, `${url.origin}/icons/icon-512.png`],
+      [/<meta\b[^>]* property="og:type"[^>]* content="([^"]+)"/g, 'website'],
+      [/<meta\b[^>]* property="og:site_name"[^>]* content="([^"]+)"/g, 'SafeDose'],
       [/<meta\b[^>]* name="twitter:card"[^>]* content="([^"]+)"/g, 'summary'],
     ]) {
       assert.deepEqual([...head.matchAll(pattern)].map(([, value]) => value), [expected], file);
     }
     assert.equal([...head.matchAll(/<meta\b[^>]* name="description"[^>]* content="[^"]+"/g)].length, 1, file);
   }
+});
+
+test('crawler files publish the sitemap and reference an existing share image', () => {
+  const robots = readFileSync(new URL('robots.txt', dist), 'utf8');
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.match(robots, /^Allow: \/$/m);
+  assert.match(robots, /^Sitemap: https:\/\/safedose\.rodneygainous\.com\/sitemap\.xml$/m);
+  assert.ok(existsSync(new URL('icons/icon-512.png', dist)), 'missing social share image');
 });
 
 test('the public welcome route exports complete landing metadata with the root canonical', () => {
