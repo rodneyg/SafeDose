@@ -1,21 +1,23 @@
 import { Tabs } from 'expo-router';
 import { Camera, History, BookOpen, Settings } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
+import { AppErrorBoundary } from '../../components/AppErrorBoundary';
 
 export default function TabLayout() {
   console.log('[TabLayout] ========== TAB LAYOUT RENDER ==========');
   console.log('[TabLayout] Rendering tab layout with initialRouteName: new-dose');
 
   return (
-    <Tabs
-      initialRouteName="new-dose"
-      screenOptions={{
-        tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: '#005DBF',
-        tabBarInactiveTintColor: '#62626D',
-        headerShown: false,
-      }}
-    >
+    <AppErrorBoundary>
+      <Tabs
+        initialRouteName="new-dose"
+        screenOptions={{
+          tabBarStyle: styles.tabBar,
+          tabBarActiveTintColor: '#005DBF',
+          tabBarInactiveTintColor: '#62626D',
+          headerShown: false,
+        }}
+      >
       {/* <Tabs.Screen
         name="index"
         options={{
@@ -51,7 +53,8 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
         }}
       />
-    </Tabs>
+      </Tabs>
+    </AppErrorBoundary>
   );
 }
 

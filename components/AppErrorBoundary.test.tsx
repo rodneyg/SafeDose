@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AppErrorBoundary } from './AppErrorBoundary';
 
 function ThrowingChild(): React.ReactElement {
@@ -25,6 +25,27 @@ describe('AppErrorBoundary', () => {
       expect.any(Object),
     );
 
+    consoleError.mockRestore();
+  });
+
+  it('lets the user retry after the render error is gone', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let shouldThrow = true;
+    function RecoveringChild() {
+      if (shouldThrow) throw new Error('temporary render failure');
+      return <>Dose screen restored</>;
+    }
+
+    render(
+      <AppErrorBoundary>
+        <RecoveringChild />
+      </AppErrorBoundary>,
+    );
+
+    shouldThrow = false;
+    fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByText('Dose screen restored')).toBeTruthy();
     consoleError.mockRestore();
   });
 });

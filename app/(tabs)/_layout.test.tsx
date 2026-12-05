@@ -1,0 +1,47 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react-native';
+
+let routeToRender = '';
+
+jest.mock('expo-router', () => {
+  const React = require('react');
+
+  function Tabs({ children }: { children: React.ReactNode }) {
+    const routes = React.Children.toArray(children)
+      .filter(React.isValidElement)
+      .map((child: React.ReactElement<{ name: string }>) => child.props.name);
+
+    if (!routes.includes(routeToRender)) throw new Error(`Missing tab route: ${routeToRender}`);
+    throw new Error(`Render failure in ${routeToRender}`);
+  }
+
+  Tabs.Screen = () => null;
+  return { Tabs };
+});
+
+jest.mock('lucide-react-native', () => ({
+  Camera: () => null,
+  History: () => null,
+  BookOpen: () => null,
+  Settings: () => null,
+}));
+
+import TabLayout from './_layout';
+
+describe('tab route error boundary coverage', () => {
+  const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+  afterAll(() => consoleError.mockRestore());
+
+  it.each(['new-dose', 'reference', 'logs', 'settings'])(
+    'shows recovery UI when %s throws while rendering',
+    route => {
+      routeToRender = route;
+      render(<TabLayout />);
+
+      expect(screen.getByText('Something went wrong')).toBeTruthy();
+      expect(screen.getByText('Please try again.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    },
+  );
+});
