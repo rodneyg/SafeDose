@@ -18,6 +18,19 @@ interface UserProfileContextType {
 
 const USER_PROFILE_STORAGE_KEY = 'userProfile';
 
+export async function withTimeout<T>(promise: Promise<T>, milliseconds: number, message: string): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error(message)), milliseconds);
+  });
+
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  }
+}
+
 const UserProfileContext = createContext<UserProfileContextType | undefined>(undefined);
 
 export function UserProfileProvider({ children }: { children: React.ReactNode }) {
@@ -206,12 +219,11 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
           const docRef = doc(db, 'userProfiles', loadUserId);
           
           // Create promise with timeout for Firebase operation
-          const firebasePromise = getDoc(docRef);
-          const timeoutPromise = new Promise<never>((_, reject) => {
-            setTimeout(() => reject(new Error('Firebase operation timeout')), 10000); // 10 second timeout for Firebase
-          });
-          
-          const docSnap = await Promise.race([firebasePromise, timeoutPromise]);
+          const docSnap = await withTimeout(
+            getDoc(docRef),
+            10000,
+            'Firebase operation timeout',
+          );
           
           // Check if operation was aborted after Firebase call
           if (controller.signal.aborted || !isCurrentLoad()) {
@@ -293,12 +305,11 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
                 };
                 
                 // Create promise with timeout for backup operation
-                const backupPromise = setDoc(docRef, profileToBackup);
-                const backupTimeoutPromise = new Promise<never>((_, reject) => {
-                  setTimeout(() => reject(new Error('Backup operation timeout')), 5000); // 5 second timeout for backup
-                });
-                
-                await Promise.race([backupPromise, backupTimeoutPromise]);
+                await withTimeout(
+                  setDoc(docRef, profileToBackup),
+                  5000,
+                  'Backup operation timeout',
+                );
                 
                 // Check if operation was aborted after backup
                 if (controller.signal.aborted || !isCurrentLoad()) {
