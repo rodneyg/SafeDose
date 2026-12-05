@@ -35,6 +35,7 @@ export default function TotalAmountInputStep({
             accessibilityRole="radio"
             accessibilityState={{ checked: unit === option }}
             aria-checked={unit === option}
+            style={styles.unitButton}
           >
             <Text style={{ fontWeight: unit === option ? '700' : '400' }}>{option}</Text>
           </TouchableOpacity>
@@ -53,7 +54,7 @@ export default function TotalAmountInputStep({
         placeholder="e.g., 50"
         placeholderTextColor="#9ca3af"
       />
-      {totalAmountHint && <Text style={[styles.helperHint, styles.warningHint]}>{totalAmountHint}</Text>}
+      {totalAmountHint && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.helperHint, styles.warningHint]}>{totalAmountHint}</Text>}
       <Text style={styles.helperText}>
         Enter the total amount of substance in the vial as a number. Unit is '{unit || 'select unit'}'.
 
@@ -74,7 +75,8 @@ const styles = StyleSheet.create({
     marginBottom: 12, // Reduced margin
   },
   label: { fontSize: 14, color: '#000000', marginTop: 10, marginBottom: 6 },
-  input: { backgroundColor: '#FFFFFF', color: '#000000', paddingVertical: 10, paddingHorizontal: 15, borderRadius: 6, fontSize: 15, borderWidth: 1, borderColor: '#E5E5EA', marginBottom: 10, width: '100%' },
+  input: { backgroundColor: '#FFFFFF', color: '#000000', paddingVertical: 10, paddingHorizontal: 15, borderRadius: 6, fontSize: 15, borderWidth: 1, borderColor: '#E5E5EA', marginBottom: 10, width: '100%', minHeight: 44 },
+  unitButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   inputMobile: {
     paddingVertical: 8, // Reduced vertical padding for small screens
     paddingHorizontal: 12, // Reduced horizontal padding

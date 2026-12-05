@@ -33,6 +33,10 @@ export default function ReconstitutionInputMethodStep({
               styles.methodButton,
               selectedMethod === 'scan' && styles.methodButtonSelected,
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Scan vial label"
+            accessibilityState={{ selected: selectedMethod === 'scan' }}
+            aria-pressed={selectedMethod === 'scan'}
             onPress={() => onSelectMethod('scan')}
           >
             <Camera 
@@ -59,6 +63,10 @@ export default function ReconstitutionInputMethodStep({
             styles.methodButton,
             selectedMethod === 'manual' && styles.methodButtonSelected,
           ]}
+          accessibilityRole="button"
+          accessibilityLabel="Enter vial information manually"
+          accessibilityState={{ selected: selectedMethod === 'manual' }}
+          aria-pressed={selectedMethod === 'manual'}
           onPress={() => onSelectMethod('manual')}
         >
           <Edit3 
@@ -118,6 +126,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+    minHeight: 44,
   },
   methodButtonSelected: {
     backgroundColor: '#007AFF',

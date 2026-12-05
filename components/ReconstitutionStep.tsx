@@ -50,10 +50,10 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, color: '#000000', marginTop: 10, marginBottom: 6, textAlign: 'center' },
   labelBold: { fontSize: 15, fontWeight: '600', color: '#000000', marginTop: 12, marginBottom: 8, textAlign: 'center' },
   presetContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 4, marginBottom: 8, width: '100%' },
-  optionButton: { backgroundColor: '#E5E5EA', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 6, minWidth: 60, alignItems: 'center', borderWidth: 1, borderColor: 'transparent' },
+  optionButton: { backgroundColor: '#E5E5EA', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 6, minWidth: 60, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
   selectedOption: { backgroundColor: '#007AFF', borderColor: '#007AFF' },
   buttonText: { color: '#000000', fontSize: 14, fontWeight: '500', textAlign: 'center' },
   selectedButtonText: { color: '#ffffff', fontWeight: 'bold' },
-  input: { backgroundColor: '#FFFFFF', color: '#000000', paddingVertical: 10, paddingHorizontal: 15, borderRadius: 6, fontSize: 15, borderWidth: 1, borderColor: '#E5E5EA', marginBottom: 10, width: '100%' },
+  input: { backgroundColor: '#FFFFFF', color: '#000000', paddingVertical: 10, paddingHorizontal: 15, borderRadius: 6, fontSize: 15, borderWidth: 1, borderColor: '#E5E5EA', marginBottom: 10, width: '100%', minHeight: 44 },
   helperText: { fontSize: 12, color: '#8E8E93', textAlign: 'center', marginTop: 4, marginBottom: 10 },
 });

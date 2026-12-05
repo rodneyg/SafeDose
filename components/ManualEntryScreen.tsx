@@ -452,7 +452,7 @@ export default function ManualEntryScreen({
         <View style={[styles.formWrapper, isMobileWeb && styles.formWrapperMobile, isReviewStep && styles.reviewContent]}>
           {currentStepComponent}
           {visibleError && (
-            <Text accessibilityRole={isWeb || nativeInputError || missingRequiredChoice ? 'alert' : undefined} style={[styles.errorText, isWeb && styles.webErrorText]}>
+            <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={[styles.errorText, isWeb && styles.webErrorText]}>
               {visibleError}
             </Text>
           )}
