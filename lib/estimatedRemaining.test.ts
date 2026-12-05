@@ -30,3 +30,22 @@ test('does not report an estimate without a usable output unit or compatible dos
 test.each([undefined, 0, -1, NaN])('missing or invalid half-life %s hides estimate', value => {
   expect(estimatedRemaining([], at, value, 'hours', 'mg')).toBeNull();
 });
+test('ignores malformed timestamps and non-positive or non-finite doses', () => {
+  const logs = [
+    dose(10, 'mg', 'not-a-date'),
+    dose(0, 'mg', '2026-01-01T00:00:00Z'),
+    dose(-5, 'mg', '2026-01-01T00:00:00Z'),
+    dose(NaN, 'mg', '2026-01-01T00:00:00Z'),
+    dose(Infinity, 'mg', '2026-01-01T00:00:00Z'),
+    dose(10, 'mg', '2026-01-01T00:00:00Z'),
+  ];
+  expect(estimatedRemaining(logs, at, 24, 'hours', 'mg')).toBeCloseTo(5);
+});
+test('returns null when every log is malformed or non-positive', () => {
+  const logs = [dose(10, 'mg', 'not-a-date'), dose(0, 'mg', '2026-01-01T00:00:00Z')];
+  expect(estimatedRemaining(logs, at, 24, 'hours', 'mg')).toBeNull();
+});
+test('an infinite half-life is not usable', () => {
+  expect(halfLifeHours(Infinity, 'hours')).toBeNull();
+  expect(estimatedRemaining([dose(10, 'mg', '2026-01-01T00:00:00Z')], at, Infinity, 'days', 'mg')).toBeNull();
+});
