@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 
-let routeToRender = '';
+let mockRouteToRender = '';
 
 jest.mock('expo-router', () => {
   const React = require('react');
@@ -11,8 +11,8 @@ jest.mock('expo-router', () => {
       .filter(React.isValidElement)
       .map((child: React.ReactElement<{ name: string }>) => child.props.name);
 
-    if (!routes.includes(routeToRender)) throw new Error(`Missing tab route: ${routeToRender}`);
-    throw new Error(`Render failure in ${routeToRender}`);
+    if (!routes.includes(mockRouteToRender)) throw new Error(`Missing tab route: ${mockRouteToRender}`);
+    throw new Error(`Render failure in ${mockRouteToRender}`);
   }
 
   Tabs.Screen = () => null;
@@ -26,7 +26,7 @@ jest.mock('lucide-react-native', () => ({
   Settings: () => null,
 }));
 
-import TabLayout from './_layout';
+import TabLayout from '../app/(tabs)/_layout';
 
 describe('tab route error boundary coverage', () => {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -36,7 +36,7 @@ describe('tab route error boundary coverage', () => {
   it.each(['new-dose', 'reference', 'logs', 'settings'])(
     'shows recovery UI when %s throws while rendering',
     route => {
-      routeToRender = route;
+      mockRouteToRender = route;
       render(<TabLayout />);
 
       expect(screen.getByText('Something went wrong')).toBeTruthy();

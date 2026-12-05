@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Button, Text } from 'react-native';
 import { AppErrorBoundary } from './AppErrorBoundary';
 
 function ThrowingChild(): React.ReactElement {
@@ -30,19 +31,25 @@ describe('AppErrorBoundary', () => {
 
   it('lets the user retry after the render error is gone', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    let shouldThrow = true;
-    function RecoveringChild() {
+    function RecoveringChild({ shouldThrow }: { shouldThrow: boolean }) {
       if (shouldThrow) throw new Error('temporary render failure');
-      return <>Dose screen restored</>;
+      return <Text>Dose screen restored</Text>;
     }
 
-    render(
-      <AppErrorBoundary>
-        <RecoveringChild />
-      </AppErrorBoundary>,
-    );
+    function RecoverableHarness() {
+      const [shouldThrow, setShouldThrow] = useState(true);
+      return (
+        <>
+          <Button title="Resolve failure" onPress={() => setShouldThrow(false)} />
+          <AppErrorBoundary>
+            <RecoveringChild shouldThrow={shouldThrow} />
+          </AppErrorBoundary>
+        </>
+      );
+    }
 
-    shouldThrow = false;
+    render(<RecoverableHarness />);
+    fireEvent.press(screen.getByRole('button', { name: 'Resolve failure' }));
     fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByText('Dose screen restored')).toBeTruthy();
