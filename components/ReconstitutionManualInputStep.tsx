@@ -42,7 +42,7 @@ export default function ReconstitutionManualInputStep({
       
       {/* Error message */}
       {error && (
-        <View style={styles.errorContainer}>
+        <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.errorContainer}>
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
@@ -52,6 +52,8 @@ export default function ReconstitutionManualInputStep({
         <Text style={styles.label}>What dose do you want per injection?</Text>
         <View style={styles.inputWithUnit}>
           <TextInput
+            accessibilityLabel="Target dose per injection"
+            aria-required
             style={[styles.input, styles.inputWithUnitInput]}
             placeholder="250"
             placeholderTextColor="#9CA3AF"
@@ -59,8 +61,12 @@ export default function ReconstitutionManualInputStep({
             onChangeText={onChangeTargetDose}
             keyboardType="numeric"
           />
-          <View style={styles.unitSelector}>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Target dose unit" style={styles.unitSelector}>
             <TouchableOpacity
+              accessibilityRole="radio"
+              accessibilityLabel="mg"
+              accessibilityState={{ checked: targetDoseUnit === 'mg' }}
+              aria-checked={targetDoseUnit === 'mg'}
               style={[styles.unitButton, targetDoseUnit === 'mg' && styles.unitButtonSelected]}
               onPress={() => onChangeTargetDoseUnit('mg')}
             >
@@ -69,6 +75,10 @@ export default function ReconstitutionManualInputStep({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="radio"
+              accessibilityLabel="mcg"
+              accessibilityState={{ checked: targetDoseUnit === 'mcg' }}
+              aria-checked={targetDoseUnit === 'mcg'}
               style={[styles.unitButton, targetDoseUnit === 'mcg' && styles.unitButtonSelected]}
               onPress={() => onChangeTargetDoseUnit('mcg')}
             >
@@ -88,6 +98,8 @@ export default function ReconstitutionManualInputStep({
         <Text style={styles.label}>How much do you want to inject per dose?</Text>
         <View style={styles.inputWithUnit}>
           <TextInput
+            accessibilityLabel="Preferred injection volume"
+            aria-required
             style={[styles.input, styles.inputWithUnitInput]}
             placeholder="0.1"
             placeholderTextColor="#9CA3AF"
@@ -114,6 +126,8 @@ export default function ReconstitutionManualInputStep({
         )}
         <View style={styles.inputWithUnit}>
           <TextInput
+            accessibilityLabel="Peptide amount in vial"
+            aria-required
             style={[styles.input, styles.inputWithUnitInput, isScanned && styles.inputScanned]}
             placeholder="5"
             placeholderTextColor="#9CA3AF"
@@ -122,8 +136,12 @@ export default function ReconstitutionManualInputStep({
             keyboardType="numeric"
             editable={!isScanned}
           />
-          <View style={styles.unitSelector}>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Peptide amount unit" style={styles.unitSelector}>
             <TouchableOpacity
+              accessibilityRole="radio"
+              accessibilityLabel="mg"
+              accessibilityState={{ checked: peptideUnit === 'mg' }}
+              aria-checked={peptideUnit === 'mg'}
               style={[styles.unitButton, peptideUnit === 'mg' && styles.unitButtonSelected]}
               onPress={() => onChangePeptideUnit('mg')}
             >
@@ -132,6 +150,10 @@ export default function ReconstitutionManualInputStep({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="radio"
+              accessibilityLabel="mcg"
+              accessibilityState={{ checked: peptideUnit === 'mcg' }}
+              aria-checked={peptideUnit === 'mcg'}
               style={[styles.unitButton, peptideUnit === 'mcg' && styles.unitButtonSelected]}
               onPress={() => onChangePeptideUnit('mcg')}
             >
@@ -220,6 +242,7 @@ const styles = StyleSheet.create({
     minWidth: 120,
     borderWidth: 0,
     borderRadius: 0,
+    minHeight: 44,
   },
   inputScanned: {
     backgroundColor: '#F0FDF4',
@@ -234,6 +257,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     backgroundColor: '#F9FAFB',
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   unitButtonSelected: {
     backgroundColor: '#007AFF',
