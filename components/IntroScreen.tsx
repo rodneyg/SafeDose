@@ -340,9 +340,10 @@ export default function IntroScreen({
 
   /* Dev helper: auto-login if TEST_LOGIN flag set */
   useEffect(() => {
-    // TODO: Fix Constants API usage
-    // const auto = Constants.expoConfig?.extra?.TEST_LOGIN === true;
-    // if (auto && user?.isAnonymous) handleSignInPress();
+    const autoLoginEnabled = Constants.expoConfig?.extra?.TEST_LOGIN === true;
+    if (autoLoginEnabled && user?.isAnonymous) {
+      handleSignInPress();
+    }
   }, [user, handleSignInPress]);
 
   /* =========================================================================
