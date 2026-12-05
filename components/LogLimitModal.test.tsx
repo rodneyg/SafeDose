@@ -45,3 +45,21 @@ it('routes the upgrade action to the existing pricing page', () => {
   expect(router.push).toHaveBeenCalledWith('/pricing');
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+it('exposes the dialog heading and actions to assistive technology', () => {
+  render(
+    <LogLimitModal
+      visible
+      isAnonymous={false}
+      onClose={onClose}
+      onContinueWithoutSaving={onContinueWithoutSaving}
+    />
+  );
+
+  expect(screen.getByRole('header', { name: 'Dose History Storage Limit Reached' })).toBeTruthy();
+  expect(screen.getByLabelText('View Photo Scan plans').props.accessibilityRole).toBe('button');
+  expect(screen.getByLabelText('View Photo Scan plans').props.accessibilityHint).toBe(
+    'Opens pricing for Photo Scan plans'
+  );
+  expect(screen.getByLabelText('Continue without saving this dose').props.accessibilityRole).toBe('button');
+});

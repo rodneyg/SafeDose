@@ -77,24 +77,39 @@ export default function LogLimitModal({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <Text style={styles.title}>
+        <View accessibilityViewIsModal style={styles.modal}>
+          <Text accessibilityRole="header" style={styles.title}>
             {getTitle()}
           </Text>
           <Text style={styles.message}>
             {getMessage()}
           </Text>
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={[styles.button, styles.upgradeButton]} onPress={handleUpgrade}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="View Photo Scan plans"
+              accessibilityHint="Opens pricing for Photo Scan plans"
+              style={[styles.button, styles.upgradeButton]}
+              onPress={handleUpgrade}>
               <Text style={styles.buttonText}>View Photo Scan</Text>
             </TouchableOpacity>
             {isLogLimit && (
-              <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={handleContinueWithoutSaving}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Continue without saving this dose"
+                accessibilityHint="Closes this message and continues without adding this dose to history"
+                style={[styles.button, styles.secondaryButton]}
+                onPress={handleContinueWithoutSaving}>
                 <Text style={styles.secondaryButtonText}>Continue without saving</Text>
               </TouchableOpacity>
             )}
             {isPowerUserPromotion && (
-              <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={onClose}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Maybe later"
+                accessibilityHint="Closes this message"
+                style={[styles.button, styles.secondaryButton]}
+                onPress={onClose}>
                 <Text style={styles.secondaryButtonText}>Maybe later</Text>
               </TouchableOpacity>
             )}
@@ -145,7 +160,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   upgradeButton: {
-    backgroundColor: '#34C759',
+    backgroundColor: '#157A32',
   },
   secondaryButton: {
     backgroundColor: 'transparent',
@@ -158,7 +173,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryButtonText: {
-    color: '#8E8E93',
+    color: '#59595F',
     fontSize: 16,
     fontWeight: '600',
   },
