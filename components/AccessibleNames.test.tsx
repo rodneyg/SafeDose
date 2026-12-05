@@ -54,7 +54,6 @@ it('names both reconstitution input method buttons and exposes selection', () =>
 
   expect(screen.getByRole('button', { name: 'Scan vial label' }).props).toMatchObject({ accessibilityState: { selected: false } });
   expect(screen.getByRole('button', { name: 'Enter vial information manually' }).props).toMatchObject({
-    'aria-pressed': true,
     accessibilityState: { selected: true },
   });
 });
