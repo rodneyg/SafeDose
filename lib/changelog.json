@@ -14,6 +14,20 @@
     }
   },
   {
+    "id": "2026-12-05-pr-858",
+    "date": "2026-12-05",
+    "title": "test(safedose): add TotalAmountInputStep unit tests",
+    "status": "published",
+    "prs": [
+      858
+    ],
+    "sections": {
+      "New": [
+        "Add unit tests for TotalAmountInputStep."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-844",
     "date": "2026-12-04",
     "title": "Trim mass units in dose half-life estimates",
