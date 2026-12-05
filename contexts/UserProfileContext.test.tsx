@@ -2,7 +2,7 @@ import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { UserProfileProvider, useUserProfile } from './UserProfileContext';
+import { UserProfileProvider, useUserProfile, withTimeout } from './UserProfileContext';
 import { useAuth } from './AuthContext';
 import { setDocWithEnv } from '../lib/firestoreWithEnv';
 import {
@@ -41,6 +41,28 @@ const profile = {
   isRecoveryUse: false,
   dateCreated: '2026-01-01T00:00:00.000Z',
 };
+
+describe('withTimeout', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('clears its timer when the operation finishes first', async () => {
+    jest.useFakeTimers();
+
+    await expect(withTimeout(Promise.resolve('saved'), 10000, 'timed out')).resolves.toBe('saved');
+
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('rejects at the deadline without leaving a timer behind', async () => {
+    jest.useFakeTimers();
+    const operation = withTimeout(new Promise<never>(() => {}), 10000, 'timed out');
+
+    await jest.advanceTimersByTimeAsync(10000);
+
+    await expect(operation).rejects.toThrow('timed out');
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});
 
 let observed: ReturnType<typeof useUserProfile> | undefined;
 
