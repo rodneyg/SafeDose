@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseScanModelOutput } from '../../../lib/scan';
@@ -20,6 +20,11 @@ function score(fixture: Fixture, source: 'synthetic' | 'not-evaluated' = 'synthe
 }
 
 describe('vision eval full pipeline and gate', () => {
+  it('keeps the vision harness free of unresolved work markers', async () => {
+    const source = await readFile(join(__dirname, '..', 'harness.ts'), 'utf8');
+    const unresolvedMarker = new RegExp(`\\b${['TO', 'DO'].join('')}|\\b${['FIX', 'ME'].join('')}`);
+    expect(source).not.toMatch(unresolvedMarker);
+  });
   it.each(['fixture-exact-read', 'fixture-standard-read', 'fixture-between-marks', 'fixture-total-amount'])('%s uses the production dose calculator with independently authored expected output', id => {
     const row = score(fixtures.find(f => f.label.id === id)!);
     expect(row.classification).toBe('unconfirmed-fill');
