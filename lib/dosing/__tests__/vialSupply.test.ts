@@ -130,4 +130,28 @@ describe('estimateVialSupply', () => {
     expect(r.loggedDoseCount).toBe(1);
     expect(estimateVialSupply([noName(), noName({ substanceName: '  ' })])!.loggedDoseCount).toBe(2);
   });
+
+  it('returns null instead of throwing when a saved dose is not a number', () => {
+    const bad = (doseValue: unknown, over: Partial<VialSupplyLog> = {}) =>
+      log({ doseValue: doseValue as number, ...over });
+
+    // Same unit as the vial, and mass unit that needs conversion.
+    expect(estimateVialSupply([bad('abc')])).toBeNull();
+    expect(estimateVialSupply([bad('abc', { unit: 'mcg' })])).toBeNull();
+    // A bad older dose from the same vial also yields no estimate.
+    expect(estimateVialSupply([
+      log(),
+      bad('abc', { timestamp: '2026-11-19T10:00:00.000Z' }),
+    ])).toBeNull();
+    // A numeric string still works.
+    expect(estimateVialSupply([bad('0.25')])).toMatchObject({ amountLeftExact: '4.75' });
+  });
+
+  it('matches the same vial across substance case, spacing and equal totals', () => {
+    const r = estimateVialSupply([
+      log({ substanceName: '  bpc-157 ' }),
+      log({ timestamp: '2026-11-19T10:00:00.000Z', totalAmount: '5.0' }),
+    ])!;
+    expect(r).toMatchObject({ amountLeftExact: '4.5', dosesLeft: 18, loggedDoseCount: 2 });
+  });
 });
