@@ -14,6 +14,11 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../lib/subscriptionStatus', () => ({ billingRequest: jest.fn() }));
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
+const mockLogAnalytics = jest.fn();
+jest.mock('../lib/analytics', () => ({
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
+  ANALYTICS_EVENTS: { CHECKOUT_SUCCESS: 'checkout_success' },
+}));
 
 function renderScreen() {
   let renderer!: ReactTestRenderer;
@@ -51,6 +56,8 @@ it.each([
   const text = renderedText(renderer);
   expect(text).toContain(expected);
   if (status === 'active') expect(text).toContain('Your SafeDose account now has unlimited photo scans.');
+  expect(mockLogAnalytics).toHaveBeenCalledTimes(status === 'active' ? 1 : 0);
+  if (status === 'active') expect(mockLogAnalytics).toHaveBeenCalledWith('checkout_success');
   expect(text).not.toMatch(/photo checks?/i);
   expect(text).not.toContain('Sign in');
   act(() => renderer.unmount());
@@ -69,6 +76,7 @@ it('offers a user-triggered retry when subscription status is unavailable', asyn
   await act(async () => { retry!.props.onPress(); });
   expect(renderedText(renderer)).toContain('Photo Scan is active');
   expect(billingRequest).toHaveBeenCalledTimes(2);
+  expect(mockLogAnalytics.mock.calls.filter(([event]) => event === 'checkout_success')).toHaveLength(1);
   act(() => renderer.unmount());
 });
 

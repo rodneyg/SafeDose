@@ -29,7 +29,7 @@ import ConfirmationModal from './ConfirmationModal';
 import LastCalculationCard from './LastCalculationCard';
 import { FREE_SCAN_LIMIT, hasScanCapacity } from '../lib/plans';
 import { useFirstScanCopy } from '../lib/firstScanExperiment';
-import { logAnalyticsEvent } from '../lib/analytics';
+import { ANALYTICS_EVENTS, logAnalyticsEvent } from '../lib/analytics';
 import {
   assignMobileScanCtaArm, isMobileScanViewport, mobileScanCtaEvent, type MobileScanCtaArm,
 } from '../lib/mobileScanCtaExperiment';
@@ -367,6 +367,7 @@ export default function IntroScreen({
   }, [setScreenStep, setNavigatingFromIntro, isOutOfScans, handleUpgradePress, onScanPress, arm]);
 
   const handleManualEntryPress = useCallback(() => {
+    logAnalyticsEvent(ANALYTICS_EVENTS.MANUAL_MODE_CHOSEN);
     setNavigatingFromIntro?.(true);
     resetFullForm('dose');
     setScreenStep('manualEntry');

@@ -34,7 +34,7 @@ const mockUseAuth = () => ({ user: mockUser });
 // Apply mocks
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage());
 jest.mock('../../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalyticsEvent,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalyticsEvent(...args),
   ANALYTICS_EVENTS: mockAnalyticsEvents,
 }));
 jest.mock('../../contexts/AuthContext', () => ({ useAuth: mockUseAuth }));

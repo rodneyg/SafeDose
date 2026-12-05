@@ -9,11 +9,15 @@ jest.mock('../lib/checkoutRedirect', () => ({
 const mockLogAnalytics = jest.fn();
 let mockPlatform = 'ios';
 let mockOffer: string | undefined;
+let mockCheckout: string | undefined;
 
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: {
     VIEW_PRICING_PAGE: 'view_pricing_page',
+    PRICING_VIEWED: 'pricing_viewed',
+    CHECKOUT_STARTED: 'checkout_started',
+    CHECKOUT_CANCELED: 'checkout_canceled',
     INITIATE_UPGRADE: 'initiate_upgrade',
     UPGRADE_FAILURE: 'upgrade_failure',
   },
@@ -27,7 +31,7 @@ const mockCanGoBack = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('expo-router', () => ({
-  Link: 'Link', router: { back: mockBack, canGoBack: mockCanGoBack, push: mockNavigate, replace: mockReplace }, useLocalSearchParams: () => ({ offer: mockOffer }),
+  Link: 'Link', router: { back: mockBack, canGoBack: mockCanGoBack, push: mockNavigate, replace: mockReplace }, useLocalSearchParams: () => ({ offer: mockOffer, checkout: mockCheckout }),
 }));
 jest.mock('./UpgradeEmailForm', () => 'UpgradeEmailForm');
 jest.mock('lucide-react-native', () => new Proxy({}, { get: (_, key) => String(key) }));
@@ -77,6 +81,7 @@ afterEach(() => {
   jest.restoreAllMocks();
   mockPlatform = 'ios';
   mockOffer = undefined;
+  mockCheckout = undefined;
   if (originalWindow === undefined) delete (global as any).window;
   else global.window = originalWindow;
 });
@@ -169,8 +174,9 @@ it('requests the checkout URL and redirects to it', async () => {
   expect(fetch).toHaveBeenCalledWith('https://example.invalid/api/create-checkout-session', expect.objectContaining({
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer checkout-test-token' },
-    body: JSON.stringify({ offerKey: 'photo_check_monthly', successUrl: 'https://example.invalid/success?session_id={CHECKOUT_SESSION_ID}', cancelUrl: 'https://example.invalid/pricing', hasTrial: false }),
+    body: JSON.stringify({ offerKey: 'photo_check_monthly', successUrl: 'https://example.invalid/success?session_id={CHECKOUT_SESSION_ID}', cancelUrl: 'https://example.invalid/pricing?checkout=canceled', hasTrial: false }),
   }));
+  expect(mockLogAnalytics.mock.calls.filter(([event]) => event === 'checkout_started')).toHaveLength(1);
   expect(mockRedirectUrl).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/test-session');
 });
 
@@ -186,9 +192,16 @@ it('takes a guest to sign in before loading Stripe', async () => {
   expect(mockRedirectUrl).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();
 });
-it('keeps the monthly default and the legacy view event on native', () => {
+it('tracks the pricing view once while keeping the legacy view event on native', () => {
   expect(selectionState()).toEqual([true, false]);
-  expect(mockLogAnalytics.mock.calls).toEqual([['view_pricing_page']]);
+  expect(mockLogAnalytics.mock.calls).toEqual([['pricing_viewed'], ['view_pricing_page']]);
+});
+
+it('tracks a checkout cancellation once from the return URL', () => {
+  act(() => renderer.unmount());
+  mockCheckout = 'canceled';
+  mountPricing();
+  expect(mockLogAnalytics.mock.calls.filter(([event]) => event === 'checkout_canceled')).toHaveLength(1);
 });
 
 describe('web pricing default experiment', () => {
@@ -214,7 +227,7 @@ describe('web pricing default experiment', () => {
     const coin = jest.spyOn(Math, 'random').mockReturnValue(random);
     mountPricing();
     expect(selectionState()).toEqual(selection);
-    expect(mockLogAnalytics.mock.calls).toEqual([['view_pricing_page'], [`pricing_v1_${arm}_view`]]);
+    expect(mockLogAnalytics.mock.calls).toEqual([['pricing_viewed'], ['view_pricing_page'], [`pricing_v1_${arm}_view`]]);
 
     act(() => renderer.unmount());
     coin.mockReturnValue(1 - random);
@@ -243,7 +256,7 @@ describe('web pricing default experiment', () => {
     jest.spyOn(window.localStorage, 'setItem').mockImplementation(() => { throw new Error('Storage blocked'); });
     mountPricing();
     expect(selectionState()).toEqual([true, false]);
-    expect(mockLogAnalytics.mock.calls).toEqual([['view_pricing_page']]);
+    expect(mockLogAnalytics.mock.calls).toEqual([['pricing_viewed'], ['view_pricing_page']]);
   });
 
   it('attributes explicit choices to the original arm and checks out the selected offer', async () => {

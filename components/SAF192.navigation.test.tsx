@@ -6,7 +6,11 @@ jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('reac
 jest.mock('lucide-react-native', () => new Proxy({}, { get: (_, key) => String(key) }));
 jest.mock('expo-camera', () => ({ CameraView: 'CameraView', useCameraPermissions: () => [null, jest.fn()] }));
 jest.mock('../lib/utils', () => ({ isWeb: false, isMobileWeb: false }));
-jest.mock('../lib/analytics', () => ({ logAnalyticsEvent: jest.fn(), ANALYTICS_EVENTS: {} }));
+const mockLogAnalytics = jest.fn();
+jest.mock('../lib/analytics', () => ({
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
+  ANALYTICS_EVENTS: { SCAN_LIMIT_REACHED: 'scan_limit_reached', REACH_SCAN_LIMIT: 'reach_scan_limit' },
+}));
 jest.mock('../lib/cameraUtils', () => ({}));
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 let mockFocused = true;
@@ -113,4 +117,6 @@ it('opens the existing limit dialog instead of starting a scan when the allowanc
   act(() => { renderer = create(<NewDoseScreen />); });
   expect(mockCalculator.handleScanNavigation).not.toHaveBeenCalled();
   expect(renderer.root.findByType('LimitModal' as never).props.visible).toBe(true);
+  act(() => renderer.update(<NewDoseScreen />));
+  expect(mockLogAnalytics.mock.calls.filter(([event]) => event === 'scan_limit_reached')).toHaveLength(1);
 });

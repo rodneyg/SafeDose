@@ -61,6 +61,7 @@ export default function NewDoseScreen() {
   const mobileScanArm = useRef<MobileScanCtaArm>();
   const searchParams = useLocalSearchParams();
   const [showLimitModal, setShowLimitModal] = useState(false);
+  const scanLimitOpenRef = useRef(false);
   const [hasInitializedAfterNavigation, setHasInitializedAfterNavigation] = useState(false);
   const isScreenActive = useIsFocused();
   const [navigatingFromIntro, setNavigatingFromIntro] = useState(false);
@@ -931,6 +932,9 @@ export default function NewDoseScreen() {
   };
 
   const openScanLimit = useCallback(() => {
+    if (scanLimitOpenRef.current) return;
+    scanLimitOpenRef.current = true;
+    logAnalyticsEvent(ANALYTICS_EVENTS.SCAN_LIMIT_REACHED);
     logAnalyticsEvent(ANALYTICS_EVENTS.REACH_SCAN_LIMIT);
     setShowLimitModal(true);
   }, []);
@@ -1300,7 +1304,10 @@ export default function NewDoseScreen() {
         getEmailCaptureToken={user && !hasScanCapacity(usageData.scansUsed, usageData.limit)
           ? () => user.getIdToken()
           : undefined}
-        onClose={() => setShowLimitModal(false)}
+        onClose={() => {
+          scanLimitOpenRef.current = false;
+          setShowLimitModal(false);
+        }}
       />
       <LogLimitModal
         visible={showLogLimitModal}
