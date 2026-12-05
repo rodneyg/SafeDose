@@ -46,6 +46,16 @@ describe('ReconstitutionStep', () => {
         selected: false,
       });
     }
+
+    const customValueScreen = render(
+      <ReconstitutionStep solutionVolume="2.5" setSolutionVolume={jest.fn()} />,
+    );
+
+    for (const volume of ['1', '2', '3', '5']) {
+      expect(customValueScreen.getByLabelText(`${volume} ml`).props.accessibilityState).toEqual({
+        selected: false,
+      });
+    }
   });
 
   it('selects preset volumes and forwards custom input', () => {
