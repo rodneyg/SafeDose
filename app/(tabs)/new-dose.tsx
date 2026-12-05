@@ -84,51 +84,36 @@ export default function NewDoseScreen() {
     }
   }, [searchParams.startManual, doseCalculator.setScreenStep]);
 
-  // Add useEffect to enforce viewport constraints for mobile web
   useEffect(() => {
-    const lockViewport = () => {
-      if (typeof document !== 'undefined') {
-        document.body.style.width = '100vw';
-        document.body.style.maxWidth = '100vw';
-        document.body.style.overflowX = 'hidden';
-        
-        // Prevent zoom on iOS Safari/Chrome
-        const viewport = document.querySelector('meta[name="viewport"]');
-        if (viewport) {
-          viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no');
-        }
-      }
-    };
-    
-    lockViewport();
-    
-    // Re-apply on window resize
-    window.addEventListener('resize', lockViewport);
-    
-    // Add touch event listeners to prevent zoom gestures
-    const preventZoom = (e: TouchEvent) => {
-      if (e.touches.length > 1) {
-        e.preventDefault();
-      }
-    };
-    
-    const preventGestureStart = (e: Event) => {
-      e.preventDefault();
-    };
-    
-    if (typeof document !== 'undefined') {
-      document.addEventListener('gesturestart', preventGestureStart);
-      document.addEventListener('touchmove', preventZoom, { passive: false });
+    if (!isWeb || typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
     }
-    
+
+    const lockViewport = () => {
+      document.body.style.width = '100vw';
+      document.body.style.maxWidth = '100vw';
+      document.body.style.overflowX = 'hidden';
+
+      const viewport = document.querySelector('meta[name="viewport"]');
+      viewport?.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no');
+    };
+
+    const preventZoom = (event: TouchEvent) => {
+      if (event.touches.length > 1) {
+        event.preventDefault();
+      }
+    };
+    const preventGestureStart = (event: Event) => event.preventDefault();
+
+    lockViewport();
+    window.addEventListener('resize', lockViewport);
+    document.addEventListener('gesturestart', preventGestureStart);
+    document.addEventListener('touchmove', preventZoom, { passive: false });
+
     return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('resize', lockViewport);
-      }
-      if (typeof document !== 'undefined') {
-        document.removeEventListener('gesturestart', preventGestureStart);
-        document.removeEventListener('touchmove', preventZoom);
-      }
+      window.removeEventListener('resize', lockViewport);
+      document.removeEventListener('gesturestart', preventGestureStart);
+      document.removeEventListener('touchmove', preventZoom);
     };
   }, []);
 
