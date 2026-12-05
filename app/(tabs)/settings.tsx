@@ -16,6 +16,7 @@ export function shouldSignOutOnWeb(confirm: (message: string) => boolean, messag
 
 import { billingRequest, getSubscriptionStatus, SubscriptionStatus } from '../../lib/subscriptionStatus';
 import { getApiBaseUrl } from '../../lib/apiBase';
+import { getSubscriptionPresentation } from '../../lib/subscriptionPresentation';
 
 export default function SettingsScreen() {
   const { user, logout, isSigningOut, auth } = useAuth();
@@ -136,6 +137,7 @@ export default function SettingsScreen() {
   }, [auth, user, isSigningIn]);
 
   const getPlanDisplayName = (plan: string) => formatPlanDisplayName(plan);
+  const subscriptionPresentation = getSubscriptionPresentation(subscriptionStatus);
 
 
   const formatDate = (timestamp: number) => {
@@ -205,14 +207,17 @@ export default function SettingsScreen() {
                 <Text style={[styles.value, { 
                   color: subscriptionStatus.hasActiveSubscription ? '#34C759' : '#FF3B30' 
                 }]}>
-                  {subscriptionStatus.hasActiveSubscription ? 'Active' : 'No Active Subscription'}
+                  {subscriptionPresentation.status}
                 </Text>
+
+                <Text style={styles.label}>Plan</Text>
+                <Text style={styles.value}>{subscriptionPresentation.plan}</Text>
                 
                 {subscriptionStatus.subscription && (
                   <>
                     {subscriptionStatus.hasActiveSubscription && subscriptionStatus.subscription.currentPeriodEnd != null && (
                       <>
-                        <Text style={styles.label}>Next Billing Date</Text>
+                        <Text style={styles.label}>{subscriptionPresentation.renewalLabel}</Text>
                         <Text style={styles.value}>{formatDate(subscriptionStatus.subscription.currentPeriodEnd)}</Text>
                       </>
                     )}
@@ -231,7 +236,7 @@ export default function SettingsScreen() {
                 <TouchableOpacity 
                   style={[styles.subscriptionButton, isManagingSubscription && styles.disabledButton]} 
                   accessibilityRole="button"
-                  accessibilityLabel={subscriptionStatus.hasActiveSubscription ? 'Manage Subscription' : 'View Billing'}
+                  accessibilityLabel={subscriptionPresentation.action}
                   aria-busy={isManagingSubscription}
                   onPress={handleManageSubscription}
                   disabled={isManagingSubscription}
@@ -240,7 +245,7 @@ export default function SettingsScreen() {
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <Text style={styles.subscriptionButtonText}>
-                      {subscriptionStatus.hasActiveSubscription ? 'Manage Subscription' : 'View Billing'}
+                      {subscriptionPresentation.action}
                     </Text>
                   )}
                 </TouchableOpacity>
