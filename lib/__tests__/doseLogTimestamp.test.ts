@@ -42,22 +42,11 @@ describe('resolveDoseTimestamp', () => {
 });
 
 describe('parseLocalDateTimeInput', () => {
-  const originalTimezone = process.env.TZ;
-
-  beforeAll(() => {
-    process.env.TZ = 'America/Detroit';
-  });
-
-  afterAll(() => {
-    if (originalTimezone === undefined) delete process.env.TZ;
-    else process.env.TZ = originalTimezone;
-  });
-
   it('treats blank as now', () => {
     expect(parseLocalDateTimeInput('   ')).toBeUndefined();
   });
 
-  it('parses local date and time', () => {
+  it('parses local date and time in the process timezone', () => {
     const iso = parseLocalDateTimeInput('2026-11-23 08:30');
     expect(iso).toBe(new Date(2026, 10, 23, 8, 30).toISOString());
   });
