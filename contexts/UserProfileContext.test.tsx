@@ -57,7 +57,7 @@ describe('withTimeout', () => {
     jest.useFakeTimers();
     const operation = withTimeout(new Promise<never>(() => {}), 10000, 'timed out');
 
-    await jest.advanceTimersByTimeAsync(10000);
+    jest.advanceTimersByTime(10000);
 
     await expect(operation).rejects.toThrow('timed out');
     expect(jest.getTimerCount()).toBe(0);
