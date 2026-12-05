@@ -119,8 +119,30 @@ it('does not redirect while browsing pricing', () => {
 });
 
 it('states the guest scan allowance and the separate log limit', () => {
+  expect(text()).toContain('Photo Scan reads vial and syringe photos to fill in details faster. Check every scanned value.');
+  expect(text()).toContain('The calculator stays free');
   expect(text()).toContain('Guests get 3 free photo scans each month.');
   expect(text()).toContain('Saved dose logs have a separate monthly limit on Free and Photo Scan.');
+  expect(text()).toContain('SafeDose does dosing math as a calculator. It does not replace a clinician or pharmacist.');
+});
+
+it('shows the exact annual comparison and saving without changing either price', () => {
+  expect(text()).toContain('Pay $26.99/year instead of 12 x $2.99 ($35.88). Save $8.89.');
+  expect(text()).toContain('Get Photo Scan for $2.99/mo');
+});
+
+it('explains how cancellation works', () => {
+  expect(text()).toContain('Cancel anytime in Settings. Access continues through the end of your billing period.');
+});
+
+it('keeps plan and exit controls labelled with accessible touch targets', () => {
+  expect(options().map(option => option.props.accessibilityLabel)).toEqual([
+    'Monthly Photo Scan plan, $2.99/month',
+    'Yearly Photo Scan plan, $26.99/year',
+  ]);
+  expect(button().props.accessibilityLabel).toBe('Get Photo Scan for $2.99 per month');
+  expect(maybeLater().props.accessibilityLabel).toBe('Maybe later, leave pricing');
+  expect(maybeLater().props.style).toEqual(expect.objectContaining({ minHeight: 44, minWidth: 44 }));
 });
 
 it('offers the existing email capture on the upgrade screen', async () => {
