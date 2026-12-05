@@ -17,15 +17,20 @@ export function formatDrawToText(log: { recommendedMarking?: string; syringeType
     return null;
   }
   const unit = log.syringeType === 'Insulin' ? 'units' : 'ml';
-  const value = new Exact(log.recommendedMarking).fixed(2);
-  return `Draw to ${value} ${unit}`;
+  // Saved logs can hold a malformed marking. Show nothing rather than crash the log list.
+  try {
+    const value = new Exact(log.recommendedMarking).fixed(2);
+    return `Draw to ${value} ${unit}`;
+  } catch {
+    return null;
+  }
 }
 
 export function formatConcentration(doseValue: number, unit: string, calculatedVolume: number): string | null {
   if (unit === 'mL') {
     return null;
   }
-  if (!calculatedVolume || calculatedVolume <= 0) {
+  if (!calculatedVolume || calculatedVolume <= 0 || !Number.isFinite(calculatedVolume) || !Number.isFinite(doseValue)) {
     return null;
   }
   const concentration = new Exact(doseValue).div(calculatedVolume);
