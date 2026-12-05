@@ -231,12 +231,8 @@ export default function PricingPage() {
       {/* Personalized Headline */}
       <Text style={styles.headline}>{getPersonalizedHeadline()}</Text>
       <Text style={styles.subheadline}>
-<<<<<<< HEAD
         Photo Scan reads vial and syringe photos to fill in details faster. Check every scanned value.
-        {' '}The calculator stays free. Guests get {FREE_SCAN_LIMIT} free photo scans each month.
-=======
-        The calculator stays free. Every Free account, including guests, gets {FREE_SCAN_LIMIT} free photo scans each month.
->>>>>>> 41b457a (Ensure consistent free scan limit behavior)
+        {' '}The calculator stays free. Every Free account, including guests, gets {FREE_SCAN_LIMIT} free photo scans each month.
         {' '}Saved dose logs have a separate monthly limit on Free and Photo Scan.
         {' '}SafeDose does dosing math as a calculator. It does not replace a clinician or pharmacist.
       </Text>
