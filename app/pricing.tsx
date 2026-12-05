@@ -58,6 +58,8 @@ const pricingPlansData = [
 ];
 
 const [monthlyPlan, annualPlan] = pricingPlansData;
+const monthlyPriceForYear = (PHOTO_CHECK_MONTHLY_AMOUNT * 12).toFixed(2);
+const annualSavingsAmount = (PHOTO_CHECK_MONTHLY_AMOUNT * 12 - PHOTO_CHECK_ANNUAL_AMOUNT).toFixed(2);
 
 type PricingPlan = (typeof pricingPlansData)[number];
 
@@ -226,8 +228,10 @@ export default function PricingPage() {
       {/* Personalized Headline */}
       <Text style={styles.headline}>{getPersonalizedHeadline()}</Text>
       <Text style={styles.subheadline}>
-        The calculator stays free. Guests get {FREE_SCAN_LIMIT} free photo scans each month.
+        Photo Scan reads vial and syringe photos to fill in details faster. Check every scanned value.
+        {' '}The calculator stays free. Guests get {FREE_SCAN_LIMIT} free photo scans each month.
         {' '}Saved dose logs have a separate monthly limit on Free and Photo Scan.
+        {' '}SafeDose does dosing math as a calculator. It does not replace a clinician or pharmacist.
       </Text>
 
       {/* Key Features Grid */}
@@ -269,6 +273,7 @@ export default function PricingPage() {
             onPress={() => selectPlan(plan)}
             disabled={pricingDefault === undefined}
             accessibilityRole="button"
+            accessibilityLabel={`${plan.isMonthly ? 'Monthly' : 'Yearly'} Photo Scan plan, $${plan.price}${plan.priceSuffix}`}
             aria-pressed={isWeb ? plan.id === selectedPlan.id : undefined}
             accessibilityState={isWeb ? undefined : { selected: plan.id === selectedPlan.id }}
             activeOpacity={0.8}
@@ -291,20 +296,22 @@ export default function PricingPage() {
             <Text style={styles.planPeriod}>{plan.priceSuffix}</Text>
             <Text style={styles.planSubtext}>{plan.subtext}</Text>
             
-            {plan.savings && (
-              <View style={styles.savingsContainer}>
-                <Text style={styles.savingsText}>Save {plan.savings}%</Text>
-              </View>
-            )}
           </TouchableOpacity>
         ))}
       </View>
+
+      <Text style={styles.annualComparison}>
+        Pay ${PHOTO_CHECK_ANNUAL_AMOUNT}/year instead of 12 x ${PHOTO_CHECK_MONTHLY_AMOUNT} (${monthlyPriceForYear}). Save ${annualSavingsAmount}.
+      </Text>
 
       {/* Primary CTA */}
       <TouchableOpacity 
         style={styles.ctaButton} 
         onPress={initiateStripeCheckout}
         accessibilityRole="button"
+        accessibilityLabel={selectedPlan.isMonthly
+          ? `Get Photo Scan for $${PHOTO_CHECK_MONTHLY_AMOUNT} per month`
+          : `Get Photo Scan for $${PHOTO_CHECK_ANNUAL_AMOUNT} per year`}
         disabled={isLoading || pricingDefault === undefined}
         activeOpacity={0.9}
       >
@@ -315,7 +322,9 @@ export default function PricingPage() {
 
       {/* Trial Info */}
       <Text style={styles.trialInfo}>
-        {user && !user.isAnonymous ? "Web checkout · Cancel anytime" : "Sign in to link Photo Scan to your account."}
+        {user && !user.isAnonymous
+          ? "Cancel anytime in Settings. Access continues through the end of your billing period."
+          : "Sign in to link Photo Scan to your account. You can cancel anytime in Settings."}
       </Text>
 
       {/* Error Message */}
@@ -329,7 +338,12 @@ export default function PricingPage() {
 
       {/* Footer Actions */}
       <View style={styles.footerActions}>
-        <TouchableOpacity onPress={handleCancel} accessibilityRole="button">
+        <TouchableOpacity
+          onPress={handleCancel}
+          accessibilityRole="button"
+          accessibilityLabel="Maybe later, leave pricing"
+          style={styles.footerTouchTarget}
+        >
           <Text style={styles.footerLink}>Maybe Later</Text>
         </TouchableOpacity>
         
@@ -494,6 +508,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     minHeight: screenHeight <= 667 ? 110 : 140, // Reduced height for iPhone SE
   },
+  footerTouchTarget: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+  },
   selectedPlanBox: {
     backgroundColor: '#FFFFFF',
     borderColor: '#007AFF',
@@ -546,19 +565,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     textAlign: 'center',
   },
-  savingsContainer: {
-    position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: '#34C759',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  savingsText: {
-    fontSize: 10,
-    color: '#FFFFFF',
+  annualComparison: {
+    width: '100%',
+    fontSize: screenHeight <= 667 ? 12 : 13,
+    color: '#1A1A1A',
     fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: screenHeight <= 667 ? 8 : 12,
   },
 
   // CTA Button
