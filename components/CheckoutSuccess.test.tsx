@@ -16,7 +16,7 @@ jest.mock('../lib/subscriptionStatus', () => ({ billingRequest: jest.fn() }));
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 const mockLogAnalytics = jest.fn();
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: { CHECKOUT_SUCCESS: 'checkout_success' },
 }));
 

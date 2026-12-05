@@ -21,7 +21,7 @@ jest.mock('../contexts/UserProfileContext');
 jest.mock('../lib/hooks/useUsageTracking');
 jest.mock('expo-router');
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: { MANUAL_MODE_CHOSEN: 'manual_mode_chosen' },
 }));
 jest.mock('react-native-reanimated', () => ({

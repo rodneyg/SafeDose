@@ -10,7 +10,7 @@ jest.mock('expo-router', () => {
   return { router, useRouter: () => router, Link: 'Link' };
 });
 jest.mock('../lib/analytics', () => ({
-  logAnalyticsEvent: mockLogAnalytics,
+  logAnalyticsEvent: (...args: unknown[]) => mockLogAnalytics(...args),
   ANALYTICS_EVENTS: { UPGRADE_MODAL_SHOWN: 'upgrade_modal_shown', LIMIT_MODAL_VIEW: 'limit_modal_view' },
 }));
 
