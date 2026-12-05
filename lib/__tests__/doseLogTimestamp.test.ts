@@ -7,8 +7,7 @@ import {
   timestampErrorMessage,
 } from '../doseLogTimestamp';
 
-// This regression runs in the dosing workflow, which pins TZ before Jest starts.
-const itInDetroitTimezone = process.env.TZ === 'America/Detroit' ? it : it.skip;
+// TZ is pinned to America/Detroit by jest.global-setup.js so DST cases stay active.
 
 const now = new Date('2026-11-24T12:00:00.000Z');
 
@@ -49,16 +48,16 @@ describe('parseLocalDateTimeInput', () => {
     expect(parseLocalDateTimeInput('   ')).toBeUndefined();
   });
 
-  it('parses local date and time', () => {
+  it('parses local date and time in the process timezone', () => {
     const iso = parseLocalDateTimeInput('2026-11-23 08:30');
     expect(iso).toBe(new Date(2026, 10, 23, 8, 30).toISOString());
   });
 
-  itInDetroitTimezone('rejects a local time skipped by the spring DST transition', () => {
+  it('rejects a local time skipped by the spring DST transition', () => {
     expect(parseLocalDateTimeInput('2026-03-08 02:30')).toBeNull();
   });
 
-  itInDetroitTimezone('rejects a local time repeated by the fall DST transition', () => {
+  it('rejects a local time repeated by the fall DST transition', () => {
     expect(parseLocalDateTimeInput('2026-11-01 01:30')).toBeNull();
   });
 
