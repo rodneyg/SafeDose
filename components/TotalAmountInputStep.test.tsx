@@ -5,6 +5,8 @@ import TotalAmountInputStep from './TotalAmountInputStep';
 
 jest.mock('../lib/utils', () => ({ isMobileWeb: false }));
 
+const originalOS = Platform.OS;
+
 function renderStep(
   overrides: Partial<React.ComponentProps<typeof TotalAmountInputStep>> = {},
 ) {
@@ -23,6 +25,7 @@ function renderStep(
 
 describe('TotalAmountInputStep', () => {
   afterEach(() => {
+    Platform.OS = originalOS;
     jest.restoreAllMocks();
   });
 
@@ -31,7 +34,10 @@ describe('TotalAmountInputStep', () => {
 
     expect(screen.getByText('Enter Total Amount')).toBeTruthy();
     expect(screen.getByText(/Total Amount in Vial \(select unit\):/)).toBeTruthy();
-    expect(screen.getByRole('radiogroup', { name: 'Total amount unit' })).toBeTruthy();
+    expect(screen.UNSAFE_getByProps({
+      accessibilityRole: 'radiogroup',
+      accessibilityLabel: 'Total amount unit',
+    })).toBeTruthy();
     for (const option of ['mg', 'mcg', 'units']) {
       expect(screen.getByRole('radio', { name: option }).props.accessibilityState).toEqual({
         checked: false,
@@ -82,7 +88,7 @@ describe('TotalAmountInputStep', () => {
     ['web', 'decimal-pad', /Total Amount in Vial \(required, mg\):/],
     ['ios', 'numeric', /Total Amount in Vial \(mg\):/],
   ] as const)('uses the %s-specific label and keyboard', (os, keyboardType, label) => {
-    jest.spyOn(Platform, 'OS', 'get').mockReturnValue(os);
+    Platform.OS = os;
     const { screen } = renderStep({ unit: 'mg' });
 
     expect(screen.getByText(label)).toBeTruthy();
