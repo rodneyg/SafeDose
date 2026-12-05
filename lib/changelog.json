@@ -28,6 +28,20 @@
     }
   },
   {
+    "id": "2026-12-05-pr-857",
+    "date": "2026-12-05",
+    "title": "test(safedose): add ReconstitutionInputMethodStep unit tests",
+    "status": "published",
+    "prs": [
+      857
+    ],
+    "sections": {
+      "New": [
+        "Add unit tests for ReconstitutionInputMethodStep."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-pr-844",
     "date": "2026-12-04",
     "title": "Trim mass units in dose half-life estimates",
