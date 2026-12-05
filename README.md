@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-05 test(safedose): add TotalAmountInputStep unit tests
 - 2026-12-05 test(safedose): add DatePickerSelect unit tests
 - 2026-12-04 fix(safedose): fix accessibility labels and focus
 - 2026-12-04 ci(pr-standard): adopt the shared PR standard and README blocks
