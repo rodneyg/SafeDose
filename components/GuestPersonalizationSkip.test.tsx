@@ -14,6 +14,7 @@ const mockReplace = jest.fn();
 const mockSave = jest.fn();
 const mockSubmit = jest.fn();
 const mockSetItem = jest.fn().mockResolvedValue(undefined);
+const mockMultiSet = jest.fn().mockResolvedValue(undefined);
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('../contexts/UserProfileContext', () => ({ useUserProfile: () => ({ saveProfile: mockSave }) }));
@@ -21,7 +22,11 @@ jest.mock('../contexts/OnboardingContext', () => ({ useOnboardingDetails: () => 
 jest.mock('../lib/hooks/useOnboardingIntentStorage', () => ({ useOnboardingIntentStorage: () => ({ submitOnboardingIntent: mockSubmit }) }));
 jest.mock('../lib/analytics', () => ({ logAnalyticsEvent: jest.fn(), ANALYTICS_EVENTS: {} }));
 jest.mock('../lib/utils', () => ({ isMobileWeb: false }));
-jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async () => null, setItem: (...args: unknown[]) => mockSetItem(...args) }));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: async () => null,
+  setItem: (...args: unknown[]) => mockSetItem(...args),
+  multiSet: (...args: unknown[]) => mockMultiSet(...args),
+}));
 jest.mock('../lib/firebase', () => ({ db: {} }));
 jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn() }));
 
@@ -43,11 +48,14 @@ it('opens protocol setup after completing personalization', async () => {
   }
 });
 it.each([false, true])('skips unanswered personalization without submitting a profile, storage failure=%s', async fail => {
-  if (fail) mockSetItem.mockRejectedValueOnce(new Error('Storage unavailable'));
+  if (fail) mockMultiSet.mockRejectedValueOnce(new Error('Storage unavailable'));
   const tree = create(<UserType />);
   await act(async () => { await tree.root.findByProps({ accessibilityLabel: 'Skip personalization and enter dose manually' }).props.onPress(); });
   expect(mockReplace).toHaveBeenCalledWith('/(tabs)/new-dose?startManual=true');
-  expect(mockSetItem).toHaveBeenCalledWith('personalizationSkipped', 'true');
+  expect(mockMultiSet).toHaveBeenCalledWith([
+    ['personalizationSkipped', 'true'],
+    ['onboardingComplete', 'true'],
+  ]);
   expect(mockSave).not.toHaveBeenCalled();
   expect(mockSubmit).not.toHaveBeenCalled();
   tree.unmount();
