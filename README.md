@@ -255,3 +255,15 @@ secret in the SafeDose Vercel project and add it to GitHub Actions as
 dependencies if the secret is missing or the optional repository variable
 `PREVIEW_SMOKE_ENABLED` is set to `false`. The reason appears in the run
 summary. Production and skipped Vercel builds do not trigger this check.
+
+## Status
+
+<!-- STATUS:START -->
+Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
+<!-- STATUS:END -->
+
+## What's new
+
+<!-- WHATS-NEW:START -->
+- 2026-12-04 ci(pr-standard): adopt the shared PR standard and README blocks
+<!-- WHATS-NEW:END -->
