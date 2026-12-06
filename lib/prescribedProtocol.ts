@@ -76,7 +76,7 @@ export function upcomingPrescribedDoses(protocol: PrescribedProtocol, logs: read
   const logged = new Set(logs.map(log => log.protocolOccurrence));
   // Each existing log can remove at most one occurrence from the candidate dates.
   const lastDay = 1 + (Date.parse('9999-12-31') - Date.parse(protocol.firstDate)) / dayMs;
-  const candidates = Array.from({ length: 4 + logs.length }, (_, offset) => ({
+  const candidates = Array.from({ length: 4 }, (_, offset) => ({
     day: 1 + (firstIndex + offset) * protocol.cadenceDays, dose: protocol.dose,
   })).filter(({ day }) => day <= lastDay);
   return scheduleProtocol(candidates, protocol.firstDate)

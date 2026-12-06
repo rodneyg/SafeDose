@@ -48,6 +48,16 @@ it('reads owner-specific schedules and leaves an older form without a start date
   expect(AsyncStorage.removeItem).not.toHaveBeenCalled();
 });
 
+it('limits the upcoming window when history contains unrelated records', () => {
+  const unrelated = Array.from({ length: 10_000 }, (_, index) => ({
+    id: `unrelated-${index}`, substanceName: 'Other', doseValue: 1, unit: 'mg',
+    calculatedVolume: 1, timestamp: today.toISOString(),
+  }));
+  expect(upcomingPrescribedDoses(protocol, unrelated, today)).toEqual([
+    '2026-11-01', '2026-11-15', '2026-11-29', '2026-12-13',
+  ]);
+});
+
 it('stops at the last supported calendar date', () => {
   const end = { ...protocol, cadenceDays: 1 as const, firstDate: '9999-12-31' };
   expect(upcomingPrescribedDoses(end, [], today)).toEqual(['9999-12-31']);
