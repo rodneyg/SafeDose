@@ -14,6 +14,10 @@ type ScanCounts = { scansUsed: number; lastReset: string | null };
 export type ScanUsage = ScanCounts & { plan: string; limit: number };
 const EMPTY_USAGE: ScanUsage = { scansUsed: 0, lastReset: null, plan: 'free', limit: FREE_SCAN_LIMIT };
 
+function validScanCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
 function monthStart() {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
@@ -23,7 +27,7 @@ async function cachedScans(uid: string): Promise<ScanCounts> {
   try {
     const cached = JSON.parse((await AsyncStorage.getItem(`usage_${uid}`)) || 'null');
     if (cached?.lastReset >= monthStart()) {
-      return { scansUsed: Number(cached.scansUsed) || 0, lastReset: cached.lastReset };
+      return { scansUsed: validScanCount(cached.scansUsed) ? cached.scansUsed : 0, lastReset: cached.lastReset };
     }
   } catch {
     console.warn('Could not read cached scan usage.');
@@ -50,7 +54,7 @@ async function readScans(db: Firestore, uid: string): Promise<ScanCounts | null>
     await setDocWithEnv(ref, reset, { merge: true });
     return reset;
   }
-  return { scansUsed: data.scansUsed || 0, lastReset: data.lastReset };
+  return { scansUsed: validScanCount(data.scansUsed) ? data.scansUsed : 0, lastReset: data.lastReset };
 }
 
 // Unpaid users (anonymous or signed-in) share a monthly gpt-4o photo-scan cap.
