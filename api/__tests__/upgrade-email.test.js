@@ -106,6 +106,19 @@ it('treats an identical retry as success without replacing the original consent'
   expect(mockDoc.mock.calls[0]).toEqual(mockDoc.mock.calls[1]);
 });
 
+it('returns a sanitized service error when an existing consent cannot be read', async () => {
+  mockCreate.mockRejectedValue({ code: 6 });
+  mockRead.mockRejectedValue(new Error('person@example.test'));
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+  const res = await request();
+
+  expect(res.status).toHaveBeenCalledWith(503);
+  expect(res.json).not.toHaveBeenCalled();
+  expect(log).toHaveBeenCalledWith('[upgrade-email] Unable to save consent.');
+  expect(JSON.stringify(log.mock.calls)).not.toContain('person@example.test');
+});
+
 it('keeps provider error details out of logs and responses', async () => {
   mockCreate.mockRejectedValue(new Error('person@example.test'));
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
