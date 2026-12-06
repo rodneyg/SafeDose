@@ -25,6 +25,18 @@ describe('estimateVialSupply', () => {
     });
   });
 
+  it('does not reuse an older vial estimate when the newest dose has no vial amount', () => {
+    const newestWithoutVialAmount = log({
+      timestamp: '2026-11-22T10:00:00.000Z',
+      medicationInputType: 'concentration',
+      totalAmount: undefined,
+      totalAmountUnit: undefined,
+    });
+    const olderWithVialAmount = log({ timestamp: '2026-11-21T10:00:00.000Z' });
+
+    expect(estimateVialSupply([newestWithoutVialAmount, olderWithVialAmount])).toBeNull();
+  });
+
   it('subtracts one dose from a 5 mg vial exactly', () => {
     const r = estimateVialSupply([log()])!;
     expect(r.amountLeftExact).toBe('4.75');
