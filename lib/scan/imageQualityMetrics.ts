@@ -8,11 +8,15 @@ export function measureImageQuality(pixels: Uint8Array | Uint8ClampedArray, widt
 
   for (let index = 0; index < pixelCount; index += 1) {
     const offset = index * 4;
-    // Composite transparency over white, as for a browser-displayed photo.
-    const opacity = pixels[offset + 3] / 255;
-    const luma = (77 * pixels[offset] + 150 * pixels[offset + 1] + 29 * pixels[offset + 2]) / 256;
-    luminance[index] = Math.round(luma * opacity + 255 * (1 - opacity));
-    if (luminance[index] >= HIGHLIGHT_LUMA) highlights += 1;
+    const weightedLuma = 77 * pixels[offset] + 150 * pixels[offset + 1] + 29 * pixels[offset + 2];
+    const alpha = pixels[offset + 3];
+    // Camera frames are opaque, so keep their per-pixel path free of alpha
+    // compositing divisions. Transparent images still composite over white.
+    const value = alpha === 255
+      ? (weightedLuma + 128) >> 8
+      : Math.round((weightedLuma * alpha / 256 + 255 * (255 - alpha)) / 255);
+    luminance[index] = value;
+    if (value >= HIGHLIGHT_LUMA) highlights += 1;
   }
 
   let sum = 0;
