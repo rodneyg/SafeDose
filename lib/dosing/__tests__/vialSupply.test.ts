@@ -14,6 +14,16 @@ describe('estimateVialSupply', () => {
     expect(estimateVialSupply([log({ totalAmountUnit: undefined })])).toBeNull();
   });
 
+  it('does not reuse an older vial estimate when the newest dose is unreadable', () => {
+    const newest = log({
+      timestamp: '2026-11-22T10:00:00.000Z',
+      doseValue: 'unknown' as unknown as number,
+    });
+    const older = log({ timestamp: '2026-11-21T10:00:00.000Z' });
+
+    expect(estimateVialSupply([newest, older])).toBeNull();
+  });
+
   it('skips an unreadable timestamp before selecting the newest vial context', () => {
     const malformed = log({ timestamp: 'not-a-date', totalAmount: undefined, medicationInputType: undefined });
     const result = estimateVialSupply([malformed, log()]);
