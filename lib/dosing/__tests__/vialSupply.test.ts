@@ -61,6 +61,19 @@ describe('estimateVialSupply', () => {
     expect(over.dosesLeft).toBe(0);
   });
 
+  it('uses the latest dose size after the dose changes', () => {
+    const result = estimateVialSupply([
+      log({ doseValue: 0.5, timestamp: '2026-11-22T10:00:00.000Z' }),
+      log({ doseValue: 0.25, timestamp: '2026-11-21T10:00:00.000Z' }),
+    ])!;
+
+    expect(result).toMatchObject({
+      amountLeftExact: '4.25',
+      dosesLeft: 8,
+      loggedDoseCount: 2,
+    });
+  });
+
   it('does not subtract later doses from a new vial with the same label', () => {
     const newest = log({ timestamp: '2026-11-22T10:00:00.000Z' });
     const older = log({ timestamp: '2026-11-21T10:00:00.000Z' });
