@@ -36,7 +36,8 @@ export async function getDosingPresets(): Promise<DosingPreset[]> {
     return Array.isArray(presets)
       ? presets.filter((item): item is DosingPreset => typeof item === 'object' && item !== null)
       : [];
-  } catch {
+  } catch (error) {
+    console.error('Failed to parse stored dosing presets.', error);
     return [];
   }
 }

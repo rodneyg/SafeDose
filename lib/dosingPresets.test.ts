@@ -17,10 +17,12 @@ beforeEach(() => {
   (AsyncStorage.setItem as jest.Mock).mockImplementation(async (_key, value) => { stored = value; });
 });
 
-it('treats missing and malformed storage as an empty preset list', async () => {
+it('reports malformed storage and treats it as an empty preset list', async () => {
+  const parseError = jest.spyOn(console, 'error').mockImplementation(() => {});
   (AsyncStorage.getItem as jest.Mock).mockResolvedValueOnce(null).mockResolvedValueOnce('{bad');
   await expect(getDosingPresets()).resolves.toEqual([]);
   await expect(getDosingPresets()).resolves.toEqual([]);
+  expect(parseError).toHaveBeenCalledWith('Failed to parse stored dosing presets.', expect.any(SyntaxError));
 });
 
 it('persists a new preset with its optional notes and reloads the original fields', async () => {
