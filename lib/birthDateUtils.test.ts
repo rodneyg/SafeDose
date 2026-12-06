@@ -64,9 +64,12 @@ describe('birthDateUtils', () => {
       }
     });
 
-    it('should reject text that is not a date', () => {
-      expect(validateBirthDate('not-a-date')).toEqual({ isValid: false, error: 'Invalid date format' });
-      expect(validateBirthDate('')).toEqual({ isValid: false, error: 'Invalid date format' });
+    it.each([
+      ['empty', ''],
+      ['huge', '9'.repeat(10_000)],
+      ['malformed', '1990-05-15-extra'],
+    ])('should reject %s input', (_boundary, birthDate) => {
+      expect(validateBirthDate(birthDate)).toEqual({ isValid: false, error: 'Invalid date format' });
     });
 
     it('should accept Feb 29 in a leap year', () => {

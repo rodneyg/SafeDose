@@ -31,6 +31,10 @@ export function calculateAge(birthDate: string): number {
  */
 export function validateBirthDate(birthDate: string): { isValid: boolean; error?: string } {
   try {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+      return { isValid: false, error: 'Invalid date format' };
+    }
+
     // Parse date components to avoid timezone issues
     const [year, month, day] = birthDate.split('-').map(Number);
     const date = new Date(year, month - 1, day);
