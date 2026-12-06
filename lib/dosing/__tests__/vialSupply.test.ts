@@ -37,7 +37,11 @@ describe('estimateVialSupply', () => {
     const r = estimateVialSupply([l(3), l(2)])!;
     expect(r.amountLeftExact).toBe('0.1');
     expect(r.dosesLeft).toBe(1);
-    expect(estimateVialSupply([l(3), l(2), l(1)])!.dosesLeft).toBe(0);
+    expect(estimateVialSupply([l(3), l(2), l(1)])).toMatchObject({
+      amountLeftExact: '0',
+      dosesLeft: 0,
+      loggedDoseCount: 3,
+    });
   });
 
   it('converts mcg doses against an mg vial', () => {
