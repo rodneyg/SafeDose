@@ -27,7 +27,16 @@ export function useSignUpPrompt() {
       const storageKey = getStorageKey();
       const stored = await AsyncStorage.getItem(storageKey);
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        // Valid JSON can still be null, a number or an array; fall back to defaults.
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const count = Number(parsed.interactionCount);
+          return {
+            interactionCount: Number.isFinite(count) && count > 0 ? Math.floor(count) : 0,
+            hasSeenPrompt: parsed.hasSeenPrompt === true,
+            lastDismissedAt: typeof parsed.lastDismissedAt === 'string' ? parsed.lastDismissedAt : null,
+          };
+        }
       }
     } catch (error) {
       console.error('[useSignUpPrompt] Error loading prompt state:', error);
