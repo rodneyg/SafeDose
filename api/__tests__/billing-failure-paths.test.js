@@ -51,7 +51,9 @@ afterEach(() => jest.restoreAllMocks());
 const post = (extra = {}) => ({
   method: 'POST',
   headers: {},
-  socket: { remoteAddress: `198.51.100.${++requestId}` },
+  // IPv6 documentation addresses stay valid even when this suite grows past
+  // the 254 usable host numbers in an IPv4 test subnet.
+  socket: { remoteAddress: `2001:db8::${(++requestId).toString(16)}` },
   ...extra,
 });
 
