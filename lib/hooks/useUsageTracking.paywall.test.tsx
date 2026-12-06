@@ -188,3 +188,22 @@ it('retains migrated guest scan counts when the account server count is lower', 
 
   expect(usage.usageData).toMatchObject({ scansUsed: 3, limit: 3, plan: 'free' });
 });
+
+it.each([
+  ['cached', Number.MAX_SAFE_INTEGER + 1],
+  ['server', Number.MAX_SAFE_INTEGER + 1],
+] as const)('rejects an unsafe-integer %s scan count', async (source, scansUsed) => {
+  const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+    source === 'cached' ? JSON.stringify({ scansUsed, lastReset }) : null,
+  );
+  (getDoc as jest.Mock).mockResolvedValue({
+    metadata: { fromCache: false },
+    data: () => ({ scansUsed: source === 'server' ? scansUsed : 0, lastReset }),
+  });
+
+  await act(async () => { tree = create(<Probe />); });
+  await act(async () => { await expect(usage.checkUsageLimit()).resolves.toBe(true); });
+
+  expect(usage.usageData).toMatchObject({ scansUsed: 0, plan: 'free', limit: 3 });
+});
