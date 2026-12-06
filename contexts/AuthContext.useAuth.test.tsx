@@ -270,14 +270,23 @@ describe('useAuth provider state', () => {
     error.mockRestore();
   });
 
-  it('restores a Google redirect user before the auth listener fires', async () => {
+  it('restores a Google redirect user and subscribes without an anonymous session', async () => {
     jest.mocked(completeGoogleRedirect).mockResolvedValueOnce({ user: signedInUser } as never);
+    const log = jest.spyOn(console, 'log').mockImplementation();
 
-    const hook = await renderUseAuth();
+    const hook = renderHook(() => useAuth(), { wrapper: AuthProvider });
+    await act(async () => {});
+    act(() => updateAuthState(signedInUser));
 
+    expect(log).toHaveBeenCalledWith('[AuthContext] Restored Google redirect result', {
+      uid: 'signed-in',
+      isAnonymous: false,
+    });
     expect(hook.result.current.user).toBe(signedInUser);
     expect(hook.result.current.isSigningOut).toBe(false);
     expect(onAuthStateChanged).toHaveBeenCalledTimes(1);
+    expect(signInAnonymously).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it('does not subscribe to auth changes when unmounted before redirect completion', async () => {
