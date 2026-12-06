@@ -110,12 +110,12 @@ test('require can use default export', async () => {
     await unlink()
 })
 
-test.skip('crypto', async () => {
+test('crypto', async () => {
     const {
         unlink,
         paths: [ENTRY],
     } = await writeFiles({
-        'entry.ts': `import { randomBytes } from 'crypto'; console.log(randomBytes(20).toString('hex'))`,
+        'entry.ts': `import { randomBytes } from 'crypto'; globalThis.__cryptoTestResult = randomBytes(20).toString('hex')`,
     })
     // const outfile = randomOutputFile()
     const res = await build({
@@ -126,9 +126,14 @@ test.skip('crypto', async () => {
         bundle: true,
         plugins: [NodeModulesPolyfillsPlugin()],
     })
-    eval(res.outputFiles[0].text)
-    // console.log(res.outputFiles[0].text)
-    await unlink()
+    try {
+        eval(res.outputFiles[0].text)
+        expect((globalThis as typeof globalThis & { __cryptoTestResult?: string }).__cryptoTestResult)
+            .toMatch(/^[0-9a-f]{40}$/)
+    } finally {
+        delete (globalThis as typeof globalThis & { __cryptoTestResult?: string }).__cryptoTestResult
+        await unlink()
+    }
 })
 test.skip('fs', async () => {
     const {
