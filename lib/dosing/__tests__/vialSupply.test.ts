@@ -61,6 +61,17 @@ describe('estimateVialSupply', () => {
     expect(over.dosesLeft).toBe(0);
   });
 
+  it('reports zero remaining when logged doses exactly exhaust the vial', () => {
+    const result = estimateVialSupply([
+      log({ doseValue: 2.5, timestamp: '2026-11-22T10:00:00.000Z' }),
+      log({ doseValue: 2.5, timestamp: '2026-11-21T10:00:00.000Z' }),
+    ])!;
+
+    expect(result.amountLeftExact).toBe('0');
+    expect(result.dosesLeft).toBe(0);
+    expect(result.loggedDoseCount).toBe(2);
+  });
+
   it('does not subtract later doses from a new vial with the same label', () => {
     const newest = log({ timestamp: '2026-11-22T10:00:00.000Z' });
     const older = log({ timestamp: '2026-11-21T10:00:00.000Z' });
