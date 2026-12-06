@@ -7,6 +7,7 @@ import { useDoseLogging } from '../lib/hooks/useDoseLogging';
 import {
   loadPrescribedProtocol, protocolOccurrence, upcomingPrescribedDoses, type PrescribedProtocol,
 } from '../lib/prescribedProtocol';
+import { formatLogDate } from '../lib/doseLogTimestamp';
 import { localDateTimeFields } from '../lib/protocolPlan';
 import type { DoseLog } from '../types/doseLog';
 
@@ -70,7 +71,7 @@ function ProtocolSchedule({ uid }: { uid?: string }) {
             {!history.length && <Text style={styles.detail}>No scheduled doses logged yet.</Text>}
             {history.map(log => (
               <Text key={log.id} style={styles.detail}>
-                {new Date(log.timestamp).toLocaleDateString()} · {log.substanceName} · {log.doseValue} {log.unit === 'units' ? 'IU' : log.unit}
+                {formatLogDate(log.timestamp)} · {log.substanceName} · {log.doseValue} {log.unit === 'units' ? 'IU' : log.unit}
               </Text>
             ))}
           </>
