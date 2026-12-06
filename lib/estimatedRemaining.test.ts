@@ -49,3 +49,13 @@ test('an infinite half-life is not usable', () => {
   expect(halfLifeHours(Infinity, 'hours')).toBeNull();
   expect(estimatedRemaining([dose(10, 'mg', '2026-01-01T00:00:00Z')], at, Infinity, 'days', 'mg')).toBeNull();
 });
+test('ignores saved logs with a missing or non-string unit instead of throwing', () => {
+  const logs = [
+    { doseValue: 10, timestamp: '2026-01-01T00:00:00Z' } as DoseLog,
+    { doseValue: 10, unit: null, timestamp: '2026-01-01T00:00:00Z' } as unknown as DoseLog,
+    { doseValue: 10, unit: 5, timestamp: '2026-01-01T00:00:00Z' } as unknown as DoseLog,
+    dose(10, 'mg', '2026-01-01T00:00:00Z'),
+  ];
+  expect(estimatedRemaining(logs, at, 24, 'hours', 'mg')).toBeCloseTo(5);
+  expect(estimatedRemaining(logs.slice(0, 3), at, 24, 'hours', 'mg')).toBeNull();
+});

@@ -10,7 +10,8 @@ export function halfLifeHours(value: number | undefined, unit: HalfLifeUnit): nu
 export function estimatedRemaining(logs: readonly DoseLog[], at: Date, value: number | undefined, unit: HalfLifeUnit, outputUnit: string): number | null {
   const hours = halfLifeHours(value, unit);
   if (!hours || !outputUnit.trim()) return null;
-  const factor = (u: string) => u.trim().toLowerCase() === 'mg' ? 1000 : u.trim().toLowerCase() === 'mcg' ? 1 : null;
+  const norm = (u: unknown) => typeof u === 'string' ? u.trim().toLowerCase() : '';
+  const factor = (u: unknown) => norm(u) === 'mg' ? 1000 : norm(u) === 'mcg' ? 1 : null;
   const target = factor(outputUnit);
   let compatibleDoseFound = false;
   const estimate = logs.reduce((sum, log) => {
@@ -18,7 +19,7 @@ export function estimatedRemaining(logs: readonly DoseLog[], at: Date, value: nu
     if (!Number.isFinite(elapsed) || elapsed < 0 || !Number.isFinite(log.doseValue) || log.doseValue <= 0) return sum;
     const source = factor(log.unit);
     const amount = source !== null && target !== null ? log.doseValue * source / target :
-      log.unit.trim().toLowerCase() === outputUnit.trim().toLowerCase() ? log.doseValue : 0;
+      norm(log.unit) !== '' && norm(log.unit) === norm(outputUnit) ? log.doseValue : 0;
     if (amount > 0) compatibleDoseFound = true;
     return sum + amount * Math.pow(0.5, elapsed / hours);
   }, 0);
