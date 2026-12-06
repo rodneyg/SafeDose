@@ -56,5 +56,3 @@ export async function networkRequest(
     return response;
   }
 }
-
-export const __testing = { retryAfterMilliseconds };
