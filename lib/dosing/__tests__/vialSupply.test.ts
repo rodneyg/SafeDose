@@ -32,6 +32,16 @@ describe('estimateVialSupply', () => {
     expect(r.loggedDoseCount).toBe(1);
   });
 
+  it('uses each logged dose size and estimates remaining doses at the latest size', () => {
+    const newest = log({ timestamp: '2026-11-22T10:00:00.000Z', doseValue: 0.25 });
+    const older = log({ timestamp: '2026-11-21T10:00:00.000Z', doseValue: 0.5 });
+    const result = estimateVialSupply([newest, older])!;
+
+    expect(result.amountLeftExact).toBe('4.25');
+    expect(result.dosesLeft).toBe(17);
+    expect(result.loggedDoseCount).toBe(2);
+  });
+
   it('is exact where floats drift (0.1 mg doses from 0.3 mg)', () => {
     const l = (n: number) => log({ totalAmount: '0.3', doseValue: 0.1, timestamp: `2026-11-2${n}` });
     const r = estimateVialSupply([l(3), l(2)])!;
