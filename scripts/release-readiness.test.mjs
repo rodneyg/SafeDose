@@ -5,6 +5,11 @@ import test from 'node:test';
 const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const packageLock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
 const ci = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+const npmConfig = await readFile(new URL('../.npmrc', import.meta.url), 'utf8');
+
+test('clean installs use the lockfile without npm peer-resolution deadlocks', () => {
+  assert.match(npmConfig, /^legacy-peer-deps=true\s*$/);
+});
 
 test('web export stays offline, uses bounded workers, and has a pinned Expo CLI', () => {
   assert.match(packageJson.scripts['build:web'], /EXPO_OFFLINE=1/);
