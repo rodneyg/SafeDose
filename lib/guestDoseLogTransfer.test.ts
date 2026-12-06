@@ -92,4 +92,32 @@ describe('guest dose log transfer', () => {
     expect(written).toHaveLength(100);
     expect(written[0].id).toBe('guest-100');
   });
+
+  it('ignores corrupt guest data, still clears the marker and carries scan usage', async () => {
+    const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+    storage.getItem.mockImplementation(async key => {
+      if (key === PENDING_GUEST_DOSE_UID_KEY) return 'guest-uid';
+      if (key === 'dose_logs_guest-uid') return '{not json';
+      if (key === 'dose_logs_account-uid') return JSON.stringify([dose('account', '2026-01-01T00:00:00Z', 'account-uid')]);
+      if (key === 'usage_guest-uid') return JSON.stringify({ scansUsed: 1, lastReset });
+      return null;
+    });
+    await expect(transferGuestDoseLogs(account)).resolves.toBeUndefined();
+    expect(storage.setItem).toHaveBeenCalledWith('dose_logs_account-uid', JSON.stringify([dose('account', '2026-01-01T00:00:00Z', 'account-uid')]));
+    expect(storage.setItem).toHaveBeenCalledWith('usage_account-uid', JSON.stringify({ scansUsed: 1, lastReset }));
+    expect(storage.removeItem).toHaveBeenCalledWith(PENDING_GUEST_DOSE_UID_KEY);
+  });
+
+  it('keeps guest logs when the account copy is corrupt or not an array', async () => {
+    for (const bad of ['{not json', '{"id":"x"}', 'null']) {
+      jest.clearAllMocks();
+      mockGetAuth.mockReturnValue({ currentUser: account });
+      storage.getItem.mockImplementation(async key => key === PENDING_GUEST_DOSE_UID_KEY ? 'guest-uid'
+        : key === 'dose_logs_guest-uid' ? JSON.stringify([dose('guest', '2026-01-01T00:00:00Z'), null, { timestamp: 'no id' }])
+        : key === 'dose_logs_account-uid' ? bad : null);
+      await transferGuestDoseLogs(account);
+      expect(storage.setItem).toHaveBeenCalledWith('dose_logs_account-uid', JSON.stringify([dose('guest', '2026-01-01T00:00:00Z', 'account-uid')]));
+      expect(storage.removeItem).toHaveBeenCalledWith(PENDING_GUEST_DOSE_UID_KEY);
+    }
+  });
 });

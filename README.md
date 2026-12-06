@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-06 fix(guest-dose-log-transfer): ignore corrupt stored dose logs when moving guest logs to an account
 - 2026-12-05 fix(signup-prompt): recover from corrupt stored sign-up prompt state
 - 2026-12-05 fix(pricing): align free scan limit behavior
 - 2026-12-05 fix(safedose): resolve TODO and FIXME comments in new-dose.tsx

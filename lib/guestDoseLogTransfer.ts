@@ -32,6 +32,18 @@ async function transferGuestScanUsage(guestUid: string, accountUid: string): Pro
   }));
 }
 
+function parseStoredLogs(value: string | null): DoseLog[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((log): log is DoseLog => !!log && typeof log === 'object' && typeof log.id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Preserve a device guest key across redirect based Google sign in. */
 export async function rememberGuestDoseLogs(user: User | null | undefined): Promise<void> {
   if (!user?.isAnonymous || !user.uid) return;
@@ -50,8 +62,8 @@ export async function transferGuestDoseLogs(user: User | null | undefined): Prom
   const guestKey = `dose_logs_${guestUid}`;
   const accountKey = `dose_logs_${user.uid}`;
   const [guestData, accountData] = await Promise.all([AsyncStorage.getItem(guestKey), AsyncStorage.getItem(accountKey)]);
-  const guestLogs: DoseLog[] = guestData ? JSON.parse(guestData) : [];
-  const accountLogs: DoseLog[] = accountData ? JSON.parse(accountData) : [];
+  const guestLogs = parseStoredLogs(guestData);
+  const accountLogs = parseStoredLogs(accountData);
   const merged = new Map<string, DoseLog>();
   accountLogs.forEach(log => merged.set(log.id, log));
   guestLogs.forEach(log => { if (!merged.has(log.id)) merged.set(log.id, { ...log, userId: user.uid }); });
