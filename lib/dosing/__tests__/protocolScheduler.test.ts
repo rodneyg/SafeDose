@@ -56,6 +56,7 @@ describe('scheduleProtocol', () => {
   it.each([
     ['9999-12-31', 2],
     ['2026-01-01', Number.MAX_SAFE_INTEGER],
+    ['0000-01-01', Number.MAX_SAFE_INTEGER],
   ])('rejects out-of-range results from %s on day %i', (startDate, day) => {
     expect(() => scheduleProtocol([{ day, dose: 1 }], startDate)).toThrow(
       new RangeError('Scheduled date is outside the YYYY-MM-DD range.'),
