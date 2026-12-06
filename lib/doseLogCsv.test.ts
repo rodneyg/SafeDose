@@ -90,4 +90,13 @@ describe('doseLogCsvFileName', () => {
   it('uses the date', () => {
     expect(doseLogCsvFileName(new Date('2026-11-24T10:00:00Z'))).toBe('safedose-dose-log-2026-11-24.csv');
   });
+
+  it('falls back to today for an invalid date instead of throwing', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-06T12:00:00Z'));
+    try {
+      expect(doseLogCsvFileName(new Date('not a date'))).toBe('safedose-dose-log-2026-12-06.csv');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
