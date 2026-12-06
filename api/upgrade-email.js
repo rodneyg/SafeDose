@@ -33,8 +33,10 @@ module.exports = async (req, res) => {
     return res.status(415).end();
   }
 
-  const email = normalizeUpgradeEmail(req.body?.email);
-  if (!email || Object.keys(req.body).length !== 1) return res.status(400).end();
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).end();
+  const email = normalizeUpgradeEmail(body.email);
+  if (!email || Object.keys(body).length !== 1) return res.status(400).end();
 
   try {
     const app = getApps().find(candidate => candidate.name === APP_NAME) || initializeApp({

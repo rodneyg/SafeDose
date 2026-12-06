@@ -64,6 +64,9 @@ it.each([
   [{ method: 'DELETE' }, 405],
   [{ headers: {} }, 401],
   [{ headers: { authorization: headers.authorization } }, 415],
+  [{ body: null }, 400],
+  [{ body: 'person@example.test' }, 400],
+  [{ body: [] }, 400],
   [{ body: { email: 'invalid' } }, 400],
   [{ body: { email: 'person@example.test', userType: 'google' } }, 400],
 ])('rejects invalid requests and never records a lead (%#)', async (options, status) => {
