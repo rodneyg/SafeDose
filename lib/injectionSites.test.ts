@@ -197,4 +197,36 @@ describe('Injection Sites', () => {
       expect(uniqueIds.size).toBe(ids.length);
     });
   });
+
+  describe('invalid timestamps', () => {
+    const bad = (site: InjectionSite): DoseLog => ({
+      ...createMockLog(site, 0, 'bad'),
+      timestamp: 'not-a-date',
+    });
+
+    it('getLastUsedDate ignores a corrupt entry listed before a valid one', () => {
+      const good = createMockLog('thigh_L', 3, 'good');
+      const result = getLastUsedDate('thigh_L', [bad('thigh_L'), good]);
+      expect(result?.toISOString()).toBe(good.timestamp);
+    });
+
+    it('getLastUsedDate returns null when every entry is corrupt', () => {
+      expect(getLastUsedDate('thigh_L', [bad('thigh_L')])).toBeNull();
+    });
+
+    it('getLeastRecentlyUsedSite still picks the oldest valid site', () => {
+      const history: DoseLog[] = [
+        bad('abdomen_L'),
+        createMockLog('abdomen_L', 1, 'a'),
+        createMockLog('abdomen_R', 2, 'b'),
+        createMockLog('thigh_L', 3, 'c'),
+        createMockLog('thigh_R', 4, 'd'),
+        createMockLog('glute_L', 5, 'e'),
+        createMockLog('glute_R', 6, 'f'),
+        createMockLog('arm_L', 7, 'g'),
+        createMockLog('arm_R', 20, 'h'),
+      ];
+      expect(getLeastRecentlyUsedSite(history)).toBe('arm_R');
+    });
+  });
 });
