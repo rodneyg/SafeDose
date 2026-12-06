@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, renderHook } from '@testing-library/react-native';
 import { onAuthStateChanged, signInAnonymously, signOut, User } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { completeGoogleRedirect } from '@/lib/googleAuth';
 import { AuthProvider, useAuth } from './AuthContext';
 
@@ -10,6 +11,10 @@ jest.mock('firebase/auth', () => ({
   signOut: jest.fn(),
 }));
 jest.mock('@/lib/firebase', () => ({ getAuthInstance: () => ({}) }));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: { removeItem: jest.fn() },
+}));
 jest.mock('@/lib/googleAuth', () => ({ completeGoogleRedirect: jest.fn() }));
 jest.mock('@/lib/analytics', () => ({
   logAnalyticsEvent: jest.fn(),
@@ -35,6 +40,7 @@ describe('useAuth provider state', () => {
     jest.mocked(completeGoogleRedirect).mockResolvedValue(null);
     jest.mocked(signInAnonymously).mockResolvedValue({ user: anonymousUser } as never);
     jest.mocked(signOut).mockResolvedValue();
+    jest.mocked(AsyncStorage.removeItem).mockResolvedValue();
     jest.mocked(onAuthStateChanged).mockImplementation((_auth, callback) => {
       updateAuthState = callback as typeof updateAuthState;
       return jest.fn();
@@ -261,6 +267,122 @@ describe('useAuth provider state', () => {
     });
 
     expect(signInAnonymously).toHaveBeenCalledTimes(2);
+    error.mockRestore();
+  });
+
+  it('restores a Google redirect user and subscribes without an anonymous session', async () => {
+    jest.mocked(completeGoogleRedirect).mockResolvedValueOnce({ user: signedInUser } as never);
+    const log = jest.spyOn(console, 'log').mockImplementation();
+
+    const hook = renderHook(() => useAuth(), { wrapper: AuthProvider });
+    await act(async () => {});
+    act(() => updateAuthState(signedInUser));
+
+    expect(log).toHaveBeenCalledWith('[AuthContext] Restored Google redirect result', {
+      uid: 'signed-in',
+      isAnonymous: false,
+    });
+    expect(hook.result.current.user).toBe(signedInUser);
+    expect(hook.result.current.isSigningOut).toBe(false);
+    expect(onAuthStateChanged).toHaveBeenCalledTimes(1);
+    expect(signInAnonymously).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('does not subscribe to auth changes when unmounted before redirect completion', async () => {
+    let finishRedirect: (value: null) => void = () => {};
+    jest.mocked(completeGoogleRedirect).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishRedirect = resolve as typeof finishRedirect;
+      }) as never
+    );
+    const hook = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    hook.unmount();
+    await act(async () => {
+      finishRedirect(null);
+    });
+
+    expect(onAuthStateChanged).not.toHaveBeenCalled();
+  });
+
+  it('unsubscribes from auth changes and clears recovery timers on unmount', async () => {
+    const unsubscribe = jest.fn();
+    jest.mocked(onAuthStateChanged).mockImplementation((_auth, callback) => {
+      updateAuthState = callback as typeof updateAuthState;
+      return unsubscribe;
+    });
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+    await act(async () => {
+      await hook.result.current.logout();
+    });
+
+    hook.unmount();
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+      await Promise.resolve();
+    });
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    expect(signInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it('tracks hasSignedOut across logout and a later non-anonymous sign-in', async () => {
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+    expect(hook.result.current.hasSignedOut).toBe(false);
+
+    await act(async () => {
+      await hook.result.current.logout();
+    });
+    expect(hook.result.current.hasSignedOut).toBe(true);
+
+    act(() => updateAuthState(anonymousUser));
+    expect(hook.result.current.hasSignedOut).toBe(true);
+
+    act(() => updateAuthState(signedInUser));
+    expect(hook.result.current.hasSignedOut).toBe(false);
+  });
+
+  it('completes logout when clearing cached AsyncStorage keys fails', async () => {
+    const storageError = new Error('storage unavailable');
+    jest.mocked(AsyncStorage.removeItem).mockRejectedValue(storageError);
+    const warn = jest.spyOn(console, 'warn').mockImplementation();
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      await expect(hook.result.current.logout()).resolves.toBeUndefined();
+    });
+
+    expect(hook.result.current.user).toBeNull();
+    expect(hook.result.current.hasSignedOut).toBe(true);
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith('usage');
+    expect(AsyncStorage.removeItem).toHaveBeenCalledWith('preferences');
+    expect(warn).toHaveBeenCalledWith(
+      '[AuthContext] Error clearing AsyncStorage key usage:',
+      storageError
+    );
+    warn.mockRestore();
+  });
+
+  it('cancels the fallback timer when Firebase sign-out fails', async () => {
+    jest.mocked(signOut).mockRejectedValueOnce(new Error('sign-out failed'));
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+
+    await act(async () => {
+      await expect(hook.result.current.logout()).rejects.toThrow('sign-out failed');
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+      await Promise.resolve();
+    });
+
+    expect(signInAnonymously).not.toHaveBeenCalled();
+    expect(hook.result.current.hasSignedOut).toBe(false);
     error.mockRestore();
   });
 });
