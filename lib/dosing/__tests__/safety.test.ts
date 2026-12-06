@@ -119,6 +119,9 @@ it('2 mL policy is explicit, inclusive, and independent of syringe capacity', ()
     expect(dose({ unit: 'mL', doseValue: 2.00001, manualSyringe: { type: 'Standard', volume } }).calculationError).toContain('2 mL per-injection safety limit');
   }
 });
+it('rejects a volume just above 2 mL before display rounding can hide the excess', () => {
+  expect(dose({ unit: 'mL', doseValue: 2.0000001 }).calculationError).toContain('2 mL per-injection safety limit');
+});
 it('half-away-from-zero rounding is used only for display', () => {
   expect(formatDoseNumber(1.005, 2)).toBe('1.01');
   expect(formatDoseNumber(-1.005, 2)).toBe('-1.01');
