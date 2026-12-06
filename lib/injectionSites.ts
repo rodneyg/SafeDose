@@ -40,6 +40,8 @@ export function getLeastRecentlyUsedSite(doseHistory: DoseLog[]): InjectionSite 
     if (log.injectionSite) {
       const existing = siteUsage.get(log.injectionSite);
       const logDate = new Date(log.timestamp);
+      // A corrupt timestamp must not mask a valid later use of the same site.
+      if (Number.isNaN(logDate.getTime())) continue;
       
       if (!existing || logDate > existing) {
         siteUsage.set(log.injectionSite, logDate);
@@ -90,6 +92,7 @@ export function getLastUsedDate(siteId: InjectionSite, doseHistory: DoseLog[]): 
   for (const log of doseHistory) {
     if (log.injectionSite === siteId) {
       const logDate = new Date(log.timestamp);
+      if (Number.isNaN(logDate.getTime())) continue;
       if (!lastUsed || logDate > lastUsed) {
         lastUsed = logDate;
       }
