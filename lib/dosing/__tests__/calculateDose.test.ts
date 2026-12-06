@@ -1,5 +1,5 @@
 import { Exact } from '../exact';
-import { calculateDose, CalculateDoseParams, getCompatibleConcentrationUnits, validateUnitCompatibility, getAvailableVolumeError, getMarkingGuidance, syringeOptions, insulinVolumes, standardVolumes } from '..';
+import { calculateDose, CalculateDoseParams, formatDrawToText, getCompatibleConcentrationUnits, validateUnitCompatibility, getAvailableVolumeError, getMarkingGuidance, syringeOptions, insulinVolumes, standardVolumes } from '..';
 
 const base: CalculateDoseParams = {
   doseValue: 1, concentration: 10, unit: 'mg', concentrationUnit: 'mg/ml',
@@ -152,6 +152,15 @@ describe('dose volumes and limits', () => {
   });
   it('between markings', () => {
     expect(dose({ doseValue: 7.5 }).guidance).toBe('Draw to 0.75 ml, which is between the 0.5 ml and 1 ml marks.');
+  });
+  it('rounds an exact half-cent milliliter marking up for display', () => {
+    const result = dose({ unit: 'mL', doseValue: 0.105 });
+
+    expect(result.recommendedMarking).toBe('0.105');
+    expect(formatDrawToText({
+      recommendedMarking: result.recommendedMarking!,
+      syringeType: 'Standard',
+    })).toBe('Draw to 0.11 ml');
   });
   it('below first marking', () => {
     expect(dose().guidance).toBe('Draw to 0.10 ml, which is below the first marking at 0.5 ml.');
