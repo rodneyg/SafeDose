@@ -56,8 +56,8 @@ function ProtocolSetupForm({ uid }: { uid?: string }) {
     return () => { active = false; };
   }, [fromSettings, uid]);
 
-  const openFirstScan = () => {
-    router.replace('/(tabs)/new-dose?startScan=true');
+  const openFirstCalculation = () => {
+    router.replace('/(tabs)/new-dose?startManual=true');
   };
 
   const openSchedule = () => {
@@ -70,7 +70,7 @@ function ProtocolSetupForm({ uid }: { uid?: string }) {
     if (submitting.current) return;
     submitting.current = true;
     if (fromSettings && step !== 'saved') router.replace('/protocol-schedule');
-    else openFirstScan();
+    else openFirstCalculation();
   };
 
   const saveProtocol = async () => {
@@ -119,7 +119,7 @@ function ProtocolSetupForm({ uid }: { uid?: string }) {
             <Text style={styles.primaryText}>View my schedule</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" onPress={skipProtocol} style={styles.choice}>
-            <Text style={styles.choiceText}>Continue to first scan</Text>
+            <Text style={styles.choiceText}>Calculate my first dose</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -134,7 +134,7 @@ function ProtocolSetupForm({ uid }: { uid?: string }) {
         <Text style={styles.description}>
           {showForm
             ? 'Enter the details from your prescription. They’ll be saved on this device.'
-            : 'You can save your prescribed protocol or go straight to your first scan.'}
+            : 'You can save your prescribed protocol or go straight to your first dose calculation.'}
         </Text>
         {loadingDetails ? <Text style={styles.description}>Loading protocol details…</Text> : showForm ? (
           <>
@@ -198,7 +198,7 @@ function ProtocolSetupForm({ uid }: { uid?: string }) {
         )}
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: saving }}
           disabled={saving} onPress={skipProtocol} style={styles.choice}>
-          <Text style={styles.choiceText}>{fromSettings ? 'Cancel' : showForm ? 'Continue without saving' : 'No, continue to scan'}</Text>
+          <Text style={styles.choiceText}>{fromSettings ? 'Cancel' : showForm ? 'Continue without saving' : 'No, calculate my first dose'}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
