@@ -97,10 +97,16 @@ describe('units on the syringe', () => {
     expect(unitsFor(50, result!.concentration, 40)).toBeCloseTo(4, 10);
   });
 
-  it('the 0.125 mg dose lands on a U-40 whole-unit mark while U-100 has a 5 unit mark', () => {
+  it('reports the real U-100 marking gap for a 0.125 mg dose', () => {
     expect(getSyringeMarkings({ type: 'Insulin', volume: '1 ml', insulinScale: 'U-40' })?.split(',')).toContain('2');
     expect(getSyringeMarkings({ type: 'Insulin', volume: '1 ml', insulinScale: 'U-100' })?.split(',')).toContain('10');
-    expect(getMarkingGuidance(0.05, 'Insulin', '5,10,15', 100).precisionMessage).toBeNull();
-    expect(getMarkingGuidance(0.05, 'Insulin', '1,2,3', 40).precisionMessage).toBeNull();
+    expect(getMarkingGuidance(0.05, 'Insulin', '10,20,30,40,50,60,70,80,90,100', 100)).toEqual({
+      recommendedMarking: '5',
+      precisionMessage: 'Draw to 5.00 units, which is below the first marking at 10 units.',
+    });
+    expect(getMarkingGuidance(0.05, 'Insulin', '1,2,3', 40)).toEqual({
+      recommendedMarking: '2',
+      precisionMessage: null,
+    });
   });
 });
