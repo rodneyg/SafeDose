@@ -44,6 +44,20 @@ describe('guest dose log transfer', () => {
     expect(storage.setItem).toHaveBeenLastCalledWith('dose_logs_account-uid', JSON.stringify([dose('guest', '2026-01-01T00:00:00Z', 'account-uid')]));
   });
 
+  it('keeps the pending guest marker when writing account logs fails', async () => {
+    const writeError = new Error('Device storage unavailable');
+    storage.getItem.mockImplementation(async key => key === PENDING_GUEST_DOSE_UID_KEY
+      ? 'guest-uid'
+      : key === 'dose_logs_guest-uid'
+        ? JSON.stringify([dose('guest', '2026-01-01T00:00:00Z')])
+        : null);
+    storage.setItem.mockRejectedValueOnce(writeError);
+
+    await expect(transferGuestDoseLogs(account)).rejects.toBe(writeError);
+
+    expect(storage.removeItem).not.toHaveBeenCalledWith(PENDING_GUEST_DOSE_UID_KEY);
+  });
+
   it('carries current month guest scans into the signed in device allowance', async () => {
     const lastReset = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
     storage.getItem.mockImplementation(async key => {
