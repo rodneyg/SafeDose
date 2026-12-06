@@ -55,6 +55,24 @@ describe('birthDateUtils', () => {
   });
 
   describe('validateBirthDate', () => {
+    it('should reject impossible calendar dates instead of rolling them over', () => {
+      const year = new Date().getFullYear() - 30;
+      for (const birthDate of [`${year}-02-31`, `${year}-04-31`, `${year}-13-01`, `${year}-00-10`, `${year}-06-00`]) {
+        const result = validateBirthDate(birthDate);
+        expect(result.isValid).toBe(false);
+        expect(result.error).toBe('Invalid date format');
+      }
+    });
+
+    it('should reject text that is not a date', () => {
+      expect(validateBirthDate('not-a-date')).toEqual({ isValid: false, error: 'Invalid date format' });
+      expect(validateBirthDate('')).toEqual({ isValid: false, error: 'Invalid date format' });
+    });
+
+    it('should accept Feb 29 in a leap year', () => {
+      expect(validateBirthDate('1992-02-29').isValid).toBe(true);
+    });
+
     it('should validate a correct birth date', () => {
       const birthDate = '1990-05-15';
       const result = validateBirthDate(birthDate);

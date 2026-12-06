@@ -35,8 +35,14 @@ export function validateBirthDate(birthDate: string): { isValid: boolean; error?
     const [year, month, day] = birthDate.split('-').map(Number);
     const date = new Date(year, month - 1, day);
     
-    // Check if date is valid
-    if (isNaN(date.getTime())) {
+    // Check if date is valid. The Date constructor rolls impossible dates
+    // such as 2000-02-31 into the next month, so compare the parts back.
+    if (
+      isNaN(date.getTime()) ||
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) {
       return { isValid: false, error: 'Invalid date format' };
     }
     

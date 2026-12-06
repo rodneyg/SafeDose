@@ -10,7 +10,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { uid: 'test-account' } }) }));
 
-const scanRoute = '/(tabs)/new-dose?startScan=true';
+const manualRoute = '/(tabs)/new-dose?startManual=true';
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -31,16 +31,16 @@ function pressSave() {
   fireEvent.press(screen.getByRole('button', { name: 'Save and continue' }));
 }
 
-it('goes directly to the scan path after No without storing a protocol', () => {
+it('goes directly to manual calculation after No without storing a protocol', () => {
   render(<ProtocolSetup />);
-  fireEvent.press(screen.getByRole('button', { name: 'No, continue to scan' }));
+  fireEvent.press(screen.getByRole('button', { name: 'No, calculate my first dose' }));
   expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-  expect(router.replace).toHaveBeenCalledWith(scanRoute);
+  expect(router.replace).toHaveBeenCalledWith(manualRoute);
 });
 
 it.each([
   { action: 'View my schedule', route: { pathname: '/protocol-schedule', params: { onboarding: '1' } } },
-  { action: 'Continue to first scan', route: scanRoute },
+  { action: 'Calculate my first dose', route: manualRoute },
 ])('persists the prescribed details before allowing $action', async ({ action, route }) => {
   render(<ProtocolSetup />);
   fillProtocol();
@@ -100,8 +100,8 @@ it('keeps the form open after an incomplete or failed save and supports a retry'
   expect(router.replace).not.toHaveBeenCalled();
 
   await act(async () => pressSave());
-  fireEvent.press(screen.getByRole('button', { name: 'Continue to first scan' }));
-  expect(router.replace).toHaveBeenCalledWith(scanRoute);
+  fireEvent.press(screen.getByRole('button', { name: 'Calculate my first dose' }));
+  expect(router.replace).toHaveBeenCalledWith(manualRoute);
 });
 
 it('rejects an impossible calendar date', () => {

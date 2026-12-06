@@ -51,4 +51,49 @@ describe('personalized dose proposal safety boundary', () => {
     expect(reviewPersonalizedDoseProposal(prescription, prescription, { ageYears: Number.NaN }))
       .toMatchObject({ status: 'requires_clinician_review', factors: ['age'] });
   });
+
+  it('returns a copy of the prescribed dose, not the same object', () => {
+    const result = reviewPersonalizedDoseProposal(prescription, { ...prescription, rationale: 'matches label' });
+    expect(result.status).toBe('confirmed');
+    expect(result.dose).toEqual(prescription);
+    expect(result.dose).not.toBe(prescription);
+  });
+
+  it.each([18, 45, 120])('does not flag an adult age of %s', ageYears => {
+    expect(reviewPersonalizedDoseProposal(prescription, prescription, { ageYears }).status).toBe('confirmed');
+  });
+
+  it.each([17.9, 0, -1, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    'flags an age under 18 or non-finite age: %s',
+    ageYears => {
+      expect(reviewPersonalizedDoseProposal(prescription, prescription, { ageYears }))
+        .toMatchObject({ status: 'requires_clinician_review', dose: null, factors: ['age'] });
+    },
+  );
+
+  it('ignores empty or blank allergy and medication entries and false flags', () => {
+    expect(reviewPersonalizedDoseProposal(prescription, prescription, {
+      pregnant: false,
+      kidneyCondition: false,
+      liverCondition: false,
+      allergies: [],
+      medications: ['', '   '],
+    }).status).toBe('confirmed');
+  });
+
+  it('keeps the do-not-use message and lists factors when the proposal also changes the dose', () => {
+    expect(reviewPersonalizedDoseProposal(prescription, { value: 5, unit: 'mg' }, { pregnant: true })).toEqual({
+      status: 'requires_clinician_review',
+      dose: null,
+      message: 'Do not use this AI proposal. Confirm the dose with a licensed clinician or pharmacist.',
+      factors: ['pregnancy'],
+    });
+  });
+
+  it('rejects an invalid proposal amount even when the prescription is valid', () => {
+    expect(reviewPersonalizedDoseProposal(prescription, { value: Number.POSITIVE_INFINITY, unit: 'mg' }).status)
+      .toBe('requires_clinician_review');
+    expect(reviewPersonalizedDoseProposal(prescription, { value: -2.5, unit: 'mg' }).status)
+      .toBe('requires_clinician_review');
+  });
 });

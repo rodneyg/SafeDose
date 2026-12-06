@@ -46,5 +46,6 @@ export function buildDoseLogCsv(logs: DoseLog[]): string {
 }
 
 export function doseLogCsvFileName(now: Date = new Date()): string {
-  return `safedose-dose-log-${now.toISOString().slice(0, 10)}.csv`;
+  const date = Number.isNaN(now.getTime()) ? new Date() : now;
+  return `safedose-dose-log-${date.toISOString().slice(0, 10)}.csv`;
 }
