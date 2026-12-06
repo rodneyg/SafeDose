@@ -1,6 +1,7 @@
 import {
   BACKDATE_LIMIT_DAYS,
   compareLogsNewestFirst,
+  formatLogDate,
   parseLocalDateTimeInput,
   resolveDoseTimestamp,
   sortLogsNewestFirst,
@@ -127,5 +128,16 @@ describe('compareLogsNewestFirst', () => {
     const sorted = sortLogsNewestFirst(logs);
     expect(sorted[0].timestamp).toBe('2026-11-24T10:00:00.000Z');
     expect(logs[0].timestamp).toBe('2026-11-24T08:00:00.000Z');
+  });
+});
+
+describe('formatLogDate', () => {
+  it('formats a readable timestamp as a local date', () => {
+    expect(formatLogDate('2026-11-24T12:00:00.000Z')).toBe(new Date('2026-11-24T12:00:00.000Z').toLocaleDateString());
+  });
+
+  it('shows a plain label for an unreadable timestamp instead of Invalid Date', () => {
+    expect(formatLogDate('not a date')).toBe('Unknown date');
+    expect(formatLogDate('')).toBe('Unknown date');
   });
 });

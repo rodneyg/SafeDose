@@ -81,3 +81,9 @@ export function compareLogsNewestFirst<T extends { timestamp: string }>(a: T, b:
 export function sortLogsNewestFirst<T extends { timestamp: string }>(logs: T[]): T[] {
   return [...logs].sort(compareLogsNewestFirst);
 }
+
+/** Short local date for a saved log. A corrupt timestamp shows "Unknown date", never "Invalid Date". */
+export function formatLogDate(timestamp: string): string {
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleDateString();
+}
