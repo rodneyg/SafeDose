@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  matchPrescribedDose, loadPrescribedProtocol, protocolOccurrence, upcomingPrescribedDoses, type PrescribedProtocol,
+  matchPrescribedDose, loadPrescribedDoseDetails, loadPrescribedProtocol, protocolOccurrence, upcomingPrescribedDoses, type PrescribedProtocol,
 } from './prescribedProtocol';
 import type { DoseLog } from '../types/doseLog';
 
@@ -51,4 +51,13 @@ it('reads owner-specific schedules and leaves an older form without a start date
 it('stops at the last supported calendar date', () => {
   const end = { ...protocol, cadenceDays: 1 as const, firstDate: '9999-12-31' };
   expect(upcomingPrescribedDoses(end, [], today)).toEqual(['9999-12-31']);
+});
+
+it('treats unreadable saved protocol text as no saved protocol instead of throwing', async () => {
+  for (const raw of ['{not json', '', 'null', '5', '"text"']) {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValueOnce(raw);
+    await expect(loadPrescribedProtocol('abc')).resolves.toBeNull();
+    jest.mocked(AsyncStorage.getItem).mockResolvedValueOnce(raw);
+    await expect(loadPrescribedDoseDetails('abc')).resolves.toBeNull();
+  }
 });

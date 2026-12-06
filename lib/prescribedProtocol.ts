@@ -43,7 +43,13 @@ export function savePrescribedProtocol(uid: string | undefined, protocol: Prescr
 async function readPrescribedDetails(uid?: string) {
   const raw = await AsyncStorage.getItem(storageKey(uid));
   if (!raw) return null;
-  const protocol: Partial<PrescribedProtocol> | null = JSON.parse(raw);
+  let protocol: Partial<PrescribedProtocol> | null;
+  try {
+    protocol = JSON.parse(raw);
+  } catch {
+    // Unreadable saved text is treated like any other invalid saved protocol.
+    return null;
+  }
   if (!protocol || !protocol.type || !['trt', 'peptides', 'custom'].includes(protocol.type) ||
       typeof protocol.medication !== 'string' || !protocol.medication.trim() ||
       typeof protocol.dose !== 'string' || !isProtocolDose(protocol.dose) ||
