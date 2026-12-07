@@ -51,10 +51,28 @@ describe('getSyringeMarkings', () => {
     expect(getSyringeMarkings(selection)).toBeUndefined();
   });
 
+  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+    'does not return inherited object members for volume %s',
+    (volume) => {
+      expect(getSyringeMarkings({ type: 'Insulin', volume, insulinScale: 'U-100' })).toBeUndefined();
+      expect(getSyringeMarkings({ type: 'Insulin', volume, insulinScale: 'U-40' })).toBeUndefined();
+      expect(getSyringeMarkings({ type: 'Standard', volume })).toBeUndefined();
+    },
+  );
+
   it('returns undefined for an unrecognized syringe type at runtime', () => {
     const selection = { type: 'Other', volume: '1 ml' } as unknown as SyringeSelection;
     expect(getSyringeMarkings(selection)).toBeUndefined();
   });
+});
+
+it('has markings for every listed capacity', () => {
+  for (const volume of insulinVolumes) {
+    expect(getSyringeMarkings({ type: 'Insulin', volume, insulinScale: 'U-100' })).toBeDefined();
+  }
+  for (const volume of standardVolumes) {
+    expect(getSyringeMarkings({ type: 'Standard', volume })).toBeDefined();
+  }
 });
 
 it('lists supported capacities in display order', () => {
