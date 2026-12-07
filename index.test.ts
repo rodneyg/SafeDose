@@ -110,7 +110,7 @@ test('require can use default export', async () => {
     await unlink()
 })
 
-test.skip('crypto', async () => {
+test('bundles the crypto polyfill', async () => {
     const {
         unlink,
         paths: [ENTRY],
@@ -126,8 +126,9 @@ test.skip('crypto', async () => {
         bundle: true,
         plugins: [NodeModulesPolyfillsPlugin()],
     })
-    eval(res.outputFiles[0].text)
-    // console.log(res.outputFiles[0].text)
+    const text = res.outputFiles[0].text
+    expect(text).toContain('randomBytes')
+    expect(text).not.toMatch(/require\(["']crypto["']\)/)
     await unlink()
 })
 test.skip('fs', async () => {
