@@ -144,6 +144,50 @@ describe('get-subscription-status', () => {
     }));
   });
 
+  it('treats a trialing subscription on a paid plan as active', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan: 'photo_check',
+      customerId: 'cus_fixture',
+      subscription: { status: 'trialing' },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: true,
+      subscriptionStatus: 'trialing',
+      plan: 'photo_check',
+    }));
+  });
+
+  it.each(['free', 'unknown_plan', undefined])('does not grant access for an active subscription on the %s plan', async plan => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan,
+      customerId: 'cus_fixture',
+      subscription: { status: 'active' },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: false,
+      subscriptionStatus: 'active',
+      plan: 'free',
+    }));
+  });
+
+  it('does not grant access for a paid plan with no subscription record', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({ plan: 'photo_check', customerId: 'cus_fixture' }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: false,
+      subscriptionStatus: 'none',
+      plan: 'free',
+    }));
+  });
+
   it('returns a sanitized 503 when storage fails', async () => {
     mockGet.mockRejectedValueOnce(new Error('firestore down'));
     await status(post({ body: { idToken: 'fixture-token' } }), res);
