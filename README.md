@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-06 test(safedose): preserve abort errors without retrying cancelled requests
 - 2026-12-06 fix(injection-sites): ignore corrupt timestamps when picking injection sites
 - 2026-12-06 fix(dose-log-csv): fall back to today for an invalid export date
 - 2026-12-06 fix(birth-date): reject impossible birth dates instead of rolling them over
