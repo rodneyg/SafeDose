@@ -114,6 +114,54 @@ describe('birthDateUtils', () => {
     });
   });
 
+  describe('age boundaries with a fixed clock', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(2026, 5, 15, 12, 0, 0));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('accepts a user on their 13th birthday and rejects the day before it', () => {
+      expect(validateBirthDate('2013-06-15')).toEqual({ isValid: true });
+      expect(validateBirthDate('2013-06-16')).toEqual({
+        isValid: false,
+        error: 'You must be at least 13 years old to use this app',
+      });
+    });
+
+    it('accepts age 120 through the day before the 121st birthday', () => {
+      expect(validateBirthDate('1905-06-16')).toEqual({ isValid: true });
+      expect(validateBirthDate('1905-06-15')).toEqual({
+        isValid: false,
+        error: 'Please enter a valid birth date',
+      });
+    });
+
+    it('rejects a birth date later today as a future date', () => {
+      expect(validateBirthDate('2026-06-16')).toEqual({
+        isValid: false,
+        error: 'Birth date cannot be in the future',
+      });
+    });
+
+    it('counts a birthday as passed only on or after the same day', () => {
+      expect(calculateAge('2000-06-15')).toBe(26);
+      expect(calculateAge('2000-06-16')).toBe(25);
+      expect(calculateAge('2000-07-01')).toBe(25);
+      expect(calculateAge('2000-05-31')).toBe(26);
+    });
+
+    it('treats a Feb 29 birthday as not yet reached on Feb 28 of a non-leap year', () => {
+      jest.setSystemTime(new Date(2027, 1, 28, 12, 0, 0));
+      expect(calculateAge('2000-02-29')).toBe(26);
+      jest.setSystemTime(new Date(2027, 2, 1, 12, 0, 0));
+      expect(calculateAge('2000-02-29')).toBe(27);
+    });
+  });
+
   describe('getDaysInMonth', () => {
     it('should return 31 days for January', () => {
       expect(getDaysInMonth(1, 2024)).toBe(31);
