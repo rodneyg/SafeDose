@@ -144,6 +144,38 @@ describe('get-subscription-status', () => {
     }));
   });
 
+  it('keeps a paid plan during a trialing subscription', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan: 'photo_check',
+      customerId: 'cus_fixture',
+      subscription: { status: 'trialing' },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: true,
+      subscriptionStatus: 'trialing',
+      plan: 'photo_check',
+    }));
+  });
+
+  it('stays free when the subscription is active but the stored plan is free', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan: 'free',
+      customerId: 'cus_fixture',
+      subscription: { status: 'active' },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: false,
+      subscriptionStatus: 'active',
+      plan: 'free',
+    }));
+  });
+
   it('returns a sanitized 503 when storage fails', async () => {
     mockGet.mockRejectedValueOnce(new Error('firestore down'));
     await status(post({ body: { idToken: 'fixture-token' } }), res);
