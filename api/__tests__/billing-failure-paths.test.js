@@ -144,6 +144,54 @@ describe('get-subscription-status', () => {
     }));
   });
 
+  it('keeps a paid plan during a trial', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({
+      plan: 'photo_check',
+      customerId: 'cus_fixture',
+      subscription: { status: 'trialing' },
+    }) });
+
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      hasActiveSubscription: true,
+      subscriptionStatus: 'trialing',
+      plan: 'photo_check',
+    }));
+  });
+
+  it.each(['unpaid', 'incomplete', 'incomplete_expired', 'paused'])(
+    'does not grant a paid plan for %s subscription status', async subscriptionStatus => {
+      mockGet.mockResolvedValueOnce({ data: () => ({
+        plan: 'photo_check',
+        customerId: 'cus_fixture',
+        subscription: { status: subscriptionStatus },
+      }) });
+
+      await status(post({ body: { idToken: 'fixture-token' } }), res);
+
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        hasActiveSubscription: false,
+        subscriptionStatus,
+        plan: 'free',
+      }));
+    },
+  );
+
+  it('does not grant access when an active subscription sits on a free or unknown plan', async () => {
+    mockGet.mockResolvedValueOnce({ data: () => ({ plan: 'free', subscription: { status: 'active' } }) });
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+    expect(res.json).toHaveBeenLastCalledWith(expect.objectContaining({
+      hasActiveSubscription: false, subscriptionStatus: 'active', plan: 'free',
+    }));
+
+    mockGet.mockResolvedValueOnce({ data: () => ({ plan: 'enterprise_unknown', subscription: { status: 'active' } }) });
+    await status(post({ body: { idToken: 'fixture-token' } }), res);
+    expect(res.json).toHaveBeenLastCalledWith(expect.objectContaining({
+      hasActiveSubscription: false, plan: 'free',
+    }));
+  });
+
   it('returns a sanitized 503 when storage fails', async () => {
     mockGet.mockRejectedValueOnce(new Error('firestore down'));
     await status(post({ body: { idToken: 'fixture-token' } }), res);
