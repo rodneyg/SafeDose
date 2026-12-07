@@ -33,3 +33,12 @@ it('returns null instead of throwing for malformed saved log values', () => {
   expect(formatConcentration(1, 'mg', Infinity)).toBeNull();
   expect(formatConcentration(1, 'mg', NaN)).toBeNull();
 });
+it('never shows a zero or negative strength or draw target from a saved log', () => {
+  expect(formatConcentration(0, 'mg', 1)).toBeNull();
+  expect(formatConcentration(-5, 'mg', 1)).toBeNull();
+  expect(formatConcentration(0.0001, 'mg', 1)).toBe('<0.001 mg/mL');
+  expect(formatConcentration(0.0004, 'mcg', 1)).toBe('<0.001 mcg/mL');
+  expect(formatConcentration(0.0005, 'mcg', 1)).toBe('0.001 mcg/mL');
+  expect(formatDrawToText({ recommendedMarking: '0', syringeType: 'Insulin' })).toBeNull();
+  expect(formatDrawToText({ recommendedMarking: '-1', syringeType: 'Standard' })).toBeNull();
+});
