@@ -57,7 +57,13 @@ export async function resolveLaunchRoute(options: {
     try {
       const remote = await options.loadRemoteProfile(user.uid);
       if (isExistingProfile(remote)) {
-        await persistCompletedOnboarding(remote, storage);
+        // The remote profile is the source of truth. A failed local cache write
+        // must not send a returning user back through onboarding.
+        try {
+          await persistCompletedOnboarding(remote, storage);
+        } catch (error) {
+          console.warn('[onboardingState] Failed to cache remote profile locally', error);
+        }
         return HOME_ROUTE;
       }
     } catch (error) {
@@ -83,11 +89,18 @@ export async function routeAfterGoogleSignIn(options: {
   storage?: StorageLike;
 }): Promise<string> {
   if (!options.user) return options.fallbackRoute ?? ONBOARDING_ROUTE;
-  const route = await resolveLaunchRoute({
-    user: options.user,
-    loadRemoteProfile: options.loadRemoteProfile,
-    storage: options.storage,
-  });
+  let route: string;
+  try {
+    route = await resolveLaunchRoute({
+      user: options.user,
+      loadRemoteProfile: options.loadRemoteProfile,
+      storage: options.storage,
+    });
+  } catch (error) {
+    // Sign-in already succeeded. An unreadable local flag only affects routing.
+    console.warn('[onboardingState] Failed to read local onboarding state after sign-in', error);
+    route = ONBOARDING_ROUTE;
+  }
   if (route === HOME_ROUTE) return HOME_ROUTE;
   return options.fallbackRoute ?? route;
 }

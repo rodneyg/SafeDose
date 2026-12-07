@@ -121,3 +121,74 @@ describe('onboardingState', () => {
       storage: memoryStorage(),
     })).resolves.toBe('/onboarding/age');
   });
+
+describe('onboardingState storage failures', () => {
+  const returningUser = { uid: 'user-1', isAnonymous: false };
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it('still routes a returning user home when caching the remote profile fails', async () => {
+    const storage = memoryStorage();
+    storage.setItem.mockRejectedValue(new Error('storage full'));
+    await expect(resolveLaunchRoute({
+      user: returningUser,
+      loadRemoteProfile: async () => profile,
+      storage,
+    })).resolves.toBe(HOME_ROUTE);
+    expect(storage.getItem).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith('[onboardingState] Failed to cache remote profile locally', expect.any(Error));
+  });
+
+  it('still routes a returning sign-in home when caching the remote profile fails', async () => {
+    const storage = memoryStorage();
+    storage.setItem.mockRejectedValue(new Error('storage full'));
+    await expect(routeAfterGoogleSignIn({
+      user: returningUser,
+      loadRemoteProfile: async () => profile,
+      fallbackRoute: '/onboarding/age',
+      storage,
+    })).resolves.toBe(HOME_ROUTE);
+  });
+
+  it('keeps a remote profile load failure on the local flag path', async () => {
+    const storage = memoryStorage({ onboardingComplete: 'true' });
+    await expect(resolveLaunchRoute({
+      user: returningUser,
+      loadRemoteProfile: async () => { throw new Error('offline'); },
+      storage,
+    })).resolves.toBe(USER_TYPE_ROUTE);
+  });
+
+  it('does not turn a successful sign-in into an error when local flags cannot be read', async () => {
+    const storage = memoryStorage();
+    storage.getItem.mockRejectedValue(new Error('storage unavailable'));
+    await expect(routeAfterGoogleSignIn({
+      user: { uid: 'new-google', isAnonymous: false },
+      loadRemoteProfile: async () => null,
+      fallbackRoute: '/onboarding/age',
+      storage,
+    })).resolves.toBe('/onboarding/age');
+    await expect(routeAfterGoogleSignIn({
+      user: { uid: 'new-google', isAnonymous: false },
+      loadRemoteProfile: async () => null,
+      storage,
+    })).resolves.toBe(ONBOARDING_ROUTE);
+    expect(warn).toHaveBeenCalledWith(
+      '[onboardingState] Failed to read local onboarding state after sign-in',
+      expect.any(Error),
+    );
+  });
+
+  it('still reports a local storage read failure at app launch so the caller can choose a route', async () => {
+    const storage = memoryStorage();
+    storage.getItem.mockRejectedValue(new Error('storage unavailable'));
+    await expect(resolveLaunchRoute({ user: null, storage })).rejects.toThrow('storage unavailable');
+  });
+});
