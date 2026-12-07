@@ -41,6 +41,14 @@ it('does not automatically retry an offline error', async () => {
   expect(fetchImpl).toHaveBeenCalledTimes(1);
 });
 
+it('preserves an AbortError without retrying the cancelled request', async () => {
+  const abortError = Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
+  const fetchImpl = jest.fn().mockRejectedValue(abortError);
+
+  await expect(networkRequest('/status', {}, { fetchImpl })).rejects.toBe(abortError);
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
+
 it('never automatically retries a non-idempotent write', async () => {
   const fetchImpl = jest.fn().mockResolvedValue(response(429, '1'));
   await expect(networkRequest('/save', { method: 'POST' }, { fetchImpl })).rejects.toThrow(NETWORK_RETRY_MESSAGE);
