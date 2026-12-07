@@ -79,8 +79,21 @@ function collectReviewFactors(context: PersonalizationContext): string[] {
   if (context.pregnant) factors.push('pregnancy');
   if (context.kidneyCondition) factors.push('kidney condition');
   if (context.liverCondition) factors.push('liver condition');
-  if (context.allergies?.some(value => value.trim().length > 0)) factors.push('allergies');
-  if (context.medications?.some(value => value.trim().length > 0)) factors.push('other medications');
+  if (hasListedEntry(context.allergies)) factors.push('allergies');
+  if (hasListedEntry(context.medications)) factors.push('other medications');
 
   return factors;
+}
+
+/**
+ * Saved profiles and model output can hold a bare string, a null entry or a
+ * non-string value where a string list is expected. This boundary must fail
+ * closed, so anything it cannot read as blank counts as a listed entry
+ * instead of throwing.
+ */
+function hasListedEntry(list: unknown): boolean {
+  if (list === undefined || list === null) return false;
+  if (typeof list === 'string') return list.trim().length > 0;
+  if (!Array.isArray(list)) return true;
+  return list.some(value => (typeof value === 'string' ? value.trim().length > 0 : value !== null && value !== undefined));
 }

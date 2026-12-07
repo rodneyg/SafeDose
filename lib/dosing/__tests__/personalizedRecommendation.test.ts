@@ -97,3 +97,44 @@ describe('personalized dose proposal safety boundary', () => {
       .toBe('requires_clinician_review');
   });
 });
+
+describe('personalized dose proposal boundary with malformed saved lists', () => {
+  const prescription = { value: 2.5, unit: 'mg' as const };
+  // Saved profiles and model output are untyped at runtime. Cast to reach the guard.
+  const review = (context: Record<string, unknown>) =>
+    reviewPersonalizedDoseProposal(prescription, prescription, context as never);
+
+  it('does not throw on null or undefined entries and ignores them like blanks', () => {
+    expect(review({ allergies: [null, undefined, ' '], medications: [null] })).toMatchObject({
+      status: 'confirmed',
+      factors: [],
+    });
+  });
+
+  it('treats a null list as no entries', () => {
+    expect(review({ allergies: null, medications: null }).status).toBe('confirmed');
+  });
+
+  it('flags a non-string entry instead of throwing', () => {
+    expect(review({ allergies: [42], medications: [{ name: 'warfarin' }] })).toMatchObject({
+      status: 'requires_clinician_review',
+      dose: null,
+      factors: ['allergies', 'other medications'],
+    });
+  });
+
+  it('reads a bare string as a one item list', () => {
+    expect(review({ allergies: 'penicillin', medications: '   ' })).toMatchObject({
+      status: 'requires_clinician_review',
+      factors: ['allergies'],
+    });
+  });
+
+  it('fails closed on a list it cannot read', () => {
+    expect(review({ allergies: { penicillin: true }, medications: 7 })).toMatchObject({
+      status: 'requires_clinician_review',
+      dose: null,
+      factors: ['allergies', 'other medications'],
+    });
+  });
+});
