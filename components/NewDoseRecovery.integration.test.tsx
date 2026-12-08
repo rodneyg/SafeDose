@@ -147,6 +147,24 @@ it.each(['NotAllowedError', 'NotFoundError', 'NotReadableError'])(
   },
 );
 
+it('keeps upload and manual entry usable when the browser has no camera API', async () => {
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  mount('scan');
+  await settle();
+
+  expect(screen.getByText(/Camera access was denied.*uploading a photo/)).toBeVisible();
+  expect(screen.getByText('Take or Upload Photo')).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Capture photo' })).toBeNull();
+
+  fireEvent.press(screen.getByText('Try Camera Again'));
+  await settle();
+
+  expect(screen.getByText(/Camera access was denied.*uploading a photo/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Capture photo' })).toBeNull();
+  fireEvent.press(screen.getByText('Manual Entry'));
+  expect(screen.getByText('Enter Dose')).toBeVisible();
+});
+
 it.each(['empty', 'failed'] as const)(
   'clears stale site history and keeps site selection usable when reloaded history is %s',
   async outcome => {
