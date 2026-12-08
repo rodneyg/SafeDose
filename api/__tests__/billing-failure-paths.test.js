@@ -148,6 +148,7 @@ describe('get-subscription-status', () => {
     mockGet.mockRejectedValueOnce(new Error('firestore down'));
     await status(post({ body: { idToken: 'fixture-token' } }), res);
     expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Payments are temporarily unavailable.' });
     expect(JSON.stringify(res.json.mock.calls)).not.toContain('firestore down');
   });
 });
