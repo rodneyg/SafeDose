@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-07 test(auth-context): cover AuthContext loading, duplicate empty state and timer cancel branches
 - 2026-12-07 fix(safedose): review and fix SafeDose PR 654
 - 2026-12-07 fix(onboarding-route): keep returning users home when local onboarding storage fails
 - 2026-12-06 fix(injection-sites): ignore corrupt timestamps when picking injection sites
