@@ -93,6 +93,8 @@ jobs:
       - run: npx jest scripts/__tests__/check-bundle-secrets.test.js --runInBand
       - run: npm run typecheck:dosing
       - run: npm run test:dose-flow
+      - name: Dose history Firestore failure and local fallback tests
+        run: npm run test:dose-logging
       - run: npm run typecheck:api
       - name: Dosing tests and 100% coverage gate
         run: |
