@@ -265,6 +265,9 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-08 test(new-dose): cover the scan fallback when the browser has no camera API
+- 2026-12-07 fix(safedose): review and fix SafeDose PR 654
+- 2026-12-07 fix(onboarding-route): keep returning users home when local onboarding storage fails
 - 2026-12-07 ci(dose-logging): run dose history failure tests as a named CI gate
 - 2026-12-06 fix(injection-sites): ignore corrupt timestamps when picking injection sites
 - 2026-12-06 fix(dose-log-csv): fall back to today for an invalid export date
