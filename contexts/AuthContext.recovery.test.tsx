@@ -66,14 +66,21 @@ describe('AuthContext remaining recovery branches', () => {
     expect(view.getByText('child')).toBeTruthy();
   });
 
-  it('restores a user returned by the Google redirect and clears signing-out state', async () => {
+  it('finishes the Google redirect before listening and starting an anonymous session', async () => {
     jest.mocked(completeGoogleRedirect).mockResolvedValueOnce({ user: signedInUser } as never);
 
     const hook = await renderUseAuth();
+    expect(hook.result.current).toBeNull();
+
+    act(() => updateAuthState(signedInUser));
 
     expect(hook.result.current.user).toBe(signedInUser);
     expect(hook.result.current.isSigningOut).toBe(false);
     expect(onAuthStateChanged).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(completeGoogleRedirect).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(onAuthStateChanged).mock.invocationCallOrder[0]
+    );
+    expect(signInAnonymously).not.toHaveBeenCalled();
   });
 
   it('does not attach an auth listener when unmounted during redirect completion', async () => {
