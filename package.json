@@ -133,7 +133,7 @@
     "safe-buffer": "^5.2.1",
     "ts-jest": "^29.4.1",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "5.8.3",
+    "typescript": "7.0.2",
     "vercel": "^28.4.8"
   },
   "overrides": {
