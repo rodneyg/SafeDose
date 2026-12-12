@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  matchPrescribedDose, loadPrescribedProtocol, protocolOccurrence, upcomingPrescribedDoses, type PrescribedProtocol,
+  matchPrescribedDose, loadPrescribedProtocol, protocolOccurrence, savePrescribedProtocol, upcomingPrescribedDoses,
+  type PrescribedProtocol,
 } from './prescribedProtocol';
 import type { DoseLog } from '../types/doseLog';
 
@@ -35,6 +36,18 @@ it('only associates a confirmed log when the medication, prescribed amount and u
   expect(matchPrescribedDose(protocol, { ...log, doseValue: .5 })).toBe(false);
   expect(matchPrescribedDose(protocol, { ...log, unit: 'mg' })).toBe(false);
   expect(matchPrescribedDose({ ...protocol, unit: 'IU' }, { ...log, unit: 'units' })).toBe(true);
+});
+
+it('surfaces a prescribed protocol storage write failure without retrying', async () => {
+  const writeError = new Error('Device storage unavailable');
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(writeError);
+
+  await expect(savePrescribedProtocol('abc', protocol)).rejects.toBe(writeError);
+  expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
+  expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+    '@safedose/onboarding-protocol:abc',
+    JSON.stringify(protocol),
+  );
 });
 
 it('reads owner-specific schedules and leaves an older form without a start date alone', async () => {
