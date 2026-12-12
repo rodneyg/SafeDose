@@ -69,7 +69,7 @@
     "expo-blur": "^14.0.3",
     "expo-camera": "~16.1.11",
     "expo-constants": "~17.0.8",
-    "expo-dev-client": "~5.0.15",
+    "expo-dev-client": "~5.2.4",
     "expo-font": "^13.3.2",
     "expo-haptics": "^14.0.1",
     "expo-image-manipulator": "~13.0.6",
