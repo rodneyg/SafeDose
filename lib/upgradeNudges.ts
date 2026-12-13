@@ -24,10 +24,15 @@ async function rememberOnce(key: string, isActive: () => boolean) {
     const stored = await AsyncStorage.getItem(key);
     if (stored === 'true' || !isActive() || seenThisSession.has(key)) return false;
     seenThisSession.add(key);
-    // Keep the in-memory record if persistence fails.
-    void AsyncStorage.setItem(key, 'true').catch(() => {});
+    try {
+      await AsyncStorage.setItem(key, 'true');
+    } catch (error) {
+      seenThisSession.delete(key);
+      throw error;
+    }
     return true;
-  } catch {
+  } catch (error) {
+    console.warn('Unable to update upgrade nudge state:', error);
     return false;
   }
 }
@@ -46,7 +51,8 @@ export async function claimUpgradeNudge(userId: string, kind: UpgradeNudgeKind, 
   try {
     if (seenThisSession.has(historyKey) || await AsyncStorage.getItem(historyKey) === 'true') return false;
     return rememberOnce(key, () => isActive() && !seenThisSession.has(historyKey));
-  } catch {
+  } catch (error) {
+    console.warn('Unable to read upgrade nudge history:', error);
     return false;
   }
 }

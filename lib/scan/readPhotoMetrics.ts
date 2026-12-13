@@ -23,6 +23,10 @@ export async function readPhotoMetrics({ imageUrl, uri, width, height }: PhotoSo
     if (sample.width < 3 || sample.height < 3) return;
     return measureImageQuality(sample.data, sample.width, sample.height);
   } finally {
-    await deleteAsync(thumbnailUri, { idempotent: true }).catch(() => {});
+    try {
+      await deleteAsync(thumbnailUri, { idempotent: true });
+    } catch {
+      // Thumbnail cleanup is best effort and must not hide a metrics result or decode error.
+    }
   }
 }
