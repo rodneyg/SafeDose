@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, renderHook } from '@testing-library/react-native';
 import { onAuthStateChanged, signInAnonymously, signOut, User } from 'firebase/auth';
 import { completeGoogleRedirect } from '@/lib/googleAuth';
+import { setAnalyticsUserProperties } from '@/lib/analytics';
 import { AuthProvider, useAuth } from './AuthContext';
 
 jest.mock('firebase/auth', () => ({
@@ -258,5 +259,69 @@ describe('AuthContext remaining recovery branches', () => {
     expect(signInAnonymously).not.toHaveBeenCalled();
     expect(hook.result.current.isSigningOut).toBe(false);
     expect(hook.result.current.user).toBe(signedInUser);
+  });
+
+  it('reports whether each authenticated user is anonymous to analytics', async () => {
+    await renderUseAuth();
+
+    act(() => updateAuthState(anonymousUser));
+    expect(setAnalyticsUserProperties).toHaveBeenLastCalledWith({ is_anonymous: true });
+
+    act(() => updateAuthState(signedInUser));
+    expect(setAnalyticsUserProperties).toHaveBeenLastCalledWith({ is_anonymous: false });
+  });
+
+  it('does not report analytics user properties when no user is present', async () => {
+    jest.mocked(signInAnonymously).mockReturnValue(new Promise(() => {}) as never);
+    await renderUseAuth();
+
+    act(() => updateAuthState(null));
+
+    expect(setAnalyticsUserProperties).not.toHaveBeenCalled();
+  });
+
+  it('sets only one post-logout timer when empty auth state repeats during sign-out', async () => {
+    const hook = await renderUseAuth();
+    act(() => updateAuthState(signedInUser));
+    const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
+
+    await act(async () => {
+      const logout = hook.result.current.logout();
+      updateAuthState(null);
+      updateAuthState(null);
+      await logout;
+    });
+
+    const postLogoutTimers = setTimeoutSpy.mock.calls.filter(([, delay]) => delay === 500);
+    expect(postLogoutTimers).toHaveLength(1);
+  });
+
+  it('clears usage and preferences from web localStorage on logout and keeps profile data', async () => {
+    const removeItem = jest.fn();
+    const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const storage = { removeItem };
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: storage } });
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+    try {
+      const hook = await renderUseAuth();
+      act(() => updateAuthState(signedInUser));
+
+      await act(async () => {
+        const logout = hook.result.current.logout();
+        updateAuthState(null);
+        await logout;
+      });
+
+      expect(removeItem).toHaveBeenCalledWith('usage');
+      expect(removeItem).toHaveBeenCalledWith('preferences');
+      expect(removeItem).not.toHaveBeenCalledWith('onboardingComplete');
+      expect(removeItem).not.toHaveBeenCalledWith('userProfile');
+    } finally {
+      if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
+      else Reflect.deleteProperty(globalThis, 'window');
+      if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+      else Reflect.deleteProperty(globalThis, 'localStorage');
+    }
   });
 });
