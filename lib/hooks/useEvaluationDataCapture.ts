@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { getFirestore, collection } from 'firebase/firestore';
 import { addDocWithEnv } from '../firestoreWithEnv';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -55,7 +54,6 @@ interface EvaluationDataPoint {
 /** Captures anonymized calculation inputs and results for evaluation. */
 export function useEvaluationDataCapture() {
   const { user } = useAuth();
-  const db = getFirestore();
   const [isCapturing, setIsCapturing] = useState(false);
 
   // Generate unique session ID for grouping related interactions
@@ -98,7 +96,8 @@ export function useEvaluationDataCapture() {
     }
 
     try {
-      const evaluationDataCollection = collection(db, 'evaluation_data');
+      const [{ collection }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const evaluationDataCollection = collection(await getDbInstance(), 'evaluation_data');
       
       // Don't save sensitive image data to Firestore for privacy
       const firestoreData = {
@@ -117,7 +116,7 @@ export function useEvaluationDataCapture() {
       console.error('[useEvaluationDataCapture] Error saving evaluation data to Firestore:', error);
       return null;
     }
-  }, [user, db]);
+  }, [user]);
 
   // Main function to capture user interaction data
   const captureUserInteraction = useCallback(async ({

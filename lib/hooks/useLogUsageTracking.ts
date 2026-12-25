@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, increment } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getNetworkStateAsync } from 'expo-network';
@@ -18,7 +17,6 @@ const getLogLimitForPlan = (plan: string, isAnonymous: boolean) => {
 /** Tracks dose-log usage and enforces the current plan's log limit. */
 export function useLogUsageTracking() {
   const { user } = useAuth();
-  const db = getFirestore();
   const [logUsageData, setLogUsageData] = useState({ 
     logsUsed: 0, 
     plan: 'free', 
@@ -94,6 +92,8 @@ export function useLogUsageTracking() {
       const isCurrentAccount = () => active && user?.uid === uid;
 
       try {
+        const [{ doc, getDoc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+        const db = await getDbInstance();
         const userDocRef = doc(db, 'users', uid);
         const operation = async () => {
           const userDoc = await getDoc(userDocRef);
@@ -200,6 +200,8 @@ export function useLogUsageTracking() {
     }
 
     try {
+      const [{ doc, getDoc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const db = await getDbInstance();
       const userDocRef = doc(db, 'users', user.uid);
       const operation = async () => {
         const userDoc = await getDoc(userDocRef);
@@ -283,6 +285,8 @@ export function useLogUsageTracking() {
     }
 
     try {
+      const [{ doc, getDoc, setDoc, updateDoc, increment }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const db = await getDbInstance();
       const userDocRef = doc(db, 'users', user.uid);
       const operation = async () => {
         // Ensure document exists before incrementing

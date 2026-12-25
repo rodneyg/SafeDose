@@ -1,9 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput, Modal, Platform } from 'react-native';
 import { Star, MessageSquare, X } from 'lucide-react-native';
-import { collection } from 'firebase/firestore';
 import { addDocWithEnv } from '../../lib/firestoreWithEnv';
-import { db } from '../../lib/firebase';
 import { isMobileWeb } from '../../lib/utils';
 
 interface CommonDose {
@@ -221,7 +219,8 @@ export default function ReferenceScreen() {
 
       console.log('[SuggestCompound] Submitting to Firebase...', docData);
       
-      const docRef = await addDocWithEnv(collection(db, 'compound-suggestions'), docData);
+      const [{ collection }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../../lib/firebase')]);
+      const docRef = await addDocWithEnv(collection(await getDbInstance(), 'compound-suggestions'), docData);
       
       console.log('[SuggestCompound] Successfully submitted to Firebase', { docId: docRef.id });
 

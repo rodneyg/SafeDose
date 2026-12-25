@@ -19,6 +19,7 @@ jest.mock('firebase/firestore', () => ({
 // Mock Firebase config
 jest.mock('../lib/firebase', () => ({
   db: {},
+  getDbInstance: async () => ({}),
 }));
 
 // Mock analytics

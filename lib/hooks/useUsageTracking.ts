@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getFirestore, doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import type { Firestore } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { setDocWithEnv } from '../firestoreWithEnv';
@@ -44,6 +43,7 @@ async function saveCachedScans(uid: string, { scansUsed, lastReset }: ScanCounts
 }
 
 async function readScans(db: Firestore, uid: string): Promise<ScanCounts | null> {
+  const { doc, getDoc } = await import('firebase/firestore');
   const ref = doc(db, 'users', uid);
   const snapshot = await getDoc(ref);
   if (snapshot.metadata.fromCache) return null;
@@ -62,7 +62,6 @@ async function readScans(db: Firestore, uid: string): Promise<ScanCounts | null>
 /** Tracks photo-scan usage, connectivity, and plan capacity for the current user. */
 export function useUsageTracking() {
   const { user, auth } = useAuth();
-  const db = getFirestore();
   const [state, setState] = useState<{ uid: string; usage: ScanUsage; verified: boolean }>();
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -71,6 +70,8 @@ export function useUsageTracking() {
   const usageData = currentUsage?.usage ?? EMPTY_USAGE;
 
   const readUsage = useCallback(async (account: User, signal?: AbortSignal) => {
+    const { getDbInstance } = await import('../firebase');
+    const db = await getDbInstance();
     const [scans, subscription] = await Promise.all([
       isOnline ? readScans(db, account.uid).catch(() => null) : null,
       account.isAnonymous || !isOnline ? null : getSubscriptionStatus(account, signal).catch(() => null),
@@ -85,7 +86,7 @@ export function useUsageTracking() {
       usage: { ...counts, plan, limit: getLimitForPlan(plan, account.isAnonymous) },
       verified: scans !== null && (account.isAnonymous || subscription !== null),
     };
-  }, [db, isOnline]);
+  }, [isOnline]);
 
   useEffect(() => {
     let canceled = false;
@@ -132,6 +133,8 @@ export function useUsageTracking() {
     try {
       const uid = user.uid;
       if (auth && auth.currentUser?.uid !== uid) return;
+      const [{ doc, updateDoc, increment }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const db = await getDbInstance();
       await updateDoc(doc(db, 'users', uid), { scansUsed: increment(1) });
       if (auth && auth.currentUser?.uid !== uid) return;
       const latest = stateRef.current?.uid === uid ? stateRef.current : undefined;
