@@ -118,6 +118,13 @@ describe('dose volumes and limits', () => {
     expect(dose({ unit: 'mL', doseValue }).calculatedVolume).toBe(doseValue);
     expect(dose({ unit: 'mL', doseValue }).recommendedMarking).toBe(String(doseValue));
   });
+  it('rejects an exact volume just above 2 mL even when Number rounds it to 2', () => {
+    const doseValue = new Exact('200000000000000001/100000000000000000');
+
+    expect(doseValue.toNumber()).toBe(2);
+    expect(dose({ unit: 'mL', doseValue }).calculationError)
+      .toContain('2 mL per-injection safety limit');
+  });
   it('insulin limit comes before total availability and syringe capacity', () => {
     expect(dose({ doseValue: 15, totalAmount: 1, manualSyringe: { type: 'Insulin', volume: '0.3 ml' } }).calculationError)
       .toBe('Required volume (1.50 ml) is too large for practical use with an insulin syringe. Consider using a standard syringe or checking your concentration calculation.');
