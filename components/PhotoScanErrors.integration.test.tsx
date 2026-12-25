@@ -11,7 +11,7 @@ import fixtures from '../evals/vision/fixtures/model-outputs.json';
 jest.mock('../lib/utils', () => ({ isWeb: true, isMobileWeb: false, MAX_FILE_SIZE: 5 * 1024 * 1024 }));
 jest.mock('../lib/analytics', () => ({ logAnalyticsEvent: jest.fn(), ANALYTICS_EVENTS: {} }));
 jest.mock('expo-file-system', () => ({}));
-jest.mock('expo-camera', () => ({ CameraView: 'CameraView' }));
+jest.mock('expo-camera', () => ({ CameraView: 'CameraView', useCameraPermissions: () => [{ status: 'granted', granted: true, canAskAgain: true }, jest.fn(async () => ({ status: 'granted', granted: true })), jest.fn(async () => ({ status: 'granted', granted: true }))] }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: (_, key) => String(key) }));
 
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');

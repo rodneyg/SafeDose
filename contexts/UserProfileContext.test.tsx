@@ -13,7 +13,7 @@ import {
 import { WarningLevel } from '../types/userProfile';
 
 jest.mock('./AuthContext', () => ({ useAuth: jest.fn() }));
-jest.mock('../lib/firebase', () => ({ db: {} }));
+jest.mock('../lib/firebase', () => ({ db: {}, getDbInstance: async () => ({}) }));
 jest.mock('firebase/firestore', () => ({
   doc: jest.fn((_db, _collection, uid) => ({ uid })),
   getDoc: jest.fn(),

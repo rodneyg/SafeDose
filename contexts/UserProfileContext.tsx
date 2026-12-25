@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { setDocWithEnv } from '@/lib/firestoreWithEnv';
-import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserProfile, WarningLevel, getUserWarningLevel, getDisclaimerText } from '@/types/userProfile';
 import { logAnalyticsEvent, ANALYTICS_EVENTS, setPersonalizationUserProperties } from '@/lib/analytics';
@@ -88,7 +86,8 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
         try {
           const migrationUserId = user.uid;
           const profileToMigrate = profile;
-          const docRef = doc(db, 'userProfiles', migrationUserId);
+          const [{ doc, getDoc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+          const docRef = doc(await getDbInstance(), 'userProfiles', migrationUserId);
           const docSnap = await getDoc(docRef);
           if (profileOwnerRef.current !== migrationUserId || profileOwner !== migrationUserId || profile?.userId !== migrationUserId) return;
           
@@ -216,7 +215,8 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
             return;
           }
           
-          const docRef = doc(db, 'userProfiles', loadUserId);
+          const [{ doc, getDoc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+          const docRef = doc(await getDbInstance(), 'userProfiles', loadUserId);
           
           // Create promise with timeout for Firebase operation
           const docSnap = await withTimeout(
@@ -297,7 +297,8 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
                   return;
                 }
                 
-                const docRef = doc(db, 'userProfiles', loadUserId);
+                const [{ doc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+                const docRef = doc(await getDbInstance(), 'userProfiles', loadUserId);
                 const profileToBackup = {
                   ...profileData,
                   userId: loadUserId,
@@ -451,7 +452,8 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
           userType: user.isAnonymous ? 'anonymous' : 'authenticated'
         });
         try {
-          const docRef = doc(db, 'userProfiles', user.uid);
+          const [{ doc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+          const docRef = doc(await getDbInstance(), 'userProfiles', user.uid);
           await setDocWithEnv(docRef, profileToSave);
           console.log('User profile saved to Firebase');
           
@@ -512,7 +514,8 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
           userType: user.isAnonymous ? 'anonymous' : 'authenticated'
         });
         try {
-          const docRef = doc(db, 'userProfiles', user.uid);
+          const [{ doc, setDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+          const docRef = doc(await getDbInstance(), 'userProfiles', user.uid);
           await setDoc(docRef, {}, { merge: false }); // Effectively deletes the document
           console.log('User profile cleared from Firebase');
         } catch (firebaseError) {

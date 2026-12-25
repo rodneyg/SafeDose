@@ -1,7 +1,7 @@
 import React, { RefObject, useEffect, useRef, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, AppState, Linking, Platform } from 'react-native';
 import { Camera as CameraIcon, Flashlight, Zap, ZapOff } from 'lucide-react-native';
-import { CameraView, FlashMode } from 'expo-camera';
+import { CameraView, FlashMode, useCameraPermissions } from 'expo-camera';
 import { isMobileWeb, isWeb } from '../lib/utils';
 import {
   getRetakeSession,
@@ -13,6 +13,8 @@ import {
 
 interface ScanScreenProps {
   permission: { status: string; canAskAgain?: boolean } | null;
+  onCameraPermissionState?: (permission: { status: string; canAskAgain?: boolean } | null) => void;
+  onCameraPermissionActions?: (request: () => Promise<any>, get: () => Promise<any>) => void;
   permissionStatus: 'undetermined' | 'granted' | 'denied';
   mobileWebPermissionDenied: boolean;
   isProcessing: boolean;
@@ -74,6 +76,8 @@ function RefusalGuidance({ guidance }: { guidance: RetakeGuidance }) {
 
 export default function ScanScreen({
   permission,
+  onCameraPermissionState,
+  onCameraPermissionActions,
   permissionStatus,
   mobileWebPermissionDenied,
   isProcessing,
@@ -105,6 +109,12 @@ export default function ScanScreen({
   webFlashlightSupported = false,
   toggleWebFlashlight,
 }: ScanScreenProps) {
+  const [cameraPermission, requestCameraPermission, getCameraPermission] = useCameraPermissions();
+  useEffect(() => {
+    onCameraPermissionState?.(cameraPermission);
+    onCameraPermissionActions?.(requestCameraPermission, getCameraPermission);
+  }, [cameraPermission, requestCameraPermission, getCameraPermission, onCameraPermissionState, onCameraPermissionActions]);
+
   console.log('[ScanScreen] Rendering scan screen', { 
     isProcessing, 
     permissionStatus, 

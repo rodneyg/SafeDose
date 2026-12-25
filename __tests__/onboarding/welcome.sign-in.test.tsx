@@ -18,7 +18,7 @@ jest.mock('expo-router', () => ({ Link: 'Link', useRouter: () => mockRouter }));
 jest.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ auth: mockAuth, user: { uid: 'guest', isAnonymous: true } }) }));
 jest.mock('../../lib/utils', () => ({ isMobileWeb: false }));
 jest.mock('../../lib/googleAuth', () => ({ signInWithGoogle: jest.fn() }));
-jest.mock('../../lib/firebase', () => ({ db: {}, getAnalyticsInstance: () => undefined }));
+jest.mock('../../lib/firebase', () => ({ db: {}, getDbInstance: async () => ({}), getAnalyticsInstance: () => undefined }));
 jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn() }));
 

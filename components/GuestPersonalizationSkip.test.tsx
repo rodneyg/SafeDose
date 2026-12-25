@@ -27,7 +27,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: (...args: unknown[]) => mockSetItem(...args),
   multiSet: (...args: unknown[]) => mockMultiSet(...args),
 }));
-jest.mock('../lib/firebase', () => ({ db: {} }));
+jest.mock('../lib/firebase', () => ({ db: {}, getDbInstance: async () => ({}) }));
 jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn() }));
 
 beforeEach(() => jest.clearAllMocks());

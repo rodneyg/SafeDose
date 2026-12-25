@@ -265,6 +265,7 @@ Pull requests follow the PR standard (rules/PR_STANDARD_RULE.md in agent-queue).
 ## What's new
 
 <!-- WHATS-NEW:START -->
+- 2026-12-25 perf(mobile): defer Firebase and split first-load screens
 - 2026-12-12 fix(reliability): surface network and storage failures
 - 2026-12-09 test(auth-context): cover remaining AuthContext recovery branches
 - 2026-12-08 test(new-dose): cover the scan fallback when the browser has no camera API

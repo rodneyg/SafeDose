@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, doc, getFirestore } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import type { OnboardingSurveyResult, PMFSurveyResponse } from '../../types/pmf-survey';
 import { ANALYTICS_EVENTS, logAnalyticsEvent } from '../analytics';
@@ -109,7 +108,8 @@ export function useOnboardingSurvey() {
       hasImprovementsResponse: !!pmf.improvements,
     });
     try {
-      const responseDoc = doc(collection(getFirestore(), 'pmf_survey_responses'));
+      const [{ collection, doc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const responseDoc = doc(collection(await getDbInstance(), 'pmf_survey_responses'));
       const sessionId = `pmf_${responseDoc.id}`;
       const surveyResponse: PMFSurveyResponse = {
         id: sessionId,
