@@ -121,7 +121,7 @@
     "ajv": "8.11.0",
     "esbuild": "^0.21.5",
     "eslint": "^8.57.0",
-    "eslint-config-expo": "~8.0.1",
+    "eslint-config-expo": "~58.0.4",
     "exiftool-vendored": "^30.5.0",
     "expo-cli": "^6.3.12",
     "fast-check": "^4.10.2",
