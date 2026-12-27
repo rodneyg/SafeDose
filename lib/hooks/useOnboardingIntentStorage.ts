@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import { collection } from 'firebase/firestore';
 import { addDocWithEnv } from '@/lib/firestoreWithEnv';
 import { getDbInstance } from '@/lib/firebase';
 import { UserProfileAnswers } from '@/types/userProfile';
@@ -79,7 +78,8 @@ export function useOnboardingIntentStorage() {
     try {
       // Pass the real instance: the legacy db proxy fails Firebase SDK instance checks.
       // Save to Firestore (no authentication required)
-      const onboardingIntentCollection = collection(getDbInstance(), 'onboarding_intent_submissions');
+      const [{ collection }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')]);
+      const onboardingIntentCollection = collection(await getDbInstance(), 'onboarding_intent_submissions');
       const docRef = await addDocWithEnv(onboardingIntentCollection, intentData);
       
       console.log('[OnboardingIntent] ✅ Intent data saved to Firestore with ID:', docRef.id);

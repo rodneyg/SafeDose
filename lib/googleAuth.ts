@@ -1,14 +1,13 @@
-import {
-  Auth,
-  GoogleAuthProvider,
-  UserCredential,
-  getRedirectResult,
-  signInWithPopup,
-  signInWithRedirect,
-} from 'firebase/auth';
+import type { Auth, UserCredential } from 'firebase/auth';
+import { loadFirebaseAuth, getLoadedFirebaseAuth } from './deferredFirebaseAuth';
 import { rememberGuestDoseLogs, transferGuestDoseLogs } from './guestDoseLogTransfer';
 
-export function createGoogleProvider(): GoogleAuthProvider {
+// Start loading firebase/auth as soon as a sign-in screen loads, so the popup
+// still opens inside the click that calls signInWithGoogle.
+void loadFirebaseAuth().catch(() => undefined);
+
+async function createGoogleProviderAsync() {
+  const { GoogleAuthProvider } = getLoadedFirebaseAuth() ?? await loadFirebaseAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   return provider;
@@ -23,6 +22,7 @@ export function shouldFallbackToRedirect(error: unknown): boolean {
 }
 
 export async function completeGoogleRedirect(auth: Auth): Promise<UserCredential | null> {
+  const { getRedirectResult } = getLoadedFirebaseAuth() ?? await loadFirebaseAuth();
   try {
     if (typeof auth.authStateReady === 'function') {
       await auth.authStateReady();
@@ -37,7 +37,11 @@ export async function completeGoogleRedirect(auth: Auth): Promise<UserCredential
 }
 
 export async function signInWithGoogle(auth: Auth): Promise<UserCredential | null> {
-  const provider = createGoogleProvider();
+  const loaded = getLoadedFirebaseAuth();
+  const authModule = loaded ?? await loadFirebaseAuth();
+  const { signInWithPopup, signInWithRedirect } = authModule;
+  const provider = new authModule.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   const guestUser = auth.currentUser?.isAnonymous ? auth.currentUser : null;
   if (guestUser) await rememberGuestDoseLogs(guestUser);
   try {

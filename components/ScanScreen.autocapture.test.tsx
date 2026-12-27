@@ -15,6 +15,7 @@ jest.mock('lucide-react-native', () => {
 
 // Mock expo-camera
 jest.mock('expo-camera', () => ({
+  useCameraPermissions: () => [{ status: 'granted', granted: true, canAskAgain: true }, jest.fn(async () => ({ status: 'granted', granted: true })), jest.fn(async () => ({ status: 'granted', granted: true }))],
   CameraView: 'CameraView',
   FlashMode: {
     off: 'off',

@@ -1,5 +1,4 @@
 import { useState, useCallback, useRef } from 'react';
-import { getFirestore, collection, doc, deleteDoc, query, where, orderBy, getDocs } from 'firebase/firestore';
 import { addDocWithEnv } from '../firestoreWithEnv';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -11,7 +10,6 @@ import { compareLogsNewestFirst, resolveDoseTimestamp, sortLogsNewestFirst } fro
 /** Logs completed doses and exposes the current log-limit state. */
 export function useDoseLogging() {
   const { user } = useAuth();
-  const db = getFirestore();
   const [isLogging, setIsLogging] = useState(false);
   const isLoggingRef = useRef(false);
   const { logUsageData, checkLogUsageLimit, incrementLogsUsed } = useLogUsageTracking();
@@ -61,7 +59,8 @@ export function useDoseLogging() {
     }
 
     try {
-      const doseLogsCollection = collection(db, 'dose_logs');
+      const [{ collection }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const doseLogsCollection = collection(await getDbInstance(), 'dose_logs');
       const firestoreDoseLog = Object.fromEntries(
         Object.entries({ ...doseLog, userId: user.uid })
           .filter(([, value]) => value !== undefined)
@@ -74,7 +73,7 @@ export function useDoseLogging() {
       // Don't throw error - local storage is the fallback
       return null;
     }
-  }, [user, db]);
+  }, [user]);
 
   // Load dose logs from Firestore (for authenticated users)
   const loadDoseLogsFromFirestore = useCallback(async (): Promise<DoseLog[]> => {
@@ -84,7 +83,8 @@ export function useDoseLogging() {
     }
 
     try {
-      const doseLogsCollection = collection(db, 'dose_logs');
+      const [{ collection, query, where, orderBy, getDocs }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const doseLogsCollection = collection(await getDbInstance(), 'dose_logs');
       const q = query(
         doseLogsCollection,
         where('userId', '==', user.uid),
@@ -128,7 +128,7 @@ export function useDoseLogging() {
       console.error('Error loading dose logs from Firestore:', error);
       return [];
     }
-  }, [user, db]);
+  }, [user]);
 
   // Automatically log a completed dose
   const logDose = useCallback(async (
@@ -312,6 +312,8 @@ export function useDoseLogging() {
       // Cloud history can contain logs outside the 100-entry local cache.
       // Resolve those by stable log ID before changing local data.
       if (user && !user.isAnonymous && !logToDelete?.firestoreId) {
+        const [{ collection, query, where, getDocs }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+        const db = await getDbInstance();
         const doseLogsCollection = collection(db, 'dose_logs');
         const q = query(
           doseLogsCollection,
@@ -326,6 +328,8 @@ export function useDoseLogging() {
       }
 
       if (user && !user.isAnonymous && logToDelete?.firestoreId) {
+        const [{ doc, deleteDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+        const db = await getDbInstance();
         const docRef = doc(db, 'dose_logs', logToDelete.firestoreId);
         try {
           await deleteDoc(docRef);
@@ -345,7 +349,7 @@ export function useDoseLogging() {
       console.error('Error deleting dose log:', error);
       throw error; // Re-throw so UI can handle the error
     }
-  }, [user, db]);
+  }, [user]);
 
   // Sync local logs to Firestore (useful when user signs in)
   const syncLogsToFirestore = useCallback(async () => {

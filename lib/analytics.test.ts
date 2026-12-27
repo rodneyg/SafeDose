@@ -58,7 +58,7 @@ describe('analytics helpers', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsPreviewEnvironment.mockReturnValue(false);
-    mockGetAnalyticsInstance.mockReturnValue(analytics);
+    mockGetAnalyticsInstance.mockReturnValue(Promise.resolve(analytics));
     consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
@@ -82,10 +82,10 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('logs an event with optional parameters when analytics is available', () => {
+    it('logs an event with optional parameters when analytics is available', async () => {
       const parameters = { source: 'camera' };
 
-      logAnalyticsEvent('scan_success', parameters);
+      await logAnalyticsEvent('scan_success', parameters);
 
       expect(mockLogEvent).toHaveBeenCalledWith(analytics, 'scan_success', parameters);
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -94,10 +94,10 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('reports unavailable analytics without calling Firebase', () => {
-      mockGetAnalyticsInstance.mockReturnValue(null);
+    it('reports unavailable analytics without calling Firebase', async () => {
+      mockGetAnalyticsInstance.mockReturnValue(Promise.resolve(null));
 
-      logAnalyticsEvent('scan_attempt');
+      await logAnalyticsEvent('scan_attempt');
 
       expect(mockLogEvent).not.toHaveBeenCalled();
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -106,13 +106,13 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('catches Firebase logging errors', () => {
+    it('catches Firebase logging errors', async () => {
       const error = new Error('logging failed');
       mockLogEvent.mockImplementationOnce(() => {
         throw error;
       });
 
-      expect(() => logAnalyticsEvent('scan_failure')).not.toThrow();
+      await expect(logAnalyticsEvent('scan_failure')).resolves.toBeUndefined();
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         '[Analytics] Failed to log event scan_failure:',
         error
@@ -136,8 +136,8 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('sets properties when analytics is available', () => {
-      setAnalyticsUserProperties(properties);
+    it('sets properties when analytics is available', async () => {
+      await setAnalyticsUserProperties(properties);
 
       expect(mockSetUserProperties).toHaveBeenCalledWith(analytics, properties);
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -146,10 +146,10 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('reports unavailable analytics without calling Firebase', () => {
-      mockGetAnalyticsInstance.mockReturnValue(null);
+    it('reports unavailable analytics without calling Firebase', async () => {
+      mockGetAnalyticsInstance.mockReturnValue(Promise.resolve(null));
 
-      setAnalyticsUserProperties(properties);
+      await setAnalyticsUserProperties(properties);
 
       expect(mockSetUserProperties).not.toHaveBeenCalled();
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -158,13 +158,13 @@ describe('analytics helpers', () => {
       );
     });
 
-    it('catches Firebase property errors', () => {
+    it('catches Firebase property errors', async () => {
       const error = new Error('property update failed');
       mockSetUserProperties.mockImplementationOnce(() => {
         throw error;
       });
 
-      expect(() => setAnalyticsUserProperties(properties)).not.toThrow();
+      await expect(setAnalyticsUserProperties(properties)).resolves.toBeUndefined();
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         '[Analytics] Failed to set user properties:',
         error
@@ -180,7 +180,7 @@ describe('analytics helpers', () => {
       ['cosmetic_user', { isCosmeticUse: true }],
       ['personal_medical_user', { isPersonalUse: true }],
       ['general_user', {}],
-    ])('sets the %s segment and profile flags', (expectedSegment, overrides) => {
+    ])('sets the %s segment and profile flags', async (expectedSegment, overrides) => {
       const profile = {
         isLicensedProfessional: false,
         isProfessionalAthlete: false,
@@ -190,7 +190,7 @@ describe('analytics helpers', () => {
         ...overrides,
       };
 
-      setPersonalizationUserProperties(profile);
+      await setPersonalizationUserProperties(profile);
 
       expect(mockSetUserProperties).toHaveBeenCalledWith(analytics, {
         is_licensed_professional: profile.isLicensedProfessional,
@@ -202,8 +202,8 @@ describe('analytics helpers', () => {
       });
     });
 
-    it('uses the first matching segment in priority order', () => {
-      setPersonalizationUserProperties({
+    it('uses the first matching segment in priority order', async () => {
+      await setPersonalizationUserProperties({
         isLicensedProfessional: false,
         isProfessionalAthlete: true,
         isPerformanceUse: true,

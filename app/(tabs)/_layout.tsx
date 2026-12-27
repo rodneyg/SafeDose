@@ -12,6 +12,7 @@ export default function TabLayout() {
       <Tabs
         initialRouteName="new-dose"
         screenOptions={{
+          lazy: true,
           tabBarStyle: styles.tabBar,
           tabBarActiveTintColor: '#005DBF',
           tabBarInactiveTintColor: '#62626D',

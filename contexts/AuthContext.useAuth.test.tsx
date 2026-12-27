@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { onAuthStateChanged, signInAnonymously, signOut, User } from 'firebase/auth';
 import { completeGoogleRedirect } from '@/lib/googleAuth';
 import { AuthProvider, useAuth } from './AuthContext';
@@ -24,7 +24,8 @@ let updateAuthState: (user: User | null) => void;
 
 async function renderUseAuth() {
   const hook = renderHook(() => useAuth(), { wrapper: AuthProvider });
-  await act(async () => {});
+  await waitFor(() => expect(onAuthStateChanged).toHaveBeenCalled());
+  await act(async () => { updateAuthState(signedInUser); });
   return hook;
 }
 
@@ -114,6 +115,9 @@ describe('useAuth provider state', () => {
       updateAuthState(null);
       await Promise.resolve();
     });
+    await waitFor(() => expect(error).toHaveBeenCalledWith(
+      '[AuthContext] ❌ Error signing in anonymously:', authError
+    ));
     await act(async () => {
       updateAuthState(null);
       await Promise.resolve();

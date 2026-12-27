@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore';
 
 export interface PowerUserPromotionData {
   doseCount: number;
@@ -48,7 +47,6 @@ export interface UsePowerUserPromotionResult {
  */
 export function usePowerUserPromotion(): UsePowerUserPromotionResult {
   const { user } = useAuth();
-  const db = getFirestore();
   const [promotionData, setPromotionData] = useState<PowerUserPromotionData>({
     doseCount: 0,
     lastShownDate: null,
@@ -103,6 +101,8 @@ export function usePowerUserPromotion(): UsePowerUserPromotionResult {
       // For authenticated users, also check Firestore for subscription status
       if (user && !user.isAnonymous) {
         try {
+          const [{ doc, getDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+          const db = await getDbInstance();
           const userDocRef = doc(db, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
           if (!isCurrent()) return;
@@ -124,7 +124,7 @@ export function usePowerUserPromotion(): UsePowerUserPromotionResult {
     } finally {
       if (isCurrent()) setIsLoading(false);
     }
-  }, [user, db]);
+  }, [user]);
 
   // Save promotion data to storage
   const savePromotionData = useCallback(async (data: PowerUserPromotionData) => {

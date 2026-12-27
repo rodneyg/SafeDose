@@ -1,4 +1,4 @@
-import { addDoc, setDoc, collection, doc, DocumentReference, CollectionReference, DocumentData, SetOptions } from 'firebase/firestore';
+import type { DocumentReference, CollectionReference, DocumentData, SetOptions } from 'firebase/firestore';
 import { isPreviewEnvironment } from './environment';
 
 /**
@@ -16,6 +16,7 @@ export const addDocWithEnv = async (
     console.log('[Firestore] Preview environment - adding env field to document');
   }
   
+  const { addDoc } = await import('firebase/firestore');
   return addDoc(reference, enhancedData);
 };
 
@@ -43,5 +44,6 @@ export const setDocWithEnv = async (
     console.log('[Firestore] Preview environment - adding env field to document (create operation)');
   }
   
+  const { setDoc } = await import('firebase/firestore');
   return options ? setDoc(reference, enhancedData, options) : setDoc(reference, enhancedData);
 };

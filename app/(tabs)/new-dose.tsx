@@ -8,45 +8,47 @@ import { parsePlannerPrefill, concentrationFromDose, insulinVolumes, standardVol
 import Head from 'expo-router/head';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import type { CameraView } from 'expo-camera';
 import { router, useNavigation, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { isMobileWeb, isWeb } from '../../lib/utils';
-import IntroScreen from '../../components/IntroScreen';
-import BeforeFirstScanScreen from '../../components/BeforeFirstScanScreen';
-import ScanScreen from '../../components/ScanScreen';
-import ManualEntryScreen from '../../components/ManualEntryScreen';
-import InjectionSiteSelector from '../../components/InjectionSiteSelector';
-import PostDoseFeedbackScreen from '../../components/PostDoseFeedbackScreen';
-import OnboardingSurvey from '../../components/OnboardingSurvey';
-import LimitModal from '../../components/LimitModal';
-import LogLimitModal from '../../components/LogLimitModal';
-import VolumeErrorModal from '../../components/VolumeErrorModal'; // Import the new modal
-import ImagePreviewModal from '../../components/ImagePreviewModal'; // Import image preview modal
-import SignUpPrompt from '../../components/SignUpPrompt'; // Import sign-up prompt
+import { Suspense } from 'react';
+import { lazyComponent } from '../../lib/lazyComponent';
+const IntroScreen = lazyComponent(() => import('../../components/IntroScreen'));
+const BeforeFirstScanScreen = lazyComponent(() => import('../../components/BeforeFirstScanScreen'));
+const ScanScreen = lazyComponent(() => import('../../components/ScanScreen'));
+const ManualEntryScreen = lazyComponent(() => import('../../components/ManualEntryScreen'));
+const InjectionSiteSelector = lazyComponent(() => import('../../components/InjectionSiteSelector'));
+const PostDoseFeedbackScreen = lazyComponent(() => import('../../components/PostDoseFeedbackScreen'));
+const OnboardingSurvey = lazyComponent(() => import('../../components/OnboardingSurvey'));
+const LimitModal = lazyComponent(() => import('../../components/LimitModal'));
+const LogLimitModal = lazyComponent(() => import('../../components/LogLimitModal'));
+const VolumeErrorModal = lazyComponent(() => import('../../components/VolumeErrorModal'));
+const ImagePreviewModal = lazyComponent(() => import('../../components/ImagePreviewModal'));
+const SignUpPrompt = lazyComponent(() => import('../../components/SignUpPrompt'));
 import useDoseCalculator from '../../lib/hooks/useDoseCalculator';
 import { useUsageTracking, type ScanUsage } from '../../lib/hooks/useUsageTracking';
-import UpgradeNudge from '../../components/UpgradeNudge';
+const UpgradeNudge = lazyComponent(() => import('../../components/UpgradeNudge'));
 import { isFreeScanPlan, photoUpgradeNudge, recordSuccessfulScan, type UpgradeNudgeKind } from '../../lib/upgradeNudges';
 import { useFeedbackStorage } from '../../lib/hooks/useFeedbackStorage';
 import { useDoseLogging } from '../../lib/hooks/useDoseLogging';
 import { useSignUpPrompt } from '../../lib/hooks/useSignUpPrompt';
 import { useAuth } from '../../contexts/AuthContext';
 import { recordLandingCtaStart } from '../../lib/landingCtaExperiment';
-import { captureAndProcessImage } from '../../lib/cameraUtils';
 import { logAnalyticsEvent, ANALYTICS_EVENTS } from '../../lib/analytics';
 import { ACTIVATION_EVENTS, trackActivation } from '../../lib/activationEvents';
 import { recordFirstScanExperimentSuccess } from '../../lib/firstScanExperiment';
-import { useEvaluationDataCapture } from '../../lib/hooks/useEvaluationDataCapture';
 import { useWebOffline } from '../../lib/hooks/useWebOffline';
 import { mobileScanCtaEvent, type MobileScanCtaArm } from '../../lib/mobileScanCtaExperiment';
 import { DosingPreset } from '../../lib/dosingPresets';
 import { loadPrescribedProtocol, protocolOccurrence, upcomingPrescribedDoses } from '../../lib/prescribedProtocol';
 import { localDateTimeFields } from '../../lib/protocolPlan';
+import { useEvaluationDataCapture } from '../../lib/hooks/useEvaluationDataCapture';
 
 const SCAN_RETAKE_HINT = 'For a clearer photo, use even light, face the label straight on, and avoid glare.';
 
 type ScreenStep = 'intro' | 'beforeFirstScan' | 'scan' | 'manualEntry' | 'injectionSiteSelection' | 'postDoseFeedback';
+type MappedScan = ReturnType<typeof import('../../lib/scan').mapScanToDoseInputs>;
 
 export default function NewDoseScreen() {
   const offline = useWebOffline();
@@ -319,7 +321,8 @@ export default function NewDoseScreen() {
     }
   }, [offline, screenStep, setScreenStep]);
 
-  const [permission, requestPermission, getPermission] = useCameraPermissions();
+  const [permission, setPermission] = useState<any>(null);
+  const cameraPermissionsRef = useRef<null | { request: () => Promise<any>; get: () => Promise<any> }>(null);
   const [permissionStatus, setPermissionStatus] = useState<'undetermined' | 'granted' | 'denied'>('undetermined');
   const [mobileWebPermissionDenied, setMobileWebPermissionDenied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -330,8 +333,24 @@ export default function NewDoseScreen() {
   const [webFlashlightSupported, setWebFlashlightSupported] = useState(false);
   const [lastScreenStep, setLastScreenStep] = useState<ScreenStep>('intro');
   const cameraRef = useRef<CameraView>(null);
+  const requestPermission = useCallback(async () => {
+    if (!cameraPermissionsRef.current) return null;
+    const next = await cameraPermissionsRef.current.request();
+    setPermission(next);
+    return next;
+  }, []);
+  const getPermission = useCallback(async () => {
+    if (!cameraPermissionsRef.current) return null;
+    const current = await cameraPermissionsRef.current.get();
+    setPermission(current);
+    return current;
+  }, []);
+  const registerCameraPermissionActions = useCallback((request: () => Promise<any>, get: () => Promise<any>) => {
+    cameraPermissionsRef.current = { request, get };
+  }, []);
   const webCameraStreamRef = useRef<MediaStream | null>(null);
   const webCameraRequestInFlight = useRef(false);
+
 
   // Image preview modal state
   const [pendingScanResult, setPendingScanResult] = useState<ScanResult | null>(null);
@@ -544,7 +563,7 @@ export default function NewDoseScreen() {
   const resetScanDetails = useCallback(() => resetFullForm('dose', { keepScheduledDose: true }), [resetFullForm]);
 
   const openManualEntryFromScan = (
-    mapped: ReturnType<typeof mapScanToDoseInputs>,
+    mapped: MappedScan,
     confirmedSubstance: string | null = null,
   ) => {
     const needsInput = mapped.status === 'needs-input';
@@ -835,7 +854,8 @@ export default function NewDoseScreen() {
 
       recordLandingCtaStart('scan');
       console.log('handleScanAttempt: Processing image');
-      const result = await captureAndProcessImage({
+    const { captureAndProcessImage } = await import('../../lib/cameraUtils');
+    const result = await captureAndProcessImage({
         cameraRef,
         permission,
         isMobileWeb,
@@ -1148,7 +1168,7 @@ export default function NewDoseScreen() {
           </TouchableOpacity>
         )}
       </View>
-      {screenStep === 'intro' && (
+      <Suspense fallback={null}>{screenStep === 'intro' && (
         <IntroScreen
           setScreenStep={handleSetScreenStep}
           resetFullForm={resetFullForm}
@@ -1177,6 +1197,8 @@ export default function NewDoseScreen() {
       {screenStep === 'scan' && !surveyPrompt && (
         <ScanScreen
           permission={permission}
+          onCameraPermissionState={setPermission}
+          onCameraPermissionActions={registerCameraPermissionActions}
           permissionStatus={permissionStatus}
           mobileWebPermissionDenied={mobileWebPermissionDenied}
           isProcessing={isProcessing}
@@ -1350,6 +1372,7 @@ export default function NewDoseScreen() {
         onDismiss={signUpPrompt.dismissPrompt}
         onShow={signUpPrompt.markPromptShown}
       />
+      </Suspense>
     </View>
   );
 }

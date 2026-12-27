@@ -1,6 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from './firebase';
 import type { UserProfile } from '@/types/userProfile';
 
 export const ONBOARDING_COMPLETE_KEY = 'onboardingComplete';
@@ -40,6 +38,8 @@ export async function persistCompletedOnboarding(
 }
 
 export async function loadRemoteUserProfile(uid: string): Promise<UserProfile | null> {
+  const [{ doc, getDoc }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('./firebase')]);
+  const db = await getDbInstance();
   const snap = await getDoc(doc(db, 'userProfiles', uid));
   if (!snap.exists()) return null;
   return snap.data() as UserProfile;

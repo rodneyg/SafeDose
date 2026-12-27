@@ -9,6 +9,7 @@ import ReferenceScreen from '../app/(tabs)/reference';
 // Mock Firebase
 jest.mock('../lib/firebase', () => ({
   db: {},
+  getDbInstance: async () => ({}),
 }));
 
 // Mock Firebase/firestore methods

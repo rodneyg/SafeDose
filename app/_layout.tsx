@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { OnboardingProvider } from '../contexts/OnboardingContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { UserProfileProvider } from '../contexts/UserProfileContext';
-import { getAnalyticsInstance } from '../lib/firebase';
 import { startFirstScanExperiment } from '../lib/firstScanExperiment';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { WebAnalytics } from '../lib/WebAnalytics';
@@ -22,13 +21,6 @@ export default function RootLayout() {
     // Hide the native splash screen to show our custom animated one
     SplashScreen.hideAsync();
     
-    // Initialize Firebase Analytics lazily
-    const analytics = getAnalyticsInstance();
-    if (analytics) {
-      console.log('[Analytics] Firebase Analytics initialized');
-    } else {
-      console.log('[Analytics] Firebase Analytics not available (likely not web platform)');
-    }
     return startFirstScanExperiment();
   }, []);
   

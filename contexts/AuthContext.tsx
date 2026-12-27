@@ -1,10 +1,20 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import { onAuthStateChanged, signInAnonymously, signOut, User, Auth } from 'firebase/auth';
+import type { User, Auth } from 'firebase/auth';
 import { ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAuthInstance } from '@/lib/firebase';
-import { completeGoogleRedirect } from '@/lib/googleAuth';
-import { transferGuestDoseLogs } from '@/lib/guestDoseLogTransfer';
+import {
+  loadFirebaseAuth,
+  getLoadedFirebaseAuth,
+  loadFirebaseModule,
+  getLoadedFirebaseModule,
+  loadGoogleAuthModule,
+  getLoadedGoogleAuthModule,
+} from '@/lib/deferredFirebaseAuth';
+
+// Warm the deferred auth modules as soon as the auth provider module loads.
+void loadFirebaseAuth().catch(() => undefined);
+void loadFirebaseModule().catch(() => undefined);
+void loadGoogleAuthModule().catch(() => undefined);
 import { logAnalyticsEvent, setAnalyticsUserProperties, ANALYTICS_EVENTS, USER_PROPERTIES } from '@/lib/analytics';
 
 interface AuthContextType {
@@ -23,7 +33,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const auth = getAuthInstance();
+  const [auth, setAuth] = useState<Auth | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -34,6 +44,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const logout = async () => {
+    // Auth is already loaded by the time a user can sign out, so signOut still
+    // starts in the same turn as the logout call.
+    const loadedAuthModule = getLoadedFirebaseAuth();
+    const authModule = loadedAuthModule ?? await loadFirebaseAuth();
+    const activeAuth = auth ?? await (await import('@/lib/firebase')).getAuthInstance();
+    if (!auth) setAuth(activeAuth);
     console.log('[AuthContext] ========== LOGOUT INITIATED ==========');
     console.log('[AuthContext] Current user before logout:', user ? {
       uid: user.uid,
@@ -58,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Try to sign in anonymously as a fallback
         if (!isSigningInAnonymouslyRef.current) {
           isSigningInAnonymouslyRef.current = true;
-          signInAnonymously(auth)
+          authModule.signInAnonymously(activeAuth)
             .then(() => {
               console.log('[AuthContext] ✅ Fallback anonymous sign-in successful');
               isSigningInAnonymouslyRef.current = false;
@@ -71,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }, 10000); // 10 second fallback timeout
       
       console.log('[AuthContext] Calling Firebase signOut...');
-      await signOut(auth);
+      await authModule.signOut(activeAuth);
       // Guest auth state alone never means a logout occurred.
       setHasSignedOut(true);
       console.log('[AuthContext] Firebase signOut completed successfully');
@@ -146,10 +162,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: undefined | (() => void);
 
     const startAuth = async () => {
+      // When the deferred modules are already loaded, subscribe synchronously so
+      // the auth listener is attached in the same turn as the mount effect.
+      const loadedFirebase = getLoadedFirebaseModule();
+      const loadedAuthModule = getLoadedFirebaseAuth();
+      const loadedGoogleAuth = getLoadedGoogleAuthModule();
+      const [{ getAuthInstance }, authModule, { completeGoogleRedirect }] =
+        loadedFirebase && loadedAuthModule && loadedGoogleAuth
+          ? [loadedFirebase, loadedAuthModule, loadedGoogleAuth]
+          : await Promise.all([loadFirebaseModule(), loadFirebaseAuth(), loadGoogleAuthModule()]);
+      const activeAuth = await getAuthInstance();
+      if (cancelled) return;
+      setAuth(activeAuth);
       // Finish any Google redirect before creating an anonymous session, otherwise
       // a post-sign-in reload can overwrite the signed-in user and leave home stale.
       try {
-        const redirect = await completeGoogleRedirect(auth);
+        const redirect = await completeGoogleRedirect(activeAuth);
         if (cancelled) return;
         if (redirect?.user) {
           console.log('[AuthContext] Restored Google redirect result', {
@@ -166,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (cancelled) return;
 
-      unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      unsubscribe = authModule.onAuthStateChanged(activeAuth, (firebaseUser) => {
       console.log('[AuthContext] ========== AUTH STATE CHANGED ==========');
       console.log('[AuthContext] New user state:', firebaseUser ? {
         uid: firebaseUser.uid,
@@ -230,7 +258,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!isSigningOutRef.current && !isSigningInAnonymouslyRef.current) {
           console.log('[AuthContext] Not signing out and not already signing in anonymously - signing in anonymously immediately');
           isSigningInAnonymouslyRef.current = true;
-          signInAnonymously(auth)
+          authModule.signInAnonymously(activeAuth)
             .then(() => {
               console.log('[AuthContext] ✅ Signed in anonymously successfully');
               isSigningInAnonymouslyRef.current = false;
@@ -256,7 +284,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               isSigningOutRef.current = false;
               if (!isSigningInAnonymouslyRef.current) {
                 isSigningInAnonymouslyRef.current = true;
-                signInAnonymously(auth)
+                authModule.signInAnonymously(activeAuth)
                   .then(() => {
                     console.log('[AuthContext] ✅ Signed in anonymously after logout');
                     isSigningInAnonymouslyRef.current = false;
@@ -310,6 +338,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return <ActivityIndicator size="large" />;
   }
 
+  if (!auth) return <ActivityIndicator size="large" />;
   return (
     <AuthContext.Provider value={{ user, auth, logout, isSigningOut, hasSignedOut }}>
       {children}

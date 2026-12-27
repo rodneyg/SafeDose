@@ -1,6 +1,11 @@
-import { logEvent, setUserProperties } from 'firebase/analytics';
-import { getAnalyticsInstance } from './firebase';
 import { isPreviewEnvironment } from './environment';
+
+async function getAnalyticsModule() {
+  const [{ logEvent, setUserProperties }, { getAnalyticsInstance }] = await Promise.all([
+    import('firebase/analytics'), import('./firebase'),
+  ]);
+  return { logEvent, setUserProperties, analytics: await getAnalyticsInstance() };
+}
 
 // Custom event names as defined in the issue
 export const ANALYTICS_EVENTS = {
@@ -103,20 +108,20 @@ export const logAnalyticsEvent = (eventName: string, parameters?: Record<string,
   // Disable analytics in preview environment
   if (isPreviewEnvironment()) {
     console.log(`[Analytics] Preview environment - skipping event: ${eventName}`, parameters);
-    return;
+    return Promise.resolve();
   }
 
-  const analytics = getAnalyticsInstance();
-  if (analytics) {
+  return getAnalyticsModule().then(({ analytics, logEvent }) => {
+    if (!analytics) {
+      console.log(`[Analytics] Analytics not available, would log: ${eventName}`, parameters);
+      return;
+    }
     try {
       logEvent(analytics, eventName, parameters);
       console.log(`[Analytics] Event logged: ${eventName}`, parameters);
-    } catch (error) {
-      console.error(`[Analytics] Failed to log event ${eventName}:`, error);
     }
-  } else {
-    console.log(`[Analytics] Analytics not available, would log: ${eventName}`, parameters);
-  }
+    catch (error) { console.error(`[Analytics] Failed to log event ${eventName}:`, error); }
+  }).catch((error) => console.error('[Analytics] Analytics unavailable:', error));
 };
 
 // Helper function to safely set user properties
@@ -124,20 +129,20 @@ export const setAnalyticsUserProperties = (properties: Record<string, any>) => {
   // Disable analytics in preview environment
   if (isPreviewEnvironment()) {
     console.log(`[Analytics] Preview environment - skipping user properties:`, properties);
-    return;
+    return Promise.resolve();
   }
 
-  const analytics = getAnalyticsInstance();
-  if (analytics) {
+  return getAnalyticsModule().then(({ analytics, setUserProperties }) => {
+    if (!analytics) {
+      console.log('[Analytics] Analytics not available, would set properties:', properties);
+      return;
+    }
     try {
       setUserProperties(analytics, properties);
-      console.log(`[Analytics] User properties set:`, properties);
-    } catch (error) {
-      console.error(`[Analytics] Failed to set user properties:`, error);
+      console.log('[Analytics] User properties set:', properties);
     }
-  } else {
-    console.log(`[Analytics] Analytics not available, would set properties:`, properties);
-  }
+    catch (error) { console.error('[Analytics] Failed to set user properties:', error); }
+  }).catch((error) => console.error('[Analytics] Analytics unavailable:', error));
 };
 
 // Helper function to set personalization user properties from profile
@@ -156,7 +161,7 @@ export const setPersonalizationUserProperties = (profile: any) => {
     userSegment = 'personal_medical_user';
   }
 
-  setAnalyticsUserProperties({
+  return setAnalyticsUserProperties({
     [USER_PROPERTIES.IS_LICENSED_PROFESSIONAL]: profile.isLicensedProfessional,
     [USER_PROPERTIES.IS_PROFESSIONAL_ATHLETE]: profile.isProfessionalAthlete,
     [USER_PROPERTIES.IS_PERSONAL_USE]: profile.isPersonalUse,

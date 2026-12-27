@@ -6,7 +6,7 @@ import { INJECTION_SITES } from '../lib/injectionSites';
 
 jest.mock('../lib/utils', () => ({ isWeb: false, isMobileWeb: false }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: (_, key) => String(key) }));
-jest.mock('expo-camera', () => ({ CameraView: 'CameraView', FlashMode: {} }));
+jest.mock('expo-camera', () => ({ CameraView: 'CameraView', FlashMode: {}, useCameraPermissions: () => [{ status: 'granted', granted: true, canAskAgain: true }, jest.fn(async () => ({ status: 'granted', granted: true })), jest.fn(async () => ({ status: 'granted', granted: true }))] }));
 
 const commonScanProps = {
   permissionStatus: 'granted' as const,

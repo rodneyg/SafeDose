@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { getFirestore, collection } from 'firebase/firestore';
 import { addDocWithEnv } from '../firestoreWithEnv';
 import { useAuth } from '../../contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,7 +7,6 @@ import { DoseFeedback, FeedbackType } from '../../types/feedback';
 /** Stores post-dose feedback locally and, when available, in Firestore. */
 export function useFeedbackStorage() {
   const { user } = useAuth();
-  const db = getFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Save feedback to local storage
@@ -41,7 +39,8 @@ export function useFeedbackStorage() {
     }
 
     try {
-      const feedbackCollection = collection(db, 'feedback');
+      const [{ collection }, { getDbInstance }] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+      const feedbackCollection = collection(await getDbInstance(), 'feedback');
       await addDocWithEnv(feedbackCollection, {
         ...feedback,
         userId: user.uid,
@@ -51,7 +50,7 @@ export function useFeedbackStorage() {
       console.error('Error saving feedback to Firestore:', error);
       // Don't throw error - local storage is the fallback
     }
-  }, [user, db]);
+  }, [user]);
 
   // Submit feedback (saves to both local and cloud storage)
   const submitFeedback = useCallback(async (

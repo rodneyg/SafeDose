@@ -1,7 +1,7 @@
-import { initializeApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
-import { getAnalytics, Analytics } from "firebase/analytics";
-import { getFirestore, Firestore } from "firebase/firestore";
+import type { FirebaseApp } from "firebase/app";
+import type { Auth } from "firebase/auth";
+import type { Analytics } from "firebase/analytics";
+import type { Firestore } from "firebase/firestore";
 import Constants from "expo-constants";
 
 // Firebase configuration from app.config.js
@@ -20,89 +20,57 @@ let app: FirebaseApp | undefined = undefined;
 let authInstance: Auth | undefined = undefined;
 let dbInstance: Firestore | undefined = undefined;
 let analyticsInstance: Analytics | undefined = undefined;
+let appPromise: Promise<FirebaseApp> | undefined;
+let authPromise: Promise<Auth> | undefined;
+let dbPromise: Promise<Firestore> | undefined;
+let analyticsPromise: Promise<Analytics | undefined> | undefined;
 
-const getFirebaseApp = (): FirebaseApp => {
-  if (!app) {
-    try {
-      console.log('[Firebase] Initializing Firebase app...');
-      app = initializeApp(firebaseConfig);
-      console.log('[Firebase] Firebase app initialized successfully');
-    } catch (error) {
-      console.error('[Firebase] Failed to initialize Firebase app:', error);
-      console.error('[Firebase] Error details:', {
-        message: error instanceof Error ? error.message : undefined,
-        stack: error instanceof Error ? error.stack : undefined,
-        name: error instanceof Error ? error.name : undefined
-      });
-      throw error;
-    }
-  }
-  return app;
+const getFirebaseApp = (): Promise<FirebaseApp> => {
+  if (app) return Promise.resolve(app);
+  appPromise ??= import("firebase/app").then(({ initializeApp }) => {
+    app = initializeApp(firebaseConfig);
+    return app;
+  }).catch((error) => {
+    appPromise = undefined;
+    throw error;
+  });
+  return appPromise;
 };
 
-export const getAuthInstance = (): Auth => {
-  if (!authInstance) {
-    try {
-      console.log('[Firebase] Initializing Firebase Auth...');
-      authInstance = getAuth(getFirebaseApp());
-      console.log('[Firebase] Firebase Auth initialized successfully');
-    } catch (error) {
-      console.error('[Firebase] Failed to initialize Firebase Auth:', error);
-      throw error;
-    }
-  }
-  return authInstance;
+export const getAuthInstance = (): Promise<Auth> => {
+  if (authInstance) return Promise.resolve(authInstance);
+  authPromise ??= Promise.all([import("firebase/auth"), getFirebaseApp()]).then(([{ getAuth }, firebaseApp]) => {
+    authInstance = getAuth(firebaseApp);
+    return authInstance;
+  }).catch((error) => {
+    authPromise = undefined;
+    throw error;
+  });
+  return authPromise;
 };
 
-export const getDbInstance = (): Firestore => {
-  if (!dbInstance) {
-    try {
-      console.log('[Firebase] Initializing Firestore...');
-      dbInstance = getFirestore(getFirebaseApp());
-      console.log('[Firebase] Firestore initialized successfully');
-    } catch (error) {
-      console.error('[Firebase] Failed to initialize Firestore:', error);
-      throw error;
-    }
-  }
-  return dbInstance;
+export const getDbInstance = (): Promise<Firestore> => {
+  if (dbInstance) return Promise.resolve(dbInstance);
+  dbPromise ??= Promise.all([import("firebase/firestore"), getFirebaseApp()]).then(([{ getFirestore }, firebaseApp]) => {
+    dbInstance = getFirestore(firebaseApp);
+    return dbInstance;
+  }).catch((error) => {
+    dbPromise = undefined;
+    throw error;
+  });
+  return dbPromise;
 };
 
-export const getAnalyticsInstance = (): Analytics | undefined => {
-  if (typeof window === "undefined") {
-    console.log('[Firebase] Analytics not available - not in browser environment');
+export const getAnalyticsInstance = (): Promise<Analytics | undefined> => {
+  if (typeof window === "undefined") return Promise.resolve(undefined);
+  if (analyticsInstance) return Promise.resolve(analyticsInstance);
+  analyticsPromise ??= Promise.all([import("firebase/analytics"), getFirebaseApp()]).then(([{ getAnalytics }, firebaseApp]) => {
+      analyticsInstance = getAnalytics(firebaseApp);
+    return analyticsInstance;
+  }).catch((error) => {
+    console.error('[Firebase] Analytics initialization failed:', error);
+    analyticsPromise = undefined;
     return undefined;
-  }
-  
-  if (!analyticsInstance) {
-    try {
-      console.log('[Firebase] Initializing Firebase Analytics...');
-      analyticsInstance = getAnalytics(getFirebaseApp());
-      console.log('[Firebase] Firebase Analytics initialized successfully');
-    } catch (error) {
-      console.error('[Firebase] Analytics initialization failed:', error);
-      console.error('[Firebase] Analytics error details:', {
-        message: error instanceof Error ? error.message : undefined,
-        stack: error instanceof Error ? error.stack : undefined,
-        name: error instanceof Error ? error.name : undefined
-      });
-      return undefined;
-    }
-  }
-  
-  return analyticsInstance;
+  });
+  return analyticsPromise;
 };
-
-// For backward compatibility, provide auth and db as getters
-// These will initialize on first access rather than at module load time
-export const auth = new Proxy({} as Auth, {
-  get(target, prop) {
-    return getAuthInstance()[prop as keyof Auth];
-  }
-});
-
-export const db = new Proxy({} as Firestore, {
-  get(target, prop) {
-    return getDbInstance()[prop as keyof Firestore];
-  }
-});
